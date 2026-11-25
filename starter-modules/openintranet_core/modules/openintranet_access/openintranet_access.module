@@ -1,11 +1,11 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * @file
  * Provides group-based access control for Open Intranet.
  */
+
+declare(strict_types=1);
 
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
@@ -69,7 +69,8 @@ function openintranet_access_entity_access(EntityInterface $entity, string $oper
 function openintranet_access_node_grants(AccountInterface $account, string $op): array {
   $grants = [];
 
-  // Bypass permission users get no special grants (they have full access anyway).
+  // Bypass permission users get no special grants (they have full access
+  // anyway).
   if ($account->hasPermission('bypass openintranet access')) {
     $grants['oi_access_bypass'][] = 1;
     return $grants;
@@ -79,7 +80,8 @@ function openintranet_access_node_grants(AccountInterface $account, string $op):
   $groupManager = \Drupal::service('openintranet_access.group_manager');
 
   // Grant for each user's group (including ancestors!).
-  // Important: if user is in "Sales Wroclaw", they must have grant for "Branch Wroclaw" too.
+  // Important: if user is in "Sales Wroclaw", they must have grant for
+  // "Branch Wroclaw" too.
   foreach ($groupManager->getUserGroupsWithAncestors($account) as $group) {
     $grants['oi_access_group'][] = (int) $group->id();
   }

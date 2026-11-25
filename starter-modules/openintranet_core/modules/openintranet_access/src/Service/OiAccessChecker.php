@@ -7,8 +7,8 @@ namespace Drupal\openintranet_access\Service;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Session\AccountInterface;
-use Drupal\openintranet_access\Entity\OiGroupInterface;
 use Drupal\user\EntityOwnerInterface;
 
 /**
@@ -23,6 +23,7 @@ final class OiAccessChecker implements OiAccessCheckerInterface {
     protected readonly OiGroupManagerInterface $groupManager,
     protected readonly Connection $database,
     protected readonly ConfigFactoryInterface $configFactory,
+    protected readonly EntityTypeManagerInterface $entityTypeManager,
   ) {}
 
   /**
@@ -115,7 +116,7 @@ final class OiAccessChecker implements OiAccessCheckerInterface {
       return [];
     }
 
-    $storage = \Drupal::entityTypeManager()->getStorage('oi_group');
+    $storage = $this->entityTypeManager->getStorage('oi_group');
     return $storage->loadMultiple($groupIds);
   }
 
