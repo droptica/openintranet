@@ -39,7 +39,10 @@ final class OiAccessChecker implements OiAccessCheckerInterface {
 
     // Owner always has access (if configured).
     if ($config->get('behavior.owner_always_has_access')) {
-      if ($entity instanceof EntityOwnerInterface && $entity->getOwnerId() === (int) $account->id()) {
+      if (
+        $entity instanceof EntityOwnerInterface
+        && (int) $entity->getOwnerId() === (int) $account->id()
+      ) {
         return TRUE;
       }
     }
