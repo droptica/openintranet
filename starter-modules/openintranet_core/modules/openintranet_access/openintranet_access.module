@@ -49,6 +49,16 @@ function openintranet_access_entity_access(EntityInterface $entity, string $oper
   $result = $checker->checkEntityAccess($entity, $account, $operation);
 
   if ($result === TRUE) {
+    if (
+      'view' === $operation
+      && $entity instanceof NodeInterface
+      && FALSE === $entity->isPublished()
+    ) {
+      return AccessResult::neutral()
+        ->addCacheableDependency($entity)
+        ->addCacheContexts(['user']);
+    }
+
     return AccessResult::allowed()
       ->addCacheableDependency($entity)
       ->addCacheContexts(['user']);
@@ -68,6 +78,14 @@ function openintranet_access_entity_access(EntityInterface $entity, string $oper
  */
 function openintranet_access_node_grants(AccountInterface $account, string $op): array {
   $grants = [];
+
+  if ('view' === $op) {
+    foreach (array_keys(\Drupal::service('entity_type.bundle.info')->getBundleInfo('node')) as $bundle) {
+      if ($account->hasPermission("edit any $bundle content")) {
+        $grants['oi_access_editor_' . $bundle][] = 1;
+      }
+    }
+  }
 
   // Bypass permission users get no special grants (they have full access
   // anyway).
@@ -104,48 +122,60 @@ function openintranet_access_node_access_records(NodeInterface $node): array {
   /** @var \Drupal\openintranet_access\Service\OiAccessCheckerInterface $checker */
   $checker = \Drupal::service('openintranet_access.checker');
 
-  if (!$checker->hasRestrictions($node)) {
-    // No restrictions - public access.
-    $records[] = [
-      'realm' => 'oi_access_public',
-      'gid' => 0,
-      'grant_view' => 1,
-      'grant_update' => 0,
-      'grant_delete' => 0,
-    ];
-    return $records;
-  }
+  $restricted = $checker->hasRestrictions($node);
+  $groups = $restricted ? $checker->getAccessGroups($node) : [];
+  $userIds = $restricted ? $checker->getAccessUserIds($node) : [];
 
-  // Grants for groups.
-  foreach ($checker->getAccessGroups($node) as $group) {
+  foreach (array_keys($node->getTranslationLanguages()) as $langcode) {
+    $published = $node->getTranslation($langcode)->isPublished();
+
+    if (FALSE === $restricted) {
+      $records[] = [
+        'realm' => $published ? 'oi_access_public' : 'oi_access_editor_' . $node->bundle(),
+        'gid' => $published ? 0 : 1,
+        'grant_view' => 1,
+        'grant_update' => 0,
+        'grant_delete' => 0,
+        'langcode' => $langcode,
+      ];
+
+      continue;
+    }
+
+    // Grants for groups.
+    foreach ($groups as $group) {
+      $records[] = [
+        'realm' => 'oi_access_group',
+        'gid' => (int) $group->id(),
+        'grant_view' => (int) $published,
+        'grant_update' => 1,
+        'grant_delete' => 1,
+        'langcode' => $langcode,
+      ];
+    }
+
+    // Grants for direct users.
+    foreach ($userIds as $uid) {
+      $records[] = [
+        'realm' => 'oi_access_user',
+        'gid' => $uid,
+        'grant_view' => (int) $published,
+        'grant_update' => 1,
+        'grant_delete' => 1,
+        'langcode' => $langcode,
+      ];
+    }
+
+    // Bypass realm for admins.
     $records[] = [
-      'realm' => 'oi_access_group',
-      'gid' => (int) $group->id(),
+      'realm' => 'oi_access_bypass',
+      'gid' => 1,
       'grant_view' => 1,
       'grant_update' => 1,
       'grant_delete' => 1,
+      'langcode' => $langcode,
     ];
   }
-
-  // Grants for direct users.
-  foreach ($checker->getAccessUserIds($node) as $uid) {
-    $records[] = [
-      'realm' => 'oi_access_user',
-      'gid' => $uid,
-      'grant_view' => 1,
-      'grant_update' => 1,
-      'grant_delete' => 1,
-    ];
-  }
-
-  // Bypass realm for admins.
-  $records[] = [
-    'realm' => 'oi_access_bypass',
-    'gid' => 1,
-    'grant_view' => 1,
-    'grant_update' => 1,
-    'grant_delete' => 1,
-  ];
 
   return $records;
 }

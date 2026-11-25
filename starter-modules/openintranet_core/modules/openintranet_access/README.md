@@ -60,6 +60,27 @@ When content has restrictions:
 Group membership includes hierarchy:
 - If user is in "Sales Team" (child of "Sales Department"), they can access content restricted to "Sales Department"
 
+### Unpublished content
+
+The node grants are built per translation, because each translation has its
+own published status. An unpublished node or translation can be viewed only by:
+- its author (core "view own unpublished content" permission),
+- users with "bypass node access",
+- users with the "edit any <type> content" permission for that content type
+  (grant realm `oi_access_editor_<type>`).
+
+Being on the access list of a restricted node (group, individual user, owner)
+does not let a user view its unpublished translations. For a restricted,
+unpublished node the editor grant is not given either, so only the author and
+administrators can view it.
+
+This covers viewing only. The access list still grants update and delete on a
+restricted node, published or not, so a user on the list can open the edit
+form of an unpublished node.
+
+After changing this logic on an existing site, rebuild the grants:
+`drush php:eval "node_access_rebuild();"`
+
 ## Permissions
 
 | Permission | Description |
