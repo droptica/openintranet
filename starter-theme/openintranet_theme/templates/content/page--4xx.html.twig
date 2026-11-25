@@ -7,7 +7,14 @@
       <main{{ content_attributes }}>
         <section class="section">
           <a href="#main-content" id="main-content" tabindex="-1"></a>
-          {{ page.content|without('openintranet_theme_content') }}
+          {% if page.content.openintranet_theme_page_title is not defined and page['#title'] is not null and page['#title'] is not same as('') %}
+            <div class="block block-primary block-core block-page-title-block">
+              <div class="content">
+                <h1 class="title">{{ page['#title'] }}</h1>
+              </div>
+            </div>
+          {% endif %}
+          {{ page.content }}
         </section>
       </main>
       {% if sidebar_first_exists %}
