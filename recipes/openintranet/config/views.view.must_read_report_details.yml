@@ -3,6 +3,7 @@ status: true
 dependencies:
   config:
     - field.storage.user.field_first_name
+    - field.storage.user.field_hide_in_directory
     - field.storage.user.field_last_name
     - flag.flag.read
   module:
@@ -224,6 +225,18 @@ display:
       sorts: {  }
       arguments: {  }
       filters:
+        field_hide_in_directory_value:
+          id: field_hide_in_directory_value
+          table: user__field_hide_in_directory
+          field: field_hide_in_directory_value
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: boolean
+          operator: '='
+          value: '0'
+          group: 1
+          exposed: false
         status:
           id: status
           table: users_field_data
@@ -702,6 +715,18 @@ display:
           offset: 0
       arguments: {  }
       filters:
+        field_hide_in_directory_value:
+          id: field_hide_in_directory_value
+          table: user__field_hide_in_directory
+          field: field_hide_in_directory_value
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: boolean
+          operator: '='
+          value: '0'
+          group: 1
+          exposed: false
         status:
           id: status
           table: users_field_data
@@ -1046,6 +1071,18 @@ display:
           transform_dash: false
           break_phrase: false
       filters:
+        field_hide_in_directory_value:
+          id: field_hide_in_directory_value
+          table: user__field_hide_in_directory
+          field: field_hide_in_directory_value
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: boolean
+          operator: '='
+          value: '0'
+          group: 1
+          exposed: false
         status:
           id: status
           table: users_field_data
@@ -1801,6 +1838,18 @@ display:
       sorts: {  }
       arguments: {  }
       filters:
+        field_hide_in_directory_value:
+          id: field_hide_in_directory_value
+          table: user__field_hide_in_directory
+          field: field_hide_in_directory_value
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: boolean
+          operator: '='
+          value: '0'
+          group: 1
+          exposed: false
         status:
           id: status
           table: users_field_data
