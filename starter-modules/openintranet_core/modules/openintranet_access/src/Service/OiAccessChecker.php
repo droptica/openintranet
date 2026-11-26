@@ -16,6 +16,17 @@ use Drupal\user\EntityOwnerInterface;
  */
 final class OiAccessChecker implements OiAccessCheckerInterface {
 
+  private const string RECORD_TABLE = 'oi_access_record';
+
+  private const string GRANT_TYPE_USER = 'user';
+
+  /**
+   * Results of isListedDirectly(), keyed by entity type ID and user ID.
+   *
+   * @var array<string, array<int, bool>>
+   */
+  private array $listedDirectly = [];
+
   /**
    * Constructs the access checker.
    */
@@ -158,6 +169,28 @@ final class OiAccessChecker implements OiAccessCheckerInterface {
     }
 
     return array_unique($userIds);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isListedDirectly(int $uid, string $entity_type_id): bool {
+    $this->listedDirectly[$entity_type_id][$uid] ??= 0 < (int) $this->database->select(self::RECORD_TABLE, 'oar')
+      ->condition('entity_type', $entity_type_id)
+      ->condition('grant_type', self::GRANT_TYPE_USER)
+      ->condition('target_id', $uid)
+      ->countQuery()
+      ->execute()
+      ->fetchField();
+
+    return $this->listedDirectly[$entity_type_id][$uid];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function resetCache(): void {
+    $this->listedDirectly = [];
   }
 
 }

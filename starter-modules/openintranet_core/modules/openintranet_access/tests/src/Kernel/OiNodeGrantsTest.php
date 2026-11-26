@@ -209,6 +209,53 @@ class OiNodeGrantsTest extends OiAccessKernelTestBase {
   }
 
   /**
+   * Returns the view grants the module gives an account.
+   *
+   * @param \Drupal\user\UserInterface $account
+   *   The account.
+   *
+   * @return array
+   *   Grant IDs keyed by realm.
+   */
+  protected function viewGrants(UserInterface $account): array {
+    return $this->container->get('module_handler')->invokeAll('node_grants', [$account, 'view']);
+  }
+
+  /**
+   * Tests that the user realm is granted only to directly listed users.
+   */
+  public function testUserRealmOnlyForListedUsers(): void {
+    $this->assertArrayNotHasKey('oi_access_user', $this->viewGrants($this->employee));
+    $this->assertSame(
+      $this->viewGrants($this->employee),
+      $this->viewGrants($this->createUser(['access content'])),
+      'Two users with the same permissions and no direct access hold the same grants.'
+    );
+
+    $node = $this->createPage(TRUE);
+    $this->accessManager->addAccessUser($node, (int) $this->employee->id());
+    $node->save();
+
+    $this->assertSame([(int) $this->employee->id()], $this->viewGrants($this->employee)['oi_access_user']);
+    $this->assertTrue($this->canView($node, $this->employee));
+    $this->assertFalse($this->canView($node, $this->articleEditor));
+  }
+
+  /**
+   * Tests that deleting a node drops its access list.
+   */
+  public function testDeletedNodeLeavesNoUserGrant(): void {
+    $node = $this->createPage(TRUE);
+    $this->accessManager->addAccessUser($node, (int) $this->employee->id());
+    $node->save();
+    $this->assertArrayHasKey('oi_access_user', $this->viewGrants($this->employee));
+
+    $node->delete();
+
+    $this->assertArrayNotHasKey('oi_access_user', $this->viewGrants($this->employee));
+  }
+
+  /**
    * Tests that the access list of a node does not reveal its drafts.
    */
   public function testRestrictedNode(): void {
