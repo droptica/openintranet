@@ -11,6 +11,7 @@ use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Session\AccountInterface;
@@ -289,4 +290,16 @@ function openintranet_core_preprocess_html(array &$variables): void {
   }
 
   $variables['attributes']['class'] = array_values($classes);
+}
+
+/**
+ * Implements hook_entity_base_field_info_alter().
+ */
+function openintranet_core_entity_base_field_info_alter(array &$fields, EntityTypeInterface $entity_type): void {
+  if (
+    'node' === $entity_type->id()
+    && isset($fields['created'])
+  ) {
+    $fields['created']->setDisplayConfigurable('view', TRUE);
+  }
 }
