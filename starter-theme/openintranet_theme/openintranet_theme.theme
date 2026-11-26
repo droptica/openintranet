@@ -202,40 +202,6 @@ function openintranet_theme_preprocess_node(array &$variables) {
 }
 
 /**
- * Implements hook_preprocess_HOOK() for field templates.
- *
- * A one-day event shows its date once with the start and end times, in the
- * "Event long date" and "Event time" date formats. Events spanning several
- * days keep the formatter output.
- *
- * @see field--node--field-event-date--event.html.twig
- */
-function openintranet_theme_preprocess_field(array &$variables) {
-  if ($variables['field_name'] !== 'field_event_date' || $variables['element']['#entity_type'] !== 'node') {
-    return;
-  }
-  $date_formatter = \Drupal::service('date.formatter');
-  $variables['#cache']['contexts'][] = 'timezone';
-  foreach ($variables['element']['#items'] as $delta => $item) {
-    if (!$item->start_date || !$item->end_date || !isset($variables['items'][$delta])) {
-      continue;
-    }
-    $start = $item->start_date->getTimestamp();
-    $end = $item->end_date->getTimestamp();
-    if ($date_formatter->format($start, 'custom', 'Y-m-d') !== $date_formatter->format($end, 'custom', 'Y-m-d')) {
-      continue;
-    }
-    $variables['items'][$delta]['single_day'] = [
-      'date' => $date_formatter->format($start, 'event_date_long'),
-      'start' => $date_formatter->format($start, 'event_time'),
-      'end' => $date_formatter->format($end, 'event_time'),
-      'start_datetime' => $date_formatter->format($start, 'custom', 'c'),
-      'end_datetime' => $date_formatter->format($end, 'custom', 'c'),
-    ];
-  }
-}
-
-/**
  * Prepares the event card variables for the event teaser templates.
  *
  * The card splits the start date into month, day and time, so it is built
