@@ -115,6 +115,32 @@
            background-color: $brand-50;
          }
 
+         &.is-multi {
+           height: auto !important;
+         }
+
+         @media (min-width: 48rem) {
+           &.is-multi {
+             --oi-multi-pad: 0.3125rem;
+             --oi-multi-join: calc(var(--oi-multi-pad) - var(--calendar-view-day-multi-offset));
+
+             padding-left: var(--oi-multi-pad);
+           }
+
+           &.is-multi--first {
+             padding-right: var(--oi-multi-join);
+           }
+
+           &.is-multi--middle {
+             padding-left: var(--oi-multi-join);
+             padding-right: var(--oi-multi-join);
+           }
+
+           &.is-multi--last {
+             padding-left: var(--oi-multi-join);
+           }
+         }
+
          .views-field-title {
            a {
              color: $body-color;
@@ -141,6 +167,23 @@
          .views-field-nothing {
            @include body-xs;
          }
+       }
+     }
+
+     @media (min-width: 48rem) {
+       tr > td:first-child .calendar-view-day__row.is-multi {
+         margin-left: 0;
+         padding-left: var(--oi-multi-pad);
+
+         &:not(.is-multi--first) > * {
+           opacity: 1;
+           pointer-events: auto;
+         }
+       }
+
+       tr > td:last-child .calendar-view-day__row.is-multi {
+         margin-right: 0;
+         padding-right: var(--oi-multi-pad);
        }
      }
    }
