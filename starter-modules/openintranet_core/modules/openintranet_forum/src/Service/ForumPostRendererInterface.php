@@ -101,8 +101,8 @@ interface ForumPostRendererInterface {
    *   The Unix timestamp to format.
    *
    * @return string|\Drupal\Core\StringTranslation\TranslatableMarkup
-   *   Either a translated string for same/previous-day values, or a plain
-   *   short-date string (m/d/Y) for older dates.
+   *   Either a translated string for same/previous-day values, or the date
+   *   in the "news_teaser" date format for older dates.
    */
   public function formatTrendingCardDate(int $createdTimestamp): string|TranslatableMarkup;
 

@@ -99,7 +99,7 @@
           {{ (diff / 86400)|round }} day{% if (diff / 86400)|round != 1 %}s{% endif %} ago
         {% endif %}
       {% else %}
-        {{ comment_date|date('d M Y') }}
+        {{ comment_date|format_date('news_teaser') }}
       {% endif %}
     </span>
     {% if parent %}

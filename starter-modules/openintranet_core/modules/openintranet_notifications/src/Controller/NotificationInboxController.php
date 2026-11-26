@@ -100,7 +100,7 @@ final class NotificationInboxController extends ControllerBase {
           '@time' => $this->dateFormatter->formatTimeDiffSince($created, ['granularity' => 1]),
         ]),
         'created_iso' => gmdate(DATE_ATOM, $created),
-        'created_full' => $this->dateFormatter->format($created, 'custom', 'F j, Y, g:i a'),
+        'created_full' => $this->dateFormatter->format($created, 'long'),
         'date_key' => $date_group['key'],
         'date_label' => $date_group['label'],
         'is_read' => $notification->isRead(),
@@ -169,7 +169,7 @@ final class NotificationInboxController extends ControllerBase {
       $label = $this->t('Yesterday');
     }
     else {
-      $label = $this->dateFormatter->format($created, 'custom', 'F j, Y');
+      $label = $this->dateFormatter->format($created, 'news_teaser');
     }
 
     return [
