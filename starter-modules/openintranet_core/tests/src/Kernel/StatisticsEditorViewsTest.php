@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_core\Kernel;
 
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
+use Drupal\Core\Entity\EntityViewBuilder;
+use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\user\UserInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Routing\Route;
 
 /**
  * Tests that views by users who may edit a node are not counted.
@@ -96,6 +102,7 @@ class StatisticsEditorViewsTest extends KernelTestBase {
   protected function assertCounted(array $build): void {
     $this->assertContains('statistics/drupal.statistics', $build['#attached']['library']);
     $this->assertArrayHasKey('statistics', $build['#attached']['drupalSettings']);
+    $this->assertContains('user.permissions', $build['#cache']['contexts']);
   }
 
   /**
@@ -104,6 +111,7 @@ class StatisticsEditorViewsTest extends KernelTestBase {
   protected function assertNotCounted(array $build): void {
     $this->assertSame(['node/drupal.node'], $build['#attached']['library']);
     $this->assertSame(['other' => TRUE], $build['#attached']['drupalSettings']);
+    $this->assertContains('user.permissions', $build['#cache']['contexts']);
   }
 
   /**
@@ -113,7 +121,6 @@ class StatisticsEditorViewsTest extends KernelTestBase {
     $build = $this->alteredBuild($this->createNode('article'), $this->createUser(['access content']));
 
     $this->assertCounted($build);
-    $this->assertContains('user.permissions', $build['#cache']['contexts']);
   }
 
   /**
@@ -168,6 +175,32 @@ class StatisticsEditorViewsTest extends KernelTestBase {
     openintranet_core_node_view_alter($build, $node, EntityViewDisplay::collectRenderDisplay($node, 'full'));
 
     $this->assertSame($before, $build);
+  }
+
+  /**
+   * Tests the hook against the output of the Statistics module itself.
+   */
+  public function testWithStatisticsModule(): void {
+    $this->enableModules(['statistics']);
+    $node = $this->createNode('article');
+    $request = Request::create('/node/' . $node->id());
+    $request->attributes->set(RouteObjectInterface::ROUTE_NAME, 'entity.node.canonical');
+    $request->attributes->set(RouteObjectInterface::ROUTE_OBJECT, new Route('/node/{node}'));
+    $request->attributes->set('node', $node);
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $this->container->get('request_stack')->push($request);
+    $view_builder = $this->container->get('entity_type.manager')->getViewBuilder('node');
+    assert($view_builder instanceof EntityViewBuilder);
+
+    $this->setCurrentUser($this->createUser(['access content']));
+    $build = $view_builder->build($view_builder->view($node, 'full'));
+    $this->assertSame((int) $node->id(), (int) $build['#attached']['drupalSettings']['statistics']['data']['nid']);
+    $this->assertContains('statistics/drupal.statistics', $build['#attached']['library']);
+
+    $this->setCurrentUser($this->createUser(['access content', 'edit any article content']));
+    $build = $view_builder->build($view_builder->view($node, 'full'));
+    $this->assertArrayNotHasKey('statistics', $build['#attached']['drupalSettings'] ?? []);
+    $this->assertNotContains('statistics/drupal.statistics', $build['#attached']['library'] ?? []);
   }
 
 }
