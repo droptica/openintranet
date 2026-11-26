@@ -186,12 +186,16 @@ function openintranet_theme_preprocess_node(array &$variables) {
     }
   }
 
-  if ($node instanceof NodeInterface && $node->bundle() === 'event' && in_array($variables['view_mode'], ['teaser', 'block_teaser'], TRUE)) {
+  $is_event_card = $node instanceof NodeInterface
+    && 'event' === $node->bundle()
+    && in_array($variables['view_mode'], ['teaser', 'block_teaser'], TRUE);
+
+  if ($is_event_card) {
     _openintranet_theme_event_card($variables, $node);
   }
 
   if ($node instanceof NodeInterface) {
-    $marked_as_must_read =$node->hasField('field_mark_as_must_read')
+    $marked_as_must_read = $node->hasField('field_mark_as_must_read')
       && !$node->get('field_mark_as_must_read')->isEmpty()
       && (bool) $node->get('field_mark_as_must_read')->getString();
 
