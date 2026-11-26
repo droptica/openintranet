@@ -15,6 +15,7 @@ use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\node\NodeInterface;
 
 /**
  * Implements hook_menu_links_discovered_alter().
@@ -237,5 +238,22 @@ function openintranet_core_entity_view_alter(array &$build, EntityInterface $ent
       '#create_placeholder' => TRUE,
       '#weight' => $build[$name]['#weight'] ?? 0,
     ];
+  }
+}
+
+/**
+ * Implements hook_language_fallback_candidates_OPERATION_alter().
+ */
+function openintranet_core_language_fallback_candidates_entity_view_alter(array &$candidates, array $context): void {
+  $node = $context['data'] ?? NULL;
+
+  if (FALSE === $node instanceof NodeInterface) {
+    return;
+  }
+
+  foreach (array_keys($node->getTranslationLanguages()) as $langcode) {
+    if (FALSE === $node->getTranslation($langcode)->isPublished()) {
+      unset($candidates[$langcode]);
+    }
   }
 }
