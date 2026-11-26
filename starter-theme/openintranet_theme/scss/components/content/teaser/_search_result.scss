@@ -37,7 +37,7 @@
       flex-direction: column;
       row-gap: .5rem;
 
-      @include body-400;
+      @include body-sm;
     }
 
     &__title {
@@ -55,7 +55,7 @@
     &__excerpt {
       color: $body-color;
 
-      @include body-300;
+      @include body-xs;
     }
 
     &__author-wrapper {
@@ -63,7 +63,7 @@
       column-gap: 1.875rem;
       color: $body-tertiary-color;
 
-      @include body-300;
+      @include body-xs;
     }
 
     &__tags {
@@ -77,7 +77,7 @@
         padding: 4px 12px;
         border-radius: .5 * $border-radius;
 
-        @include body-400;
+        @include body-sm;
       }
     }
   }

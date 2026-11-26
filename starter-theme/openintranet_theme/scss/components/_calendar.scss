@@ -117,7 +117,7 @@
              display: block;
              padding: 0;
 
-             @include body-300-bold;
+             @include body-xs-bold;
 
              &:hover {
                text-decoration: underline;
@@ -126,7 +126,7 @@
          }
 
          .views-field-nothing {
-           @include body-300;
+           @include body-xs;
          }
        }
      }

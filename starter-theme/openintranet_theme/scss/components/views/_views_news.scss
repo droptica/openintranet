@@ -45,7 +45,7 @@
     }
 
     .views-display-link {
-      @include body-400;
+      @include body-sm;
 
       color: $body-tertiary-color;
     }

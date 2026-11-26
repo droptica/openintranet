@@ -32,12 +32,12 @@
         width: 1%;
         color: $white !important;
 
-        @include body-500-bold;
+        @include body-md-bold;
 
         a {
           color: $white;
 
-          @include body-500-bold;
+          @include body-md-bold;
 
           &:hover {
             color: $brand-100;
@@ -63,7 +63,7 @@
         color: $body-color;
         padding: 16px;
 
-        @include body-400;
+        @include body-sm;
 
         --bs-table-striped-bg: white;
         --bs-table-bg: white;
