@@ -167,6 +167,17 @@
          .views-field-nothing {
            @include body-xs;
          }
+
+         .calendar-event-online {
+           display: inline-block;
+           padding: 0 6px;
+           border-radius: 8px;
+           background-color: $brand-100;
+           color: $brand-600;
+           font-weight: 600;
+           font-size: 11px;
+           line-height: 16px;
+         }
        }
      }
 
