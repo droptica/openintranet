@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
@@ -241,6 +242,27 @@ function openintranet_core_entity_view_alter(array &$build, EntityInterface $ent
       '#weight' => $build[$name]['#weight'] ?? 0,
     ];
   }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view_alter() for node entities.
+ *
+ * Views by users who may edit the node are not counted by the Statistics
+ * module.
+ */
+function openintranet_core_node_view_alter(array &$build, NodeInterface $node, EntityViewDisplayInterface $display): void {
+  if (!isset($build['#attached']['drupalSettings']['statistics'])) {
+    return;
+  }
+  $access = $node->access('update', NULL, TRUE);
+  CacheableMetadata::createFromRenderArray($build)
+    ->addCacheableDependency($access)
+    ->applyTo($build);
+  if (!$access->isAllowed()) {
+    return;
+  }
+  unset($build['#attached']['drupalSettings']['statistics']);
+  $build['#attached']['library'] = array_values(array_diff($build['#attached']['library'] ?? [], ['statistics/drupal.statistics']));
 }
 
 /**
