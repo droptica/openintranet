@@ -16,6 +16,7 @@ use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\node\NodeInterface;
+use Drupal\openintranet_core\FrontendEditingToggleLazyBuilder;
 
 /**
  * Implements hook_menu_links_discovered_alter().
@@ -256,4 +257,36 @@ function openintranet_core_language_fallback_candidates_entity_view_alter(array 
       unset($candidates[$langcode]);
     }
   }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page templates.
+ */
+function openintranet_core_preprocess_page(array &$variables): void {
+  if (isset($variables['page']['content']['frontend_editing_toggle'])) {
+    $variables['page']['content']['frontend_editing_toggle'] = [
+      '#lazy_builder' => [FrontendEditingToggleLazyBuilder::CALLBACK, []],
+      '#create_placeholder' => TRUE,
+    ];
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for html templates.
+ */
+function openintranet_core_preprocess_html(array &$variables): void {
+  // frontend_editing adds this class per user with no cache context, so strip
+  // it and re-add it here.
+  $classes = array_diff((array) ($variables['attributes']['class'] ?? []), [FrontendEditingToggleLazyBuilder::HIDDEN_BODY_CLASS]);
+  $is_toggle_shown = \Drupal::moduleHandler()->moduleExists('frontend_editing')
+    && (bool) \Drupal::config('frontend_editing.settings')->get('ui_toggle')
+    && \Drupal::currentUser()->hasPermission('access frontend editing')
+    && FALSE === \Drupal::service('router.admin_context')->isAdminRoute();
+
+  if ($is_toggle_shown) {
+    $classes[] = FrontendEditingToggleLazyBuilder::HIDDEN_BODY_CLASS;
+    $variables['#attached']['library'][] = FrontendEditingToggleLazyBuilder::LIBRARY;
+  }
+
+  $variables['attributes']['class'] = array_values($classes);
 }

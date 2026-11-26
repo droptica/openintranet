@@ -1,0 +1,6 @@
+frontend_editing_toggle:
+  js:
+    js/frontend-editing-toggle.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
