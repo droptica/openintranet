@@ -112,7 +112,7 @@
         "drupal/views_kanban": "^1.0",
         "drupal/views_organization_chart": "^1.0",
         "drupal/views_send": "^2.0.1",
-        "drupal/votingapi": "4.0.x-dev@dev",
+        "drupal/votingapi": "4.0.0-alpha1",
         "drupal/votingapi_reaction": "^1.13",
         "drupal/webform": "^6.3.1",
         "drush/drush": "^13",
