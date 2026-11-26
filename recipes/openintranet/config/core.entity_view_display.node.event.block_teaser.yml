@@ -10,6 +10,7 @@ dependencies:
     - field.field.node.event.field_event_location
     - field.field.node.event.field_event_online
     - field.field.node.event.field_event_online_text
+    - field.field.node.event.field_event_platform
     - field.field.node.event.field_hide_location
     - field.field.node.event.field_map_location
     - node.type.event
@@ -45,6 +46,7 @@ hidden:
   field_background_image: true
   field_event_online: true
   field_event_online_text: true
+  field_event_platform: true
   field_hide_location: true
   field_map_location: true
   flag_bookmark: true

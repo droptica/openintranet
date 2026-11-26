@@ -10,7 +10,7 @@ field_name: field_event_online_text
 entity_type: node
 bundle: event
 label: 'Online event text'
-description: 'Shown instead of the location, for example the meeting link.'
+description: 'Shown on the event page instead of the location, for example the meeting link.'
 required: false
 translatable: true
 default_value: {  }
