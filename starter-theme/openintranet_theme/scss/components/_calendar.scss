@@ -110,17 +110,30 @@
          border-radius: 2px;
          position: relative;
 
+         &:hover,
+         &.hover {
+           background-color: $brand-50;
+         }
+
          .views-field-title {
            a {
              color: $body-color;
              text-decoration: none;
              display: block;
              padding: 0;
+             position: static;
 
              @include body-xs-bold;
 
              &:hover {
                text-decoration: underline;
+             }
+
+             &::after {
+               content: '';
+               position: absolute;
+               inset: 0;
+               pointer-events: auto;
              }
            }
          }
