@@ -14,7 +14,9 @@
   max-width: 24rem;
 }
 
-.forum-post-form .field--name-field-forum-image .image-widget {
+/* The second selector outranks the theme's `form .js-form-wrapper .image-widget` flex-end rule. */
+.forum-post-form .image-widget,
+.forum-post-form .js-form-wrapper .image-widget {
   align-items: flex-start;
   gap: 1rem;
 }
