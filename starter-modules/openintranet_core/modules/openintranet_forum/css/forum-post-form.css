@@ -36,6 +36,14 @@
   --bs-table-bg-state: var(--bs-table-bg-type, transparent);
 }
 
+/* Core tabledrag paints dragged/moved rows ivory/yellow; bootstrap cell
+   backgrounds cover it only partially, leaving stray patches. The
+   unsaved-changes warning and the row marker signal the state already. */
+.forum-post-form tr.drag,
+.forum-post-form tr.drag-previous {
+  background-color: transparent;
+}
+
 /* Featured image widget: card look, fixed preview slot, left-aligned data.
    flex-wrap drops the data below the preview when the row gets too narrow. */
 .forum-post-form .field--name-field-forum-image .image-widget {
