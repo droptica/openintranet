@@ -498,6 +498,7 @@ hr.forum-posts-divider {
   }
 
   .forum-page__posts-shell > nav.tabs[role="navigation"] .nav-tabs {
+    flex: 0 0 auto;
     flex-direction: row;
     flex-wrap: nowrap;
     width: max-content;
