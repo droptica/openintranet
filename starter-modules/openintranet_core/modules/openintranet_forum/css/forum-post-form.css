@@ -20,3 +20,60 @@
   align-items: flex-start;
   gap: 1rem;
 }
+
+/* Stack barrio's two-column node form: fields first, the advanced
+   (revision) tabs below them, above the submit buttons. The col-md-6
+   guard keeps this off Gin/Claro admin forms, which share the
+   layout-region classes but not the bootstrap columns. */
+.forum-post-form .col-md-6.layout-region-node-main,
+.forum-post-form .col-md-6.layout-region-node-secondary {
+  float: none;
+  width: 100%;
+}
+
+/* Bootstrap's gray row hover is just noise on the gallery upload table. */
+.forum-post-form .table-hover > tbody > tr:hover > * {
+  --bs-table-bg-state: var(--bs-table-bg-type, transparent);
+}
+
+/* Featured image widget: card look, fixed preview slot, left-aligned data.
+   flex-wrap drops the data below the preview when the row gets too narrow. */
+.forum-post-form .field--name-field-forum-image .image-widget {
+  padding: 1rem;
+  border: 1px solid var(--forum-border, #dee1fc);
+  border-radius: 0.5rem;
+  background: #fff;
+  flex-wrap: wrap;
+}
+
+.forum-post-form .field--name-field-forum-image .image-preview {
+  flex: 0 0 120px;
+}
+
+.forum-post-form .field--name-field-forum-image .image-preview img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.forum-post-form .field--name-field-forum-image .image-widget-data {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem 0.75rem;
+  min-width: 16rem;
+}
+
+.forum-post-form .field--name-field-forum-image .image-widget-data > .js-form-item {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+/* Core reserves padding for a file-type icon the theme never renders. */
+.forum-post-form .field--name-field-forum-image .image-widget-data .file {
+  margin: 0;
+  padding-left: 0;
+  background: none;
+}
