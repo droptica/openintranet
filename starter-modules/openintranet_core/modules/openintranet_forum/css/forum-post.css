@@ -630,9 +630,12 @@
    -------------------------------------------------------------------------- */
 
 @media (max-width: 991.98px) {
+  /* aspect-ratio: auto, or the desktop 2/1 ratio + fixed height would resolve
+     the width to 36rem and overflow the card. */
   .forum-post--teaser .forum-post__media,
   .forum-post__media--full {
     height: 18rem;
+    aspect-ratio: auto;
   }
 
   .forum-post__gallery-label {
