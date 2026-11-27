@@ -486,11 +486,6 @@ hr.forum-posts-divider {
     padding-right: 0;
   }
 
-  .page-node-type-forum-post #main.container {
-    padding-left: 0;
-    padding-right: 0;
-  }
-
   /* Tabs scroll horizontally with the scrollbar hidden; it crowded the active underline. */
   .forum-page__posts-shell > nav.tabs[role="navigation"] {
     overflow-x: auto;
