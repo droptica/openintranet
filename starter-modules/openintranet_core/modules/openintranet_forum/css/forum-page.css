@@ -491,11 +491,15 @@ hr.forum-posts-divider {
     padding-right: 0;
   }
 
-  /* The padding gives the horizontal scrollbar its own lane, off the underline. */
+  /* Tabs scroll horizontally with the scrollbar hidden; it crowded the active underline. */
   .forum-page__posts-shell > nav.tabs[role="navigation"] {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+  }
+
+  .forum-page__posts-shell > nav.tabs[role="navigation"]::-webkit-scrollbar {
+    display: none;
   }
 
   .forum-page__posts-shell > nav.tabs[role="navigation"] .nav-tabs {
@@ -511,6 +515,11 @@ hr.forum-posts-divider {
 
   .forum-page__posts-shell > nav.tabs[role="navigation"] .nav-link {
     white-space: nowrap;
+  }
+
+  /* .nav-item outranks the theme's font-weight: 400 reset on tab links. */
+  .forum-page__posts-shell > nav.tabs[role="navigation"] .nav-item .nav-link.active {
+    font-weight: 700;
   }
 
 }
