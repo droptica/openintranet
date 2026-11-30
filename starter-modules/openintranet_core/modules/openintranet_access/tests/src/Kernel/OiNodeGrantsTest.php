@@ -230,8 +230,8 @@ class OiNodeGrantsTest extends OiAccessKernelTestBase {
     $node->setUnpublished()->save();
 
     $grants = $this->viewGrantsByRealm($node, 'en');
-    $this->assertSame(0, (int) $grants['oi_access_group']);
-    $this->assertSame(0, (int) $grants['oi_access_user']);
+    $this->assertArrayNotHasKey('oi_access_group', $grants);
+    $this->assertArrayNotHasKey('oi_access_user', $grants);
     $this->assertArrayNotHasKey('oi_access_editor_page', $grants);
 
     $this->assertFalse($this->canView($node, $member), 'A group member cannot view the unpublished node.');

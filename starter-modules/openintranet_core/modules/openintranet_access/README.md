@@ -74,9 +74,9 @@ does not let a user view its unpublished translations. For a restricted,
 unpublished node the editor grant is not given either, so only the author and
 administrators can view it.
 
-This covers viewing only. The access list still grants update and delete on a
-restricted node, published or not, so a user on the list can open the edit
-form of an unpublished node.
+The access list only grants viewing. Editing, deleting and reverting a
+restricted node, document or folder still need the matching permission, and
+users outside the list are refused all of them.
 
 After changing this logic on an existing site, rebuild the grants:
 `drush php:eval "node_access_rebuild();"`
