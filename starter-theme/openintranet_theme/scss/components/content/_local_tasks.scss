@@ -20,7 +20,7 @@
   }
 
   .nav-link {
-    @include body-400;
+    @include body-sm;
 
     padding: .5rem 1rem;
     color: $body-color;
@@ -37,7 +37,7 @@
     }
 
     &.active {
-      @include body-400-bold;
+      @include body-sm-bold;
 
       color: $body-secondary-color;
       background: none;
@@ -48,7 +48,7 @@
 
   // Barrio also flags the active state on the <li>.
   .nav-item.active .nav-link {
-    @include body-400-bold;
+    @include body-sm-bold;
 
     color: $body-secondary-color;
     border-bottom-color: $body-secondary-color;

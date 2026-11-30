@@ -36,6 +36,7 @@ services:
       - '@database'
       - '@cache_tags.invalidator'
       - '@openintranet_access.audit_logger'
+      - '@openintranet_access.checker'
 
   # Access check for entity access form
   openintranet_access.entity_access_check:

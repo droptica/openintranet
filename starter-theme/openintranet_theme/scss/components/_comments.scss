@@ -13,7 +13,7 @@ section.field--name-comment-node-page,
     padding: 1.5rem .5rem;
     border-radius: $border-radius;
 
-    @include subtitle-400;
+    @include subtitle-md;
 
     @include media-breakpoint-up(lg) {
       padding: 1.5rem 2.5rem;

@@ -82,7 +82,7 @@
                   </p>
                 {% endif %}
                 <div class="d-flex flex-wrap gap-3 text-muted small">
-                  <span><i class="bi bi-clock me-1"></i>{{ item.updated|date('Y-m-d H:i') }}</span>
+                  <span><i class="bi bi-clock me-1"></i>{{ item.updated|format_date('short') }}</span>
                   {% set parent = item.entity.getParent() %}
                   {% if parent %}
                     <span><i class="bi bi-folder2 me-1"></i>{{ 'in'|t }} {{ parent.getName() }}</span>
@@ -132,7 +132,7 @@
                   {% if file %}
                     <span><i class="bi bi-file-earmark me-1"></i>{{ file.getFilename() }}</span>
                   {% endif %}
-                  <span><i class="bi bi-clock me-1"></i>{{ item.updated|date('Y-m-d H:i') }}</span>
+                  <span><i class="bi bi-clock me-1"></i>{{ item.updated|format_date('short') }}</span>
                   {% set folder = item.entity.getFolder() %}
                   {% if folder %}
                     <span><i class="bi bi-folder2 me-1"></i>{{ 'in'|t }} {{ folder.getName() }}</span>

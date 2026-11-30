@@ -16,7 +16,7 @@
   }
 
   &__intro-text {
-    @include body-400;
+    @include body-sm;
 
     max-width: 42rem;
     margin: 0;
@@ -24,7 +24,7 @@
   }
 
   &__inbox-link {
-    @include body-400-bold;
+    @include body-sm-bold;
 
     display: inline-flex;
     flex-shrink: 0;
@@ -66,7 +66,7 @@
   }
 
   &__section-description {
-    @include body-400;
+    @include body-sm;
 
     max-width: 46rem;
     margin: .375rem 0 1.25rem;
@@ -94,7 +94,7 @@
     }
 
     thead th {
-      @include body-400-bold;
+      @include body-sm-bold;
 
       width: 9.5rem;
       padding: .875rem 1rem;
@@ -149,13 +149,13 @@
   }
 
   &__type-label {
-    @include body-400-bold;
+    @include body-sm-bold;
 
     color: $dark-navy-900;
   }
 
   &__type-description {
-    @include body-300;
+    @include body-xs;
 
     max-width: 34rem;
     color: $dark-navy-600;
@@ -219,7 +219,7 @@
   }
 
   &__required {
-    @include body-300-bold;
+    @include body-xs-bold;
 
     display: inline-flex;
     align-items: center;
@@ -253,7 +253,7 @@
     }
 
     .form-check-label {
-      @include body-400-bold;
+      @include body-sm-bold;
 
       color: $dark-navy-900;
       cursor: pointer;
@@ -265,7 +265,7 @@
   }
 
   &__quiet-summary {
-    @include body-300;
+    @include body-xs;
 
     margin: .75rem 0 0;
     color: $dark-navy-600;
@@ -282,7 +282,7 @@
     margin: 0;
 
     label {
-      @include body-400-bold;
+      @include body-sm-bold;
 
       margin-bottom: .375rem;
       color: $dark-navy-900;
@@ -319,7 +319,7 @@
 
     .button--primary,
     .btn-primary {
-      @include body-400-bold;
+      @include body-sm-bold;
 
       min-height: 44px;
       padding: .625rem 1rem;
@@ -414,7 +414,7 @@
     }
 
     &__matrix tbody td[data-label]::before {
-      @include body-400-bold;
+      @include body-sm-bold;
 
       color: $dark-navy-600;
       content: attr(data-label);

@@ -186,52 +186,22 @@ function openintranet_theme_preprocess_node(array &$variables) {
     }
   }
 
-  if ($node instanceof NodeInterface && $node->bundle() === 'event' && in_array($variables['view_mode'], ['teaser', 'block_teaser'], TRUE)) {
+  $is_event_card = $node instanceof NodeInterface
+    && 'event' === $node->bundle()
+    && in_array($variables['view_mode'], ['teaser', 'block_teaser'], TRUE);
+
+  if ($is_event_card) {
     _openintranet_theme_event_card($variables, $node);
   }
 
   if ($node instanceof NodeInterface) {
-    $marked_as_must_read =$node->hasField('field_mark_as_must_read')
+    $marked_as_must_read = $node->hasField('field_mark_as_must_read')
       && !$node->get('field_mark_as_must_read')->isEmpty()
       && (bool) $node->get('field_mark_as_must_read')->getString();
 
     if (!$marked_as_must_read && isset($variables['content']['flag_read'])) {
       $variables['content']['flag_read']['#access'] = FALSE;
     }
-  }
-}
-
-/**
- * Implements hook_preprocess_HOOK() for field templates.
- *
- * A one-day event shows its date once with the start and end times, in the
- * "Event long date" and "Event time" date formats. Events spanning several
- * days keep the formatter output.
- *
- * @see field--node--field-event-date--event.html.twig
- */
-function openintranet_theme_preprocess_field(array &$variables) {
-  if ($variables['field_name'] !== 'field_event_date' || $variables['element']['#entity_type'] !== 'node') {
-    return;
-  }
-  $date_formatter = \Drupal::service('date.formatter');
-  $variables['#cache']['contexts'][] = 'timezone';
-  foreach ($variables['element']['#items'] as $delta => $item) {
-    if (!$item->start_date || !$item->end_date || !isset($variables['items'][$delta])) {
-      continue;
-    }
-    $start = $item->start_date->getTimestamp();
-    $end = $item->end_date->getTimestamp();
-    if ($date_formatter->format($start, 'custom', 'Y-m-d') !== $date_formatter->format($end, 'custom', 'Y-m-d')) {
-      continue;
-    }
-    $variables['items'][$delta]['single_day'] = [
-      'date' => $date_formatter->format($start, 'event_date_long'),
-      'start' => $date_formatter->format($start, 'event_time'),
-      'end' => $date_formatter->format($end, 'event_time'),
-      'start_datetime' => $date_formatter->format($start, 'custom', 'c'),
-      'end_datetime' => $date_formatter->format($end, 'custom', 'c'),
-    ];
   }
 }
 

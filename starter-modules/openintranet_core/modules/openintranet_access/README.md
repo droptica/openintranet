@@ -81,6 +81,13 @@ users outside the list are refused all of them.
 After changing this logic on an existing site, rebuild the grants:
 `drush php:eval "node_access_rebuild();"`
 
+### Node grants and page caching
+
+A user's node grants are part of the cache key of every page that shows
+content. The grant in the `oi_access_user` realm is therefore given only to
+accounts that are listed by name on at least one node. Everyone else shares
+cached pages with the users who have the same groups and permissions.
+
 ## Permissions
 
 | Permission | Description |
@@ -188,6 +195,7 @@ The module includes PHPUnit kernel tests covering:
 - **OiAccessCheckerTest**: Access checking, group/user access, inheritance
 - **OiAccessManagerTest**: Set/add/remove access groups and users
 - **OiGroupHierarchyTest**: Children, descendants, ancestors
+- **OiNodeGrantsTest**: Node grants for published, unpublished and restricted translations
 
 ### Running Tests
 

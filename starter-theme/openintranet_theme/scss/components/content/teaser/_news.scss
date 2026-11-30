@@ -50,13 +50,13 @@
     &-body {
       color: $body-tertiary-color;
 
-      @include body-400;
+      @include body-sm;
     }
 
     &-created-at {
       color: $body-secondary-color;
 
-      @include body-400;
+      @include body-sm;
     }
 
     &-title {
@@ -86,7 +86,7 @@
       }
 
       span {
-        @include subtitle-300;
+        @include subtitle-sm;
 
         font-weight: 600;
       }

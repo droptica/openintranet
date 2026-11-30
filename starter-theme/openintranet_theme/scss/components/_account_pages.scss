@@ -9,7 +9,7 @@
   }
 
   &__context {
-    @include subtitle-300;
+    @include subtitle-sm;
 
     margin: 0 0 .25rem;
     color: $dark-navy-600;

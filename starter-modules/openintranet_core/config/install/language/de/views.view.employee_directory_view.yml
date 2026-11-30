@@ -1,0 +1,22 @@
+label: Mitarbeiterverzeichnis
+display:
+  default:
+    display_options:
+      title: Mitarbeiterverzeichnis
+      exposed_form:
+        options:
+          submit_button: Anwenden
+          reset_button_label: Zurücksetzen
+          exposed_sorts_label: 'Sortieren nach'
+          sort_asc_label: Aufsteigend
+          sort_desc_label: Absteigend
+      filters:
+        search_api_fulltext:
+          expose:
+            label: Suche
+        field_department:
+          expose:
+            label: Abteilung
+        field_office:
+          expose:
+            label: Standort

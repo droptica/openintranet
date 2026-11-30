@@ -232,7 +232,7 @@ final class ForumPostRenderer implements ForumPostRendererInterface {
    */
   public function formatTrendingCardDate(int $createdTimestamp): string|TranslatableMarkup {
     $request_time = (int) $this->time->getRequestTime();
-    $time_part = $this->dateFormatter->format($createdTimestamp, 'custom', 'H:i');
+    $time_part = $this->dateFormatter->format($createdTimestamp, 'event_time');
 
     $day_start = strtotime('today', $request_time);
     $yesterday_start = strtotime('yesterday', $request_time);
@@ -243,7 +243,7 @@ final class ForumPostRenderer implements ForumPostRendererInterface {
       return $this->t('@day, @time', ['@day' => $this->t('yesterday'), '@time' => $time_part]);
     }
 
-    return $this->dateFormatter->format($createdTimestamp, 'custom', 'm/d/Y');
+    return $this->dateFormatter->format($createdTimestamp, 'news_teaser');
   }
 
 }

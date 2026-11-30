@@ -1,0 +1,8 @@
+third_party_settings:
+  field_group:
+    group_online_event:
+      label: Online-Veranstaltung
+    group_block_data_visibility:
+      label: Sichtbarkeit
+    group_content:
+      label: INHALT

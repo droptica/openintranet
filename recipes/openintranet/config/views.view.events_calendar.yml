@@ -193,10 +193,10 @@ display:
           empty_zero: false
           hide_alter_empty: true
           click_sort_column: value
-          type: daterange_custom
+          type: daterange_default
           settings:
             timezone_override: ''
-            date_format: 'H:i'
+            format_type: event_time
             from_to: start_date
             separator: '-'
           group_column: value
