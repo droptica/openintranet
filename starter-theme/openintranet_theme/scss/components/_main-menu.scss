@@ -34,6 +34,7 @@ $mega-menu-viewport-offset: 15rem;
           float: none;
           border: none;
           padding-top: .5rem;
+          padding-left: 1rem;
           margin: 0;
           width: 100%;
           background: $white;
@@ -61,7 +62,7 @@ $mega-menu-viewport-offset: 15rem;
           }
         }
 
-        & > a.show {
+        &.show > .nav-link {
           border-radius: $border-radius;
           font-weight: 600;
           background: $brand-50;
@@ -173,12 +174,12 @@ $mega-menu-viewport-offset: 15rem;
             &::after {
               display: none; // Remove default caret
             }
+          }
 
-            &:hover {
-              color: $body-color;
-              font-weight: 600;
-              background: $brand-50;
-            }
+          &:hover .menu-item-link {
+            color: $body-color;
+            font-weight: 600;
+            background: $brand-50;
           }
 
           .dropdown-toggle-btn {
@@ -319,12 +320,11 @@ $mega-menu-viewport-offset: 15rem;
       }
 
       &.active {
-        > .menu-item-wrapper {
-          .menu-item-link {
-            background-color: $brand-50;
-            font-weight: 600;
-            border-radius: $border-radius;
-          }
+        > a,
+        > .menu-item-wrapper .menu-item-link {
+          background-color: $brand-50;
+          font-weight: 600;
+          border-radius: $border-radius;
         }
       }
 

@@ -264,6 +264,30 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   }
 
   /**
+   * Tests that the owner of restricted content keeps access when configured.
+   *
+   * @covers ::checkEntityAccess
+   */
+  public function testOwnerAlwaysHasAccess(): void {
+    $group = $this->createOiGroup(['name' => 'Test Group']);
+    $this->accessManager->setAccessGroups($this->testNode, [$group]);
+
+    // A loaded node returns its owner ID as a string, unlike a freshly created
+    // one.
+    $storage = $this->entityTypeManager()->getStorage('node');
+    $storage->resetCache();
+    $node = $storage->load($this->testNode->id());
+    $owner = $this->getCurrentUser();
+
+    $this->assertTrue($this->accessChecker->checkEntityAccess($node, $owner, 'view'));
+
+    $this->config('openintranet_access.settings')
+      ->set('behavior.owner_always_has_access', FALSE)
+      ->save();
+    $this->assertFalse($this->accessChecker->checkEntityAccess($node, $owner, 'view'));
+  }
+
+  /**
    * Tests getting all allowed user IDs (groups + direct).
    *
    * @covers ::getAllAllowedUserIds

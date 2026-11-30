@@ -63,6 +63,7 @@ We call a macro which calls itself to render the full tree.
     item.is_collapsed ? 'menu-item--collapsed' : '',
     item.in_active_trail ? 'active' : '',
     item.below ? 'dropdown' : '',
+    (menu_level >= 1 and item.below and item.in_active_trail) ? 'show-level3' : '',
   ]
   %}
   <li{{ item.attributes.addClass(classes) }}>
@@ -86,7 +87,7 @@ We call a macro which calls itself to render the full tree.
       {# For level 2+ items with children, add split button #}
       <div class="menu-item-wrapper">
         {{ link(item.title, item.url, {'class': link_classes|merge(['menu-item-link'])}) }}
-        <button class="dropdown-toggle-btn" aria-label="Toggle submenu"></button>
+        <button type="button" class="dropdown-toggle-btn" aria-expanded="{{ item.in_active_trail ? 'true' : 'false' }}" aria-label="{{ 'Toggle submenu of @title'|t({'@title': item.title}) }}"></button>
       </div>
       {{ menus.menu_links(item.below, attributes, menu_level + 1) }}
     {% else %}
