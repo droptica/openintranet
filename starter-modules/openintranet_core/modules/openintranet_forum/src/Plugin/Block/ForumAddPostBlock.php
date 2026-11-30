@@ -7,6 +7,7 @@ namespace Drupal\openintranet_forum\Plugin\Block;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
+use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
 use Drupal\Core\DependencyInjection\AutowiredInstanceTrait;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
@@ -31,7 +32,7 @@ final class ForumAddPostBlock extends BlockBase implements ContainerFactoryPlugi
     array $configuration,
     string $plugin_id,
     mixed $plugin_definition,
-    private readonly EntityTypeManagerInterface $entityTypeManager,
+    protected readonly EntityTypeManagerInterface $entityTypeManager,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
@@ -64,10 +65,13 @@ final class ForumAddPostBlock extends BlockBase implements ContainerFactoryPlugi
    * {@inheritdoc}
    */
   protected function blockAccess(AccountInterface $account): AccessResultInterface {
-    return $this->entityTypeManager
+    $access = $this->entityTypeManager
       ->getAccessControlHandler('node')
-      ->createAccess('forum_post', $account, [], TRUE)
-      ->addCacheContexts(['user.permissions']);
+      ->createAccess('forum_post', $account, [], TRUE);
+    if ($access instanceof RefinableCacheableDependencyInterface) {
+      $access->addCacheContexts(['user.permissions']);
+    }
+    return $access;
   }
 
 }

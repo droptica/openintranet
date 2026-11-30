@@ -70,6 +70,7 @@ final class ForumCommentVoteController extends ControllerBase {
     }
 
     $value = $direction === 'up' ? 1 : -1;
+    /** @var \Drupal\votingapi\VoteStorageInterface $vote_storage */
     $vote_storage = $this->entityTypeManager()->getStorage('vote');
     $uid = (int) $account->id();
     $entity_id = (int) $comment->id();

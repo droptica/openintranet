@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\openintranet_forum\Hook;
 
 use Drupal\comment\CommentInterface;
-use Drupal\comment\Plugin\Field\FieldType\CommentItemInterface;
+use Drupal\comment\CommentingStatus;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Core\Render\Element;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -501,7 +501,7 @@ final class ForumThemeHooks implements TrustedCallbackInterface {
     $variables['forum_comment_actions'] = [];
 
     if ($commented_entity->hasField('comment_forum')
-      && (int) $commented_entity->get('comment_forum')->status === CommentItemInterface::OPEN
+      && (int) $commented_entity->get('comment_forum')->status === CommentingStatus::Open->value
       && $this->currentUser->hasPermission('post comments')) {
       $reply_target = ($variables['forum_comment_depth'] >= 2 && $pid > 0)
         ? $pid

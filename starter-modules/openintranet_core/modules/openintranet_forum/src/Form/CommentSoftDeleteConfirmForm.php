@@ -23,7 +23,7 @@ final class CommentSoftDeleteConfirmForm extends ConfirmFormBase {
    *
    * @var \Drupal\comment\CommentInterface|null
    */
-  private ?CommentInterface $comment = NULL;
+  protected ?CommentInterface $comment = NULL;
 
   /**
    * {@inheritdoc}

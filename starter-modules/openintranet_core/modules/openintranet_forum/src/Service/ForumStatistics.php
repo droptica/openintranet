@@ -115,6 +115,7 @@ final class ForumStatistics implements ForumStatisticsInterface {
       return NULL;
     }
 
+    /** @var \Drupal\votingapi\VoteStorageInterface $vote_storage */
     $vote_storage = $this->entityTypeManager->getStorage('vote');
     $existing_ids = $vote_storage->getUserVotes(
       (int) $this->currentUser->id(),
