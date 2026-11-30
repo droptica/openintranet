@@ -5,7 +5,7 @@ dependencies:
     - field.storage.node.field_event_date
     - field.storage.node.field_event_location
     - field.storage.node.field_event_online
-    - field.storage.node.field_event_online_text
+    - field.storage.node.field_event_platform
     - node.type.event
   module:
     - address
@@ -30,6 +30,128 @@ display:
     display_options:
       title: 'Events Calendar'
       fields:
+        field_event_online:
+          id: field_event_online
+          table: node__field_event_online
+          field: field_event_online
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: field
+          label: ''
+          exclude: true
+          alter:
+            alter_text: false
+            text: ''
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+          click_sort_column: value
+          type: boolean
+          settings:
+            format: boolean
+            format_custom_false: ''
+            format_custom_true: ''
+          group_column: value
+          group_columns: {  }
+          group_rows: true
+          delta_limit: 0
+          delta_offset: 0
+          delta_reversed: false
+          delta_first_last: false
+          multi_type: separator
+          separator: ', '
+          field_api_classes: false
+        views_conditional_field_1:
+          id: views_conditional_field_1
+          table: views_conditional
+          field: views_conditional_field
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: views_conditional_field
+          label: ''
+          exclude: false
+          alter:
+            alter_text: false
+            text: ''
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: true
+          empty_zero: false
+          hide_alter_empty: true
+          if: field_event_online
+          condition: eq
+          equalto: '1'
+          then: '<span class="calendar-event-online">Online</span>'
+          then_translate: true
+          or: ''
+          or_translate: true
+          strip_tags: false
         title:
           id: title
           table: node_field_data
@@ -271,75 +393,10 @@ display:
           multi_type: separator
           separator: ', '
           field_api_classes: false
-        field_event_online:
-          id: field_event_online
-          table: node__field_event_online
-          field: field_event_online
-          relationship: none
-          group_type: group
-          admin_label: ''
-          plugin_id: field
-          label: ''
-          exclude: true
-          alter:
-            alter_text: false
-            text: ''
-            make_link: false
-            path: ''
-            absolute: false
-            external: false
-            replace_spaces: false
-            path_case: none
-            trim_whitespace: false
-            alt: ''
-            rel: ''
-            link_class: ''
-            prefix: ''
-            suffix: ''
-            target: ''
-            nl2br: false
-            max_length: 0
-            word_boundary: true
-            ellipsis: true
-            more_link: false
-            more_link_text: ''
-            more_link_path: ''
-            strip_tags: false
-            trim: false
-            preserve_tags: ''
-            html: false
-          element_type: ''
-          element_class: ''
-          element_label_type: ''
-          element_label_class: ''
-          element_label_colon: false
-          element_wrapper_type: ''
-          element_wrapper_class: ''
-          element_default_classes: true
-          empty: ''
-          hide_empty: false
-          empty_zero: false
-          hide_alter_empty: true
-          click_sort_column: value
-          type: boolean
-          settings:
-            format: boolean
-            format_custom_false: ''
-            format_custom_true: ''
-          group_column: value
-          group_columns: {  }
-          group_rows: true
-          delta_limit: 0
-          delta_offset: 0
-          delta_reversed: false
-          delta_first_last: false
-          multi_type: separator
-          separator: ', '
-          field_api_classes: false
-        field_event_online_text:
-          id: field_event_online_text
-          table: node__field_event_online_text
-          field: field_event_online_text
+        field_event_platform:
+          id: field_event_platform
+          table: node__field_event_platform
+          field: field_event_platform
           relationship: none
           group_type: group
           admin_label: ''
@@ -551,7 +608,7 @@ display:
           if: field_event_online
           condition: eq
           equalto: '1'
-          then: '{{ field_event_online_text }}'
+          then: '{{ field_event_platform }}'
           then_translate: true
           or: '{{ field_event_location_locality }}, {{ field_event_location_country_code }}'
           or_translate: true
@@ -702,7 +759,7 @@ display:
             field_event_date_1: field_event_date_1
             field_event_location: field_event_location
             field_event_online: field_event_online
-            field_event_online_text: field_event_online_text
+            field_event_platform: field_event_platform
             views_conditional_field: views_conditional_field
           separator: ''
           hide_empty: false
@@ -729,7 +786,7 @@ display:
         - 'config:field.storage.node.field_event_date'
         - 'config:field.storage.node.field_event_location'
         - 'config:field.storage.node.field_event_online'
-        - 'config:field.storage.node.field_event_online_text'
+        - 'config:field.storage.node.field_event_platform'
   block_1:
     id: block_1
     display_title: Block
@@ -844,4 +901,4 @@ display:
         - 'config:field.storage.node.field_event_date'
         - 'config:field.storage.node.field_event_location'
         - 'config:field.storage.node.field_event_online'
-        - 'config:field.storage.node.field_event_online_text'
+        - 'config:field.storage.node.field_event_platform'

@@ -339,6 +339,11 @@ fields:
       settings:
         show_header: 1
         markdown: drupal_html_to_text
+      field_event_platform:
+      type: core_field_diff_builder
+      settings:
+        show_header: 1
+        markdown: drupal_html_to_text
     field_hide_location:
       type: core_field_diff_builder
       settings:

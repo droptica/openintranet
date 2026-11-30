@@ -50,6 +50,9 @@ default:
   field_event_online_text:
     -
       value: 'https://meet.google.com/abc-defg-hij'
+  field_event_platform:
+    -
+      value: 'Google Meet'
   field_hide_location:
     -
       value: false

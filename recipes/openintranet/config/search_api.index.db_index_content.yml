@@ -134,6 +134,7 @@ field_settings:
       view_mode:
         'entity:node':
           article: search_result
+          event: search_result
           knowledge_base_page: search_result
           page: search_result
   status:
@@ -178,6 +179,7 @@ datasource_settings:
       default: false
       selected:
         - article
+        - event
         - knowledge_base_page
         - page
     languages:
