@@ -501,7 +501,7 @@ final class ForumThemeHooks implements TrustedCallbackInterface {
     $variables['forum_comment_actions'] = [];
 
     if ($commented_entity->hasField('comment_forum')
-      && (int) $commented_entity->get('comment_forum')->status === CommentingStatus::Open->value
+      && CommentingStatus::Open->value === (int) $commented_entity->get('comment_forum')->status
       && $this->currentUser->hasPermission('post comments')) {
       $reply_target = ($variables['forum_comment_depth'] >= 2 && $pid > 0)
         ? $pid

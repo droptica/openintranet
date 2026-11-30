@@ -1,7 +1,7 @@
 name: 'Open Intranet Forum'
 type: module
 description: 'Modern forum/discussion board with social feed features, reactions, categories, and search.'
-core_version_requirement: ^10.3 || ^11
+core_version_requirement: ^11.4
 package: 'Open Intranet'
 lifecycle: experimental
 dependencies:

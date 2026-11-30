@@ -68,9 +68,11 @@ final class ForumAddPostBlock extends BlockBase implements ContainerFactoryPlugi
     $access = $this->entityTypeManager
       ->getAccessControlHandler('node')
       ->createAccess('forum_post', $account, [], TRUE);
+
     if ($access instanceof RefinableCacheableDependencyInterface) {
       $access->addCacheContexts(['user.permissions']);
     }
+
     return $access;
   }
 

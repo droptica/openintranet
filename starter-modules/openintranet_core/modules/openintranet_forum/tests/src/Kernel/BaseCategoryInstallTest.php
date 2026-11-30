@@ -46,7 +46,8 @@ final class BaseCategoryInstallTest extends KernelTestBase {
       'name' => 'Forum Category',
     ])->save();
 
-    require_once DRUPAL_ROOT . '/modules/openintranet_custom_modules/openintranet_core/modules/openintranet_forum/openintranet_forum.install';
+    $module_path = $this->container->get('extension.list.module')->getPath('openintranet_forum');
+    require_once $this->root . '/' . $module_path . '/openintranet_forum.install';
   }
 
   /**

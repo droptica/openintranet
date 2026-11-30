@@ -181,7 +181,7 @@ final class ForumGalleryFormatter extends FormatterBase implements ContainerFact
     $image_render_items = [];
     $urls = [];
     foreach ($items as $delta => $item) {
-      if (!$item instanceof ImageItem || $item->isEmpty() || $item->entity === NULL) {
+      if (FALSE === $item instanceof ImageItem || $item->isEmpty() || NULL === $item->entity) {
         continue;
       }
       $uri = (string) $item->entity->getFileUri();
