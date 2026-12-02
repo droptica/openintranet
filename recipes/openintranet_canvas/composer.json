@@ -1,0 +1,12 @@
+{
+  "name": "openintranet/openintranet_canvas",
+  "description": "Open Intranet Canvas recipe (opt-in, experimental) - installs the Canvas visual page builder. Read README.txt first.",
+  "type": "drupal-recipe",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "drupal/canvas": "^1.13"
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "version": "1.0-beta1"
+}

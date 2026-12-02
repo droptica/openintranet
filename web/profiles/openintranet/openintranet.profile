@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 use Drupal\Core\Cache\Cache;
+use Drupal\Core\Cache\ChainedFastBackend;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Recipe\Recipe;
 use Drupal\Core\Recipe\RecipeRunner;
@@ -83,6 +84,15 @@ function openintranet_install_tasks(&$install_state): array {
       'function' => 'openintranet_apply_content_recipe',
     ];
   }
+
+  // The Mercury based theme is installed next to the default theme (recipe
+  // openintranet_mercury), after the content recipe placed its blocks.
+  $tasks['openintranet_apply_theme_recipe'] = [
+    'display_name' => t('Install the Mercury theme'),
+    'type' => 'batch',
+    'run' => INSTALL_TASK_RUN_IF_NOT_COMPLETED,
+    'function' => 'openintranet_apply_theme_recipe',
+  ];
 
   $tasks['openintranet_install_finished'] = [
     'display_name' => t('Finishing up'),
@@ -186,6 +196,50 @@ function openintranet_apply_content_recipe(array &$install_state): array {
     'error_message' => t('Demo content installation failed.'),
     'finished' => 'openintranet_content_recipe_finished',
   ];
+}
+
+/**
+ * Applies the Mercury theme recipe.
+ *
+ * Installs openintranet_mercury next to the default theme without switching
+ * to it. Runs after the content recipe: installing a theme copies the default
+ * theme's block placements (openintranet_theme, set by the core recipe) into
+ * the regions with the same machine names, including the demo content blocks.
+ * A batch task like the other recipes, so the theme's config and the caches
+ * are written by the same requests that apply recipes.
+ */
+function openintranet_apply_theme_recipe(array &$install_state): array {
+  $recipe_dir = DRUPAL_ROOT . '/../recipes/openintranet_mercury';
+  if (!is_dir($recipe_dir)) {
+    throw new \RuntimeException("Open Intranet Mercury theme recipe directory not found at: $recipe_dir");
+  }
+
+  $recipe = Recipe::createFromDirectory($recipe_dir);
+  $operations = RecipeRunner::toBatchOperations($recipe);
+  $operations[] = ['openintranet_initialize_theme_blocks', ['openintranet_mercury']];
+
+  return [
+    'operations' => $operations,
+    'title' => t('Installing the Mercury theme'),
+    'progress_message' => t('Installing the Mercury theme... @current out of @total steps.'),
+    'error_message' => t('Mercury theme installation failed.'),
+    'finished' => 'openintranet_recipe_finished',
+  ];
+}
+
+/**
+ * Copies the default theme's block placements into a theme.
+ *
+ * A recipe installs themes while config is syncing, and the block module
+ * skips its hook_themes_installed() block copy during a sync. Run the same
+ * hook once the recipe has finished; it does nothing when the theme already
+ * has blocks.
+ *
+ * @param string $theme
+ *   The theme machine name.
+ */
+function openintranet_initialize_theme_blocks(string $theme): void {
+  \Drupal::moduleHandler()->invoke('block', 'themes_installed', [[$theme]]);
 }
 
 /**
@@ -373,10 +427,33 @@ function openintranet_install_finished(&$install_state) {
   \Drupal::service('plugin.manager.block')->clearCachedDefinitions();
   Cache::invalidateTags(['rendered']);
 
+  openintranet_clear_persistent_caches();
+
   // Load user 1 and log them in.
   $user = User::load(1);
   if ($user) {
     user_login_finalize($user);
+  }
+}
+
+/**
+ * Empties the database cache bins at the end of the installation.
+ *
+ * The installer swaps every cache backend for a memory backend
+ * (NormalInstallerServiceProvider), so its cache clears never reach the
+ * database cache tables. Those tables keep entries written while the recipes
+ * were applied, e.g. a core.extension without the theme the last recipe
+ * installed, and the first requests of the new site would read them (pages
+ * failing until "drush cr"). Clear them as a cache rebuild would; the
+ * last-write marker makes APCu copies (chained fast backend) outdated too.
+ */
+function openintranet_clear_persistent_caches(): void {
+  $database_cache = \Drupal::service('cache.backend.database');
+  $now = round(microtime(TRUE) + 1, 3);
+  foreach (\Drupal::getContainer()->getParameter('cache_bins') as $bin) {
+    $backend = $database_cache->get($bin);
+    $backend->deleteAll();
+    $backend->set(ChainedFastBackend::LAST_WRITE_TIMESTAMP_PREFIX . $bin, $now);
   }
 }
 
@@ -507,4 +584,3 @@ function openintranet_import_book_structure(array &$context): void {
     ['@i' => $result['imported'], '@s' => $result['skipped']],
   );
 }
-

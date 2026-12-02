@@ -1,0 +1,14 @@
+name: '[Open Intranet] Canvas (experimental)'
+type: 'Site building'
+description: 'Opt-in: installs Canvas, the visual page builder, which can place the openintranet_mercury components on pages. Not applied by the installer; read README.txt in this directory first (known blockers).'
+# Apply on a site that has openintranet_mercury installed:
+#   ddev drush recipe ../recipes/openintranet_canvas
+# Known blockers with Canvas 1.13: README.txt.
+install:
+  - canvas
+config:
+  # A recipe installs modules while config is syncing, which skips their
+  # config entities; Canvas needs its image styles, text formats and the page
+  # content marker before it generates the component config entities.
+  import:
+    canvas: '*'

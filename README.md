@@ -107,6 +107,28 @@ cd openintranet
 - Browser: `ddev launch`
 - CLI: `ddev drush site-install openintranet`
 
+## Themes
+
+Two front-end themes are installed, both copied from `starter-theme/`:
+
+- **`openintranet_theme`** (Bootstrap Barrio): the default theme.
+- **`openintranet_mercury`** (Mercury based: Tailwind CSS v4, single-directory
+  components): the new skin, installed next to it by the recipe
+  `recipes/openintranet_mercury` (on an existing site:
+  `ddev drush recipe ../recipes/openintranet_mercury`). Work in progress.
+
+Switch the default theme in *Appearance* (`/admin/appearance`) or with
+`ddev drush config:set system.theme default openintranet_mercury`. The user
+profile pages are themed by the `theme_switcher` rule "User edit": point its
+theme and admin theme at the same theme
+(`/admin/config/system/theme_switcher/edit/user_edit`). Front-end
+builds: `ddev theme` (openintranet_theme) and `ddev theme mercury build|watch`
+(see `starter-theme/openintranet_mercury/OPENINTRANET.md`).
+
+**Canvas** (visual page builder) is optional and not installed:
+`recipes/openintranet_canvas` adds it. Read its `README.txt` first: Canvas
+1.13 rejects private file uploads and conflicts with Page Manager.
+
 ## Open Intranet is a starter — you own the code
 
 Open Intranet gives you a complete, working intranet as a **starting

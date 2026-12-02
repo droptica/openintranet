@@ -75,6 +75,19 @@ echo "==> Copying starter theme to web/themes/custom/openintranet_theme"
 mkdir -p web/themes/custom
 cp -R starter-theme/openintranet_theme web/themes/custom/
 
+# Copy the Mercury based starter theme (Tailwind CSS, single-directory
+# components). The installer installs it next to openintranet_theme (recipe
+# openintranet_mercury); it can be made the default theme in Appearance. A
+# symlink in its place means a developer works on starter-theme/ directly, so
+# leave it alone: copying would write the theme into itself.
+if [ -L web/themes/custom/openintranet_mercury ]; then
+  echo "==> web/themes/custom/openintranet_mercury is a symlink (development setup), not copying"
+else
+  echo "==> Copying starter theme to web/themes/custom/openintranet_mercury"
+  cp -R starter-theme/openintranet_mercury web/themes/custom/
+  rm -rf web/themes/custom/openintranet_mercury/node_modules
+fi
+
 # Copy the starter modules to the project. Like the starter theme, the copies
 # become the site owner's code: Open Intranet ships them as a starting point
 # with no upgrade path (new releases apply to new installations only). They
@@ -101,7 +114,13 @@ while read -r info; do
   grep -v '^version:' "$info" > "$info.tmp" && mv "$info.tmp" "$info"
   printf "\n# Starter code generated from Open Intranet %s - owned by this site,\n# not updated by Open Intranet releases.\nstarter_source: 'openintranet:%s'\n# Interface translations come from the openintranet project on\n# localize.drupal.org.\ninterface translation project: openintranet\nversion: '%s'\n" "$OI_VERSION" "$OI_VERSION" "$OI_TRANSLATION_VERSION" >> "$info"
   STAMPED=$((STAMPED + 1))
-done < <(find web/modules/openintranet_custom_modules/openintranet_core web/themes/custom/openintranet_theme -name "*.info.yml" -not -path "*/tests/*" -not -path "*/node_modules/*")
+done < <(
+  # Stamp only real copies: a symlinked theme (development setup) points at
+  # starter-theme/ itself, which must stay unstamped.
+  STAMP_DIRS="web/modules/openintranet_custom_modules/openintranet_core web/themes/custom/openintranet_theme"
+  [ -L web/themes/custom/openintranet_mercury ] || STAMP_DIRS="$STAMP_DIRS web/themes/custom/openintranet_mercury"
+  find $STAMP_DIRS -name "*.info.yml" -not -path "*/tests/*" -not -path "*/node_modules/*"
+)
 echo "    Stamped $STAMPED extension(s). The copies are this site's code from now on."
 
 # Start your engines.

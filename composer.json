@@ -35,6 +35,7 @@
         "drupal/bootstrap_sass": "^5.0",
         "drupal/bpmn_io": "^3.0",
         "drupal/calendar_view": "^2.1",
+        "drupal/canvas": "^1.13",
         "drupal/ckeditor5_allowed_html": "1.5.x-dev@dev",
         "drupal/ckeditor_iframe": "^3.1",
         "drupal/ckeditor_media_resize": "^1.0",
