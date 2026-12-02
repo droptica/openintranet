@@ -10,7 +10,8 @@
  *
  * Every text/background pair is WCAG 2.2 AA; the ratio is noted next to it
  * (4.5:1 normal text, 3:1 large text, UI boundaries and focus indicators).
- * Light scheme only for now.
+ * Ratios in tier 2 are those of the default scheme; colour schemes (end of
+ * the file) override the brand primitives and list their own ratios.
  *
  * You can customize these values without rebuilding the compiled CSS: copy
  * this file next to index.php and clear Drupal's cache.
@@ -21,9 +22,14 @@
   --oi-white: #ffffff;
   --oi-brand-50: #eff1fc;
   --oi-brand-100: #dee1fc;
-  --oi-brand-400: #949ffc;
   --oi-brand-500: #3d50fd;
   --oi-brand-600: #313eb8;
+  /* Brand roles a colour scheme can set (the built-in light schemes keep
+     these defaults): ink = text and links on light surfaces, ring = focus
+     ring and selected-state borders, on-brand = text on brand fills. */
+  --oi-brand-ink: var(--oi-brand-600);
+  --oi-brand-ring: var(--oi-brand-500);
+  --oi-on-brand: var(--oi-white);
   --oi-navy-900: #0e1930;
   --oi-navy-600: #4b5466;
   --oi-navy-gray-25: #f0f1f5;
@@ -50,14 +56,14 @@
 
   /* Brand action colour. Text in primary uses --primary-ink. */
   --primary: var(--oi-brand-500);
-  --primary-foreground: var(--oi-white); /* 5.58:1 on primary */
+  --primary-foreground: var(--oi-on-brand); /* 5.58:1 on primary */
   --primary-hover: var(--oi-brand-600);
-  --primary-hover-foreground: var(--oi-white); /* 8.36:1 */
-  --primary-ink: var(--oi-brand-600); /* 8.36:1 on white, 7.53:1 on background, 6.48:1 on accent */
+  --primary-hover-foreground: var(--oi-on-brand); /* 8.36:1 */
+  --primary-ink: var(--oi-brand-ink); /* 8.36:1 on white, 7.53:1 on background, 6.48:1 on accent */
 
   /* Soft brand surface (light buttons, selected rows). */
   --secondary: var(--oi-brand-50);
-  --secondary-foreground: var(--oi-brand-600); /* 7.43:1 */
+  --secondary-foreground: var(--oi-brand-ink); /* 7.43:1 */
 
   --muted: var(--oi-navy-gray-50);
   --muted-foreground: var(--oi-navy-600); /* 7.61:1 on white, 6.85:1 on background, 6.14:1 on muted */
@@ -67,7 +73,7 @@
   --accent-foreground: var(--oi-navy-900); /* 13.56:1 */
 
   /* Links in running text. */
-  --link: var(--oi-brand-600); /* 8.36:1 on white, 7.53:1 on background */
+  --link: var(--oi-brand-ink); /* 8.36:1 on white, 7.53:1 on background */
   --link-hover: var(--oi-navy-900); /* 17.49:1 on white */
 
   /* Status colours: fill + foreground for solid badges/buttons, soft + ink
@@ -85,24 +91,27 @@
   --warning-soft: var(--oi-orange-50);
   --warning-ink: var(--oi-orange-700); /* 5.11:1 on soft, 5.82:1 on white, 5.24:1 on background */
   --info: var(--oi-brand-500);
-  --info-foreground: var(--oi-white); /* 5.58:1 */
+  --info-foreground: var(--oi-on-brand); /* 5.58:1 */
   --info-soft: var(--oi-brand-50);
-  --info-ink: var(--oi-brand-600); /* 7.43:1 on soft */
+  --info-ink: var(--oi-brand-ink); /* 7.43:1 on soft */
 
   /* Lines. --border is decorative (dividers between cards); anything that
      identifies a control uses --input (WCAG 1.4.11, 3:1). */
   --border: var(--oi-navy-gray-50); /* decorative only, 1.24:1 */
   --input: var(--oi-navy-gray-500); /* 4.19:1 on white, 3.77:1 on background */
-  --ring: var(--oi-brand-500); /* 5.58:1 on white, 5.02:1 on background, 3.14:1 on navy-900 */
-  --ring-inverse: var(--oi-white); /* focus ring on primary surfaces: 5.58:1 */
+  --ring: var(--oi-brand-ring); /* 5.58:1 on white, 5.02:1 on background, 4.96:1 on secondary */
+  --ring-inverse: var(--oi-on-brand); /* focus ring on primary surfaces: 5.58:1 */
+  /* Text and focus ring on dark --foreground surfaces (banner image
+     overlay, inverted cards): white in every scheme, 17.49:1 on navy-900. */
+  --on-dark: var(--oi-white);
   --ring-width: 2px;
   --ring-offset: 2px;
 
   /* Footer: brand surface with white text. */
   --footer: var(--oi-brand-500);
-  --footer-foreground: var(--oi-white); /* 5.58:1 */
+  --footer-foreground: var(--oi-on-brand); /* 5.58:1 */
   --footer-bottom: var(--oi-brand-600);
-  --footer-bottom-foreground: var(--oi-white); /* 8.36:1 */
+  --footer-bottom-foreground: var(--oi-on-brand); /* 8.36:1 */
 
   /* Typography. --font-sans is the heading face, --font-body the copy. */
   --font-sans: "Figtree", "Helvetica Neue", Arial, Helvetica, sans-serif;
@@ -138,4 +147,51 @@
   @media (min-width: 768px) {
     --navbar-height: calc(var(--spacing) * 18);
   }
+}
+
+/*
+ * Colour schemes - theme setting "color_scheme" (Appearance > Open Intranet
+ * Mercury settings), printed as data-color-scheme on <html> by
+ * ThemeHooks::preprocessHtml(). A scheme overrides tier-1 primitives only
+ * (brand ramp, page tint; optionally --oi-brand-ink, --oi-brand-ring,
+ * --oi-on-brand); every tier-2 token and component follows. ":root[...]"
+ * (0,2,0) wins over ":root" in any file order. The default "openintranet"
+ * scheme is the :root block above. "custom" is generated from one colour by
+ * ColorTokens (inline <style>, same selector). Adding a scheme: a block here
+ * with its ratios, its id + swatches in ThemeHooks::COLOR_SCHEMES, its id in
+ * the Choice list of config/schema/openintranet_mercury.schema.yml.
+ * Ratios: on-brand text on 500 / 600; ink (600) on white / background /
+ * secondary (50) / accent (100); ring (500) on white / background /
+ * secondary; navy-900 on accent; muted-foreground and input on background.
+ * Status inks on each page tint: red >= 5.73, green >= 6.08, orange >= 5.23.
+ */
+
+/* Teal: white on 500 5.47:1, on 600 7.58:1; ink 7.58 / 6.86 / 7.11 / 6.25;
+   ring 5.47 / 4.95 / 5.13; navy on accent 14.42; muted 6.89; input 3.79. */
+:root[data-color-scheme="teal"] {
+  --oi-brand-50: #effaf8;
+  --oi-brand-100: #cff0ea;
+  --oi-brand-500: #0f766e;
+  --oi-brand-600: #115e59;
+  --oi-page: #eef5f4;
+}
+
+/* Violet: white on 500 7.10:1, on 600 8.98:1; ink 8.98 / 8.10 / 8.19 / 7.22;
+   ring 7.10 / 6.40 / 6.48; navy on accent 14.05; muted 6.86; input 3.78. */
+:root[data-color-scheme="violet"] {
+  --oi-brand-50: #f5f3ff;
+  --oi-brand-100: #e9e3fd;
+  --oi-brand-500: #6d28d9;
+  --oi-brand-600: #5b21b6;
+  --oi-page: #f4f2fa;
+}
+
+/* Graphite: white on 500 7.58:1, on 600 10.35:1; ink 10.35 / 9.31 / 9.45 /
+   8.40; ring 7.58 / 6.82 / 6.92; navy on accent 14.19; muted 6.85; input 3.77. */
+:root[data-color-scheme="graphite"] {
+  --oi-brand-50: #f1f5f9;
+  --oi-brand-100: #e2e8f0;
+  --oi-brand-500: #475569;
+  --oi-brand-600: #334155;
+  --oi-page: #f1f3f6;
 }

@@ -49,3 +49,14 @@ content-actions:
   dependencies:
     - core/drupal
     - core/once
+
+# Theme settings form (admin theme): colour scheme swatches + picker/hex sync.
+color-scheme-form:
+  css:
+    theme:
+      src/color-scheme-form.css: {}
+  js:
+    lib/color-scheme-form.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

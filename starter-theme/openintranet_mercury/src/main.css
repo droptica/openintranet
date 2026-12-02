@@ -67,6 +67,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-inverse: var(--ring-inverse);
+  --color-on-dark: var(--on-dark);
   --color-footer: var(--footer);
   --color-footer-foreground: var(--footer-foreground);
   --color-footer-bottom: var(--footer-bottom);
@@ -195,6 +196,12 @@
   .site-footer :focus-visible,
   .bg-primary :focus-visible {
     outline-color: var(--ring-inverse);
+  }
+
+  /* Dark surfaces (banner overlay, inverted cards): a brand ring can fall
+     below 3:1 on navy in some colour schemes. */
+  .bg-foreground :focus-visible {
+    outline-color: var(--on-dark);
   }
 
   /* <main> receives focus from the skip link; no outline on a container. */
@@ -656,7 +663,7 @@
       }
 
       &.is-active {
-        @apply border-primary bg-card text-primary-ink;
+        @apply border-ring bg-card text-primary-ink;
       }
     }
   }

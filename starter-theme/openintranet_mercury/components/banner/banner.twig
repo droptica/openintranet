@@ -5,19 +5,20 @@
  *
  * Contrast: white text over --foreground (navy-900) at >= 70% opacity stays
  * >= 6.5:1 even over a pure white image; the gradient keeps >= 73% wherever
- * the text column (max 36rem, left) can reach. Without an image the banner
- * is a --primary surface (5.58:1).
+ * the text column (max 36rem, left) can reach; the text is --on-dark (white)
+ * in every colour scheme. Without an image the banner is a --primary surface
+ * with --primary-foreground text (>= 4.5:1 in every scheme).
  */
 #}
 {% set has_image = image.src is not empty %}
 {% set level = heading_level in ['h2', 'h3'] ? heading_level : 'h2' %}
 {% set banner =
   html_cva(
-    base: 'banner relative isolate flex min-h-64 items-center overflow-hidden rounded-xl text-primary-foreground md:min-h-80',
+    base: 'banner relative isolate flex min-h-64 items-center overflow-hidden rounded-xl md:min-h-80',
     variants: {
       image: {
-        yes: 'bg-foreground',
-        no: 'bg-primary'
+        yes: 'bg-foreground text-on-dark',
+        no: 'bg-primary text-primary-foreground'
       }
     }
   )

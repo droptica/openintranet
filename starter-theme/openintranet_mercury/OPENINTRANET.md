@@ -78,13 +78,94 @@ Rules: every text/background pair is WCAG 2.2 AA and its ratio is written next
 to it. Text on a soft status surface uses the `-ink` token; `--warning` and
 `--border` are fills/decoration only. No hard-coded colours, no `[Npx]`
 arbitrary values, breakpoints via `md:` / `@variant md`, never a raw
-`@media (min-width)`. Light scheme only (no `.dark`).
+`@media (min-width)`. Light colour schemes only (no `.dark`), see
+"Colour schemes".
 
 Fonts: Figtree variable (300-900), self-hosted in `fonts/Figtree/`, latin +
 latin-ext (+ italic) split by `unicode-range`; only `figtree-latin.woff2` is
 preloaded (`templates/includes/preload.twig`).
 
 Headings use an app scale (h1 2rem / 2.5rem from `md`, h2 1.5rem, h3 1.25rem).
+
+## Colour schemes
+
+**Pick (site builder, per environment):** Appearance > Settings > Open
+Intranet Mercury (`/admin/appearance/settings/openintranet_mercury`), "Colours":
+Open Intranet (default blue), Teal, Violet, Graphite or Custom colour. Site-wide,
+for every visitor, on the next page load; no rebuild, no `drush cr` (saving any
+`THEME.settings` invalidates the `rendered` cache tag in core, and the html
+render array carries the config cache tag). For testing:
+`ddev drush cset openintranet_mercury.settings color_scheme teal -y`
+(`custom_color '#e4572e'` with `color_scheme custom`). Config:
+`openintranet_mercury.settings` (`color_scheme`, `custom_color`), default in
+`config/install`, schema with `Choice` / `Regex` constraints.
+
+**How it works:** `ThemeHooks::colorScheme()` resolves the scheme (setting,
+then alter hook, then validation) and `preprocessHtml()` prints
+`data-color-scheme="<id>"` on `<html>`. A scheme overrides tier-1 primitives
+only, in `src/theme.css` under `:root[data-color-scheme="<id>"]` (0,2,0 beats
+`:root` in any file order): `--oi-brand-50` (soft surface), `-100` (accent),
+`-500` (primary fill), `-600` (hover, footer bottom), `--oi-page`, and
+optionally `--oi-brand-ink` (text and links on light surfaces, default 600),
+`--oi-brand-ring` (focus ring and selected-state borders, default 500),
+`--oi-on-brand` (text on brand fills, default white). Tier-2 tokens and every
+component follow; no template or component knows the scheme. Rules that keep
+any brand colour safe: text in the brand colour uses `text-primary-ink`, never
+`text-primary`; selected-state borders and markers use `border-ring` /
+`bg-ring`; text and focus rings on dark `--foreground` surfaces (banner image
+overlay) use `--on-dark` (white).
+
+**Custom colour:** radio "Custom colour" + native colour picker + hex field
+(`#rrggbb`, validated; JS keeps them in sync, without JS the field that was
+changed wins). `src/ColorScheme/ColorTokens.php` (plain PHP, unit test
+`tests/src/Unit/ColorTokensTest.php`) derives the same primitives in OKLCH and
+checks WCAG ratios on the final hex values: text on the brand is white or
+navy-900, whichever reaches 4.5:1, else primary moves to the nearest lightness
+that does; ink >= 4.5:1 on card, background, secondary and accent; ring
+>= 3:1 on card, background and secondary (else the ink). The form shows
+swatches and the ratios of the saved colour; saving reports them and every
+correction (messenger). Front end: one inline `<style>` in `<head>` (built
+from the computed `#rrggbb` values only, never from input).
+
+**Add a scheme:** pick 500 / 600 / 50 / 100 / page, compute every pair below
+(4.5:1 text, 3:1 UI and focus), write the ratios in the comment above the new
+block in `src/theme.css`, add the id + swatches to
+`ThemeHooks::COLOR_SCHEMES` (and a label / description in
+`themeSettingsFormAlter()`), add the id to the `Choice` list in
+`config/schema/openintranet_mercury.schema.yml`, rebuild, run axe on `/`,
+`/node/5`, `/events`, `/employee-directory`, `/user/login`. Pairs: on-brand on
+500 and 600; ink on white, background, 50, 100; ring on white, background,
+50; navy-900 on 100; muted-foreground (`#4b5466`) and input (`#737c8f`) on
+the page tint; status inks on the page tint.
+
+**No dark scheme (yet):** tokens alone do not make one AA. Mercury components
+and areas assume a light page (`bg-black/*` overlays, `text-white`,
+`text-background` on `bg-foreground`), the logo SVG is brand blue `#0039ff` (2.52:1 on
+navy), and contrib / admin CSS on the front end (webform, calendar_view,
+frontend_editing toggle, core Navigation, Gin top bar) is light only. A dark
+scheme needs its own audit of every page.
+
+**Logo:** unchanged in every scheme. `logo.svg` is printed as `<img>` (no
+`currentColor` from CSS) and it is the product's logotype; a site with its own
+palette uploads its own logo (Appearance > Settings > Logo).
+
+### Per-user colours later
+
+Prepared, not implemented. A module (not the theme: a theme's alter hook would
+not run for this) implements
+`hook_openintranet_mercury_color_scheme_alter(array &$scheme, AccountInterface $account, CacheableMetadata $cacheability)`
+and sets `$scheme['id']` / `$scheme['custom_color']` from a user field, e.g.
+`field_color_scheme` (list: the scheme ids + custom) and `field_custom_color`
+(`#rrggbb`) on the user entity, edited on `/user/{uid}/edit`. The theme
+validates the result (unknown id or bad colour = site default). Because the
+output then varies by user, the implementation must add the `user` cache
+context (and the user's cache tag) to `$cacheability`: the html render array
+gets them, so every page is cached per user by Dynamic Page Cache (Page Cache
+serves anonymous visitors, who keep the site scheme). Cost: one variation per
+user of every page in the render cache, and no shared HTML in a reverse proxy
+for signed-in users. Cheaper alternative if that matters: keep the html shared
+and switch the scheme client-side from a cookie (no per-user render cache, but
+a flash of the site colours before JS runs).
 
 ## Conventions for the port
 
@@ -145,6 +226,7 @@ Headings use an app scale (h1 2rem / 2.5rem from `md`, h2 1.5rem, h3 1.25rem).
 | Area | Status | Notes |
 |---|---|---|
 | Tokens, fonts, build, DDEV command | Done | |
+| Colour schemes (INTRNTST-191) | Done | Setting `color_scheme`: openintranet (default), teal, violet, graphite, custom (`ColorTokens`, OKLCH + WCAG check). See "Colour schemes". axe clean (wcag2a/aa, 21aa, 22aa) on `/`, `/node/5`, `/events`, `/employee-directory` (emma), `/user/login` (anonymous) for every preset and for custom `#ffe600`, `#e4572e`, `#1b4332`. Banner over an image now uses `--on-dark` text and focus ring (was `--primary-foreground`, white in the default scheme) |
 | Page shell, regions, header, mobile nav, footer | Done | Navigation mode follows the header width (container query, `@custom-variant nav-desktop` / `nav-mobile` at 62rem in `src/main.css`, `.site-header` is the container): with the core Navigation sidebar expanded a 1280px window leaves ~1000px and the menu still fits one row; below 62rem (e.g. 1100px + sidebar, 1024px + sidebar) the header shows the Menu drawer. `lib/site-header.js` reads the mode from the toggle's display (no `matchMedia`), Escape that closes the drawer stops propagation (core Navigation collapsed its sidebar on the same key). Top-bar account / language copies stay on `lg`. Fallback `<h1>` (`ThemeHooks::fallbackHeading()`): the profile's `page_title` block visibility group hides the title on `/node/*`, `/user/*/edit`...: node sub-pages (`/node/5/votes`, revision view) print the route title, 403/404 on such paths print "Access denied" / "Page not found", a signed-in user gets a hint on a 403. Rebuilt local tasks only where core Navigation hides the placed block (`navigationHidesLocalTasks()`, content entity routes), so `/node/5/votes` no longer prints the tabs twice |
 | Login page, account page shell, user pages | Done | Login: visible `<h1>`, support link; no password link (`noreqnewpass` disables `/user/password`). Shell: `<main>` starts above the `<h1>`, profile summary first in source. `theme_switcher.rule.user_edit` (recipe) still points `/user/*/*` and `/users/*` at openintranet_theme: manual setup step, see "Install, switch, Canvas" |
 | Status messages, local tasks, forms, tables, details | Done (base) | |

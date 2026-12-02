@@ -1,0 +1,32 @@
+/**
+ * @file
+ * Theme settings form: decorative colour swatches of each colour scheme.
+ * Loaded in the admin theme, so plain CSS (no Tailwind, no theme tokens).
+ */
+
+.oi-scheme-swatches {
+  display: flex;
+  gap: 0.25rem;
+  margin-block: 0.375rem 0.25rem;
+}
+
+.oi-scheme-swatch {
+  display: inline-block;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 1px solid rgb(0 0 0 / 0.2);
+  border-radius: 0.375rem;
+}
+
+.oi-custom-color input[type="color"] {
+  inline-size: 4rem;
+  block-size: 2.75rem;
+  padding: 0.125rem;
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  .oi-scheme-swatch {
+    forced-color-adjust: none;
+  }
+}

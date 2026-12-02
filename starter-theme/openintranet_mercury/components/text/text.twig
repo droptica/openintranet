@@ -2,9 +2,11 @@
 {% set text_text_color = text_color|default('default') %}
 {% set text_text_size = text_size|default('normal') %}
 
-{# OI contrast: primary link hover text-primary-ink 8.36:1 on white (Mercury's
-   text-primary/70 gave 3.22:1); inverted links keep their colour on hover and
-   lose the underline (text-background/70 gave 3.24:1 on primary). #}
+{# OI contrast: primary text uses --primary-ink (>= 4.5:1 on light surfaces in
+   every colour scheme; --primary can be a light custom colour), link hover
+   --link-hover 17.49:1 (Mercury's text-primary/70 gave 3.22:1); inverted links
+   keep their colour on hover and lose the underline (text-background/70 gave
+   3.24:1 on primary). #}
 {% set text_component =
   html_cva(
     base: [
@@ -25,7 +27,7 @@
       textColor: {
         default: 'text-foreground [&_a]:hover:text-foreground/70',
         inverted: 'text-background [&_a]:hover:no-underline',
-        primary: 'text-primary [&_a]:hover:text-primary-ink'
+        primary: 'text-primary-ink [&_a]:hover:text-link-hover'
       },
       textSize: {
         'text-xs': 'text-xs md:text-sm xl:text-md',

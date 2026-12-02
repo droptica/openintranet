@@ -1,0 +1,22 @@
+openintranet_mercury.settings:
+  type: theme_settings
+  label: 'Open Intranet Mercury settings'
+  mapping:
+    color_scheme:
+      type: string
+      label: 'Colour scheme'
+      constraints:
+        # Keep in sync with ThemeHooks::COLOR_SCHEMES and src/theme.css.
+        Choice:
+          - openintranet
+          - teal
+          - violet
+          - graphite
+          - custom
+    custom_color:
+      type: string
+      label: 'Custom brand colour'
+      constraints:
+        Regex:
+          pattern: '/^#[0-9a-f]{6}$/'
+          message: 'The custom colour must be a #rrggbb hex colour.'

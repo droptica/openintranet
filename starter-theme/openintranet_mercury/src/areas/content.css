@@ -72,7 +72,7 @@
     }
 
     .votingapi-reaction-radios input[type="radio"]:checked + label {
-      @apply border-primary bg-secondary text-secondary-foreground;
+      @apply border-ring bg-secondary text-secondary-foreground;
     }
 
     .votingapi-reaction-radios input[type="radio"]:focus-visible + label {

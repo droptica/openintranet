@@ -5,7 +5,8 @@
 {% set has_url = url is not empty ? 'yes' : 'no' %}
 
 {# OI contrast: --accent is a light surface (1.29:1 as text on white), so the
-   accent text colour uses --primary-ink: 8.36:1 on white, 7.53:1 on the page. #}
+   accent text colour uses --primary-ink: 8.36:1 on white, 7.53:1 on the page.
+   The primary text colour too: --primary can be a light custom colour. #}
 {% set heading_variants =
   html_cva(
     variants: {
@@ -17,7 +18,7 @@
       textColor: {
         default: 'text-inherit',
         inverted: 'text-background',
-        primary: 'text-primary',
+        primary: 'text-primary-ink',
         muted: 'text-muted-foreground',
         accent: 'text-primary-ink'
       },

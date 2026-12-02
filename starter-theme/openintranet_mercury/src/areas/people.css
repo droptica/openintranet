@@ -246,7 +246,7 @@
   }
 
   .notifications-inbox__unread-dot {
-    @apply mt-2 size-2.5 shrink-0 rounded-full bg-primary;
+    @apply mt-2 size-2.5 shrink-0 rounded-full bg-ring;
   }
 
   .notifications-inbox__empty {
@@ -303,7 +303,7 @@
 }
 
 .user-form .horizontal-tabs ul.horizontal-tabs-list li.selected a {
-  @apply border-primary text-primary-ink;
+  @apply border-ring text-primary-ink;
 }
 
 .user-form .horizontal-tabs ul.horizontal-tabs-list a:focus-visible {

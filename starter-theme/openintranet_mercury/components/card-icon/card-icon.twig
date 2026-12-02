@@ -1,7 +1,8 @@
 {% set has_url = url is not empty ? 'yes' : 'no' %}
 
 {# OI contrast: primary hover bg-primary-hover, white text 8.36:1 (Mercury's
-   bg-primary/80 gave 3.88:1). #}
+   bg-primary/80 gave 3.88:1). Icons in the primary colour use --primary-ink
+   (>= 4.5:1 on light surfaces in every colour scheme). #}
 {% set tile =
   html_cva(
     base: ['@container relative p-6 md:p-8'],
@@ -67,8 +68,8 @@
     base: [''],
     variants: {
       iconStyle: {
-        primary: 'text-primary',
-        primary_background: 'rounded-md bg-accent p-2 text-primary',
+        primary: 'text-primary-ink',
+        primary_background: 'rounded-md bg-accent p-2 text-primary-ink',
         secondary_background: 'rounded-md bg-muted p-2 text-muted-foreground'
       }
     }
