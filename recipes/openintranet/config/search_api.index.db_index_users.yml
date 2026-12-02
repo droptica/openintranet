@@ -134,6 +134,25 @@ field_settings:
     dependencies:
       config:
         - field.storage.user.field_phone
+  full_name:
+    label: 'Full name'
+    property_path: aggregated_field
+    type: string
+    configuration:
+      type: concat
+      separator: ' '
+      fields:
+        - 'entity:user/field_first_name'
+        - 'entity:user/field_last_name'
+  title_or_username:
+    label: 'Job title or username'
+    property_path: aggregated_field
+    type: string
+    configuration:
+      type: first
+      fields:
+        - 'entity:user/field_name'
+        - 'entity:user/name'
   user_picture:
     label: Picture
     datasource_id: 'entity:user'
