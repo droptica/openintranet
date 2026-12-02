@@ -17,8 +17,6 @@ install:
   - eca_views
   - modeler_api
   - openintranet_notifications
-  - page_manager
-  - page_manager_ui
 config:
   import:
     system:

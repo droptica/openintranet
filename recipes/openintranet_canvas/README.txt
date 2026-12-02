@@ -26,10 +26,10 @@ Known blockers (Canvas 1.13), check them before using it on a real intranet:
 2. Page Manager. Canvas and page_manager both define the `page_variant`
    config entity type. With page_manager installed the Canvas editor fails
    with "class does not correspond to an entity type". New installations no
-   longer get page_manager (Open Intranet ships no page_manager pages), but
-   sites installed earlier and the consultation_process recipe still have
-   it: uninstall page_manager_ui and page_manager first, if the site has no
-   page_manager pages of its own.
+   longer get page_manager (Open Intranet ships no page_manager pages and no
+   recipe installs it), but sites installed earlier still have it: uninstall
+   page_manager_ui and page_manager first, if the site has no page_manager
+   pages of its own.
 
 3. Demo content. Demo file names contain spaces, so importing the demo
    content with Canvas enabled fails (see 1). Apply this recipe after the
