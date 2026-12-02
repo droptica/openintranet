@@ -1,0 +1,15 @@
+name: 'Open Intranet Mercury'
+type: theme
+'base theme': false
+libraries:
+  - openintranet_mercury/global
+logo: logo-dark.svg
+description: 'Open Intranet starter theme built on Mercury (Tailwind CSS v4, single-directory components, Canvas-ready).'
+core_version_requirement: ^11
+generator: 'mercury:1.0.5'
+regions:
+  content: Content
+  header: Header
+  footer: Footer
+dependencies:
+  - 'cva:cva'

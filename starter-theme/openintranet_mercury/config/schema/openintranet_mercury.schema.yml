@@ -1,0 +1,14 @@
+openintranet_mercury.settings:
+  type: theme_settings
+  label: "OpenintranetMercury settings"
+  mapping:
+    scheme:
+      type: string
+      label: Color scheme
+      constraints:
+        Choice:
+          # @see openintranet_mercury_form_system_theme_settings_alter()
+          - vanilla-light
+          - vanilla-dark
+          - byte-light
+          - byte-dark

@@ -1,0 +1,82 @@
+{% set group =
+  html_cva(
+    base: ['flex', 'bg-none'],
+    variants: {
+      flexDirection: {
+        column: 'flex-col',
+        row: 'flex-row',
+        'column-reverse': 'flex-col-reverse',
+        'row-reverse': 'flex-row-reverse'
+      },
+      groupAlign: {
+        start: 'items-start justify-start',
+        center: 'items-center justify-center',
+        end: 'items-end justify-end'
+      },
+      flexAlign: {
+        start: 'self-start',
+        center: 'self-center',
+        end: 'self-end'
+      },
+      flexGap: {
+        sm: 'gap-2',
+        md: 'gap-4',
+        lg: 'gap-8',
+        xl: 'gap-16'
+      },
+      radius: {
+        sm: 'rounded-sm',
+        md: 'rounded-md',
+        lg: 'rounded-lg',
+        xl: 'rounded-xl'
+      },
+      padding: {
+        sm: 'p-4',
+        md: 'p-8',
+        lg: 'p-16',
+        xl: 'p-32'
+      },
+      background: {
+        primary: 'bg-primary',
+        secondary: 'bg-secondary',
+        accent: 'bg-accent'
+      },
+      animation: {
+        fade_up: 'opacity-0',
+        fade_down: 'opacity-0',
+        fade_left: 'opacity-0',
+        fade_right: 'opacity-0'
+      }
+    }
+  )
+%}
+
+{% set group_classes =
+  group.apply({
+    flexDirection: flex_direction,
+    groupAlign: items_align|default('start'),
+    flexAlign: flex_align|default('center'),
+    flexGap: flex_gap,
+    radius: radius,
+    padding: padding,
+    background: background,
+    animation: animation
+  })
+%}
+
+{% set group_attributes = group_attributes|default(create_attribute()) %}
+
+<div
+  {{
+  group_attributes.addClass(group_classes).setAttribute('data-animation', animation).setAttribute('data-delay', animation_delay).setAttribute(
+    'data-duration',
+    animation_duration
+  )
+  }}
+>
+  {% block group_slot %}
+
+  {% endblock %}
+</div>
+
+{{ attach_library('openintranet_mercury/motion') }}
