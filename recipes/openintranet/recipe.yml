@@ -105,8 +105,6 @@ install:
   - other_view_filter
   - package_manager
   - page_cache
-  - page_manager
-  - page_manager_ui
   - paragraphs
   - paragraphs_edit
   - path
