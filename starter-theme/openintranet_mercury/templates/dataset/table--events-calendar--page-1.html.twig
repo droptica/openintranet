@@ -1,0 +1,65 @@
+{#
+/**
+ * @file
+ * Month table of the events calendar.
+ *
+ * A real data table: caption (month and year, visually hidden because the
+ * month navigation shows it), column headers with scope. Below md the table
+ * is replaced by an agenda list of the days that have events (a grid of
+ * seven columns does not fit a phone); both come from the same cells.
+ *
+ * @see template_preprocess_table()
+ */
+#}
+{% set year = attributes['data-calendar-view-year']|default('') %}
+{% set month = attributes['data-calendar-view-month']|default('') %}
+{% set caption_id = 'events-calendar-caption-' ~ year ~ month %}
+{% set month_label = year and month ? (year ~ '-' ~ month ~ '-01')|date('U')|format_date('custom', 'F Y') : '' %}
+<div class="calendar-scroll relative -mx-1 overflow-x-auto px-1 pb-1 max-md:hidden" role="region" aria-labelledby="{{ caption_id }}" tabindex="0">
+  <table{{ attributes.addClass('calendar-table', 'mb-0') }}>
+    <caption id="{{ caption_id }}" class="sr-only">
+      {% if caption|render|striptags|trim %}{{ caption }}{% else %}{{ 'Events calendar'|t }}{% endif %}{% if month_label %}, {{ month_label }}{% endif %}
+    </caption>
+    {% if header %}
+      <thead>
+        <tr>
+          {% for cell in header %}
+            <{{ cell.tag }}{{ cell.attributes }}>{{- cell.content -}}</{{ cell.tag }}>
+          {% endfor %}
+        </tr>
+      </thead>
+    {% endif %}
+    {% if rows %}
+      <tbody>
+        {% for row in rows %}
+          <tr{{ row.attributes }}>
+            {% for cell in row.cells %}
+              <{{ cell.tag }}{{ cell.attributes }}>{{- cell.content -}}</{{ cell.tag }}>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    {% endif %}
+  </table>
+</div>
+
+{# Agenda for small screens: current-month days with events. #}
+{% set agenda_days = [] %}
+{% for row in rows %}
+  {% for cell in row.cells %}
+    {% if cell.attributes.hasClass('current-month') and (cell.attributes['data-calendar-view-results']|render|trim) not in ['', '0'] %}
+      {% set agenda_days = agenda_days|merge([cell.content]) %}
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+<div class="calendar-agenda md:hidden">
+  {% if agenda_days %}
+    <ol class="calendar-agenda__list m-0 flex list-none flex-col gap-3 p-0" aria-label="{{ 'Events in @month'|t({'@month': month_label}) }}">
+      {% for day in agenda_days %}
+        <li class="calendar-agenda__day">{{ day }}</li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="m-0 py-4 text-center text-muted-foreground">{{ 'No events in @month.'|t({'@month': month_label}) }}</p>
+  {% endif %}
+</div>

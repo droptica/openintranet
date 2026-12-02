@@ -7,7 +7,7 @@
     ],
     variants: {
       isCurrent: {
-        yes: 'bg-foreground font-bold text-white',
+        yes: 'bg-foreground font-bold text-background',
         no: 'hover:bg-muted'
       }
     }
@@ -23,18 +23,13 @@
 
 {% if items %}
   <nav class="{{ classes|join(' ') }}" role="navigation" aria-labelledby="{{ heading_id }}">
-    {% if pagination_heading_level == 'h1' %}
-      <h1 id="{{ heading_id }}" class="sr-only">{{ 'Pagination'|t }}</h1>
-    {% elseif pagination_heading_level == 'h2' %}
-      <h2 id="{{ heading_id }}" class="sr-only">{{ 'Pagination'|t }}</h2>
-    {% elseif pagination_heading_level == 'h3' %}
+    {#
+      Views and core default to <h4>, which skips levels in this layout (the
+      pager follows the page <h1> or a listing's <h2>). The heading is
+      visually hidden: print <h2>, or <h3> when a template asks for it.
+    #}
+    {% if pagination_heading_level == 'h3' %}
       <h3 id="{{ heading_id }}" class="sr-only">{{ 'Pagination'|t }}</h3>
-    {% elseif pagination_heading_level == 'h4' %}
-      <h4 id="{{ heading_id }}" class="sr-only">{{ 'Pagination'|t }}</h4>
-    {% elseif pagination_heading_level == 'h5' %}
-      <h5 id="{{ heading_id }}" class="sr-only">{{ 'Pagination'|t }}</h5>
-    {% elseif pagination_heading_level == 'h6' %}
-      <h6 id="{{ heading_id }}" class="sr-only">{{ 'Pagination'|t }}</h6>
     {% else %}
       <h2 id="{{ heading_id }}" class="sr-only">{{ 'Pagination'|t }}</h2>
     {% endif %}
@@ -110,13 +105,21 @@
           </span>
         </li>
       {% endif %}
+      {# Mini pager (views): no page list, only the current page. #}
+      {% if items.current and not items.pages %}
+        <li>
+          <span class="flex h-10 min-w-10 items-center justify-center rounded px-3 text-sm md:text-base" aria-current="page">
+            {% trans %}Page {{ items.current }}{% endtrans %}
+          </span>
+        </li>
+      {% endif %}
       {# Now generate the actual pager piece. #}
       {% for key, item in items.pages %}
         <li>
           {% set is_current_page = current == key ? 'yes' : 'no' %}
           <a
             href="{{ item.href }}"
-            title="{{ title }}"
+            {% if current == key %}aria-current="page"{% endif %}
             {{ item.attributes.addClass(
               pager_page.apply({
                 isCurrent: is_current_page

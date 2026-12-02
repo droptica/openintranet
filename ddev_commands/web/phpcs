@@ -9,5 +9,6 @@ else
   targets=()
   [ -d web/modules/custom ] && targets+=("web/modules/custom")
   [ -d starter-theme/openintranet_theme ] && targets+=("starter-theme/openintranet_theme")
+  [ -d starter-theme/openintranet_mercury/src ] && targets+=("starter-theme/openintranet_mercury/src")
   ./vendor/bin/phpcs --standard=phpcs.xml "${targets[@]}"
 fi

@@ -1,0 +1,12 @@
+{#
+/**
+ * @file
+ * "Inline links" field group (bookmark, mark as read): one row of toggles.
+ *
+ * The group is configured as a plain div without a label; the row gets an
+ * accessible name so the toggles are announced as a set.
+ */
+#}
+<div {{ attributes.addClass('oi-inline-links', 'flex flex-wrap items-center gap-2').setAttribute('role', 'group').setAttribute('aria-label', title ?: 'Page actions'|t) }}>
+  {{ children }}
+</div>

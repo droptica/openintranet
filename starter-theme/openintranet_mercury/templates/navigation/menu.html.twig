@@ -37,7 +37,8 @@
     <ul {{ attributes.addClass('menu', menu_classes, primary_nav_level) }}>
       {% set attributes = attributes.removeClass(primary_nav_level) %}
       {% for item in items %}
-        {% if item.url.isRouted and item.url.routeName == '<nolink>' %}
+        {# An empty <none> link ("internal:#") is a label, not a link. #}
+        {% if item.url.isRouted and (item.url.routeName == '<nolink>' or (item.url.routeName == '<none>' and not item.url.option('fragment'))) %}
           {% set menu_item_type = 'nolink' %}
         {% elseif item.url.isRouted and item.url.routeName == '<button>' %}
           {% set menu_item_type = 'button' %}
@@ -72,15 +73,19 @@
           #}
           {% set aria_id = (item.title ~ '-submenu-' ~ loop.index)|clean_id %}
 
-          {{
-            link(
-              item.title,
-              item.url,
-              {
-                class: link_classes
-              }
-            )
-          }}
+          {% if menu_item_type == 'nolink' %}
+            <span class="flex flex-row items-center menu__link menu__link--nolink menu__link--level-{{ menu_level + 1 }}">{{ item.title }}</span>
+          {% else %}
+            {{
+              link(
+                item.title,
+                item.url,
+                {
+                  class: link_classes
+                }
+              )
+            }}
+          {% endif %}
 
           {% if item.below %}
             {{ menus.menu_links(item.below, attributes, menu_level + 1) }}

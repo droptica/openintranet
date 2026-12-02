@@ -1,0 +1,35 @@
+{#
+/**
+ * @file
+ * Knowledge Base book navigation block (custom_book_block, all books).
+ *
+ * The block is the navigation landmark, named by its visible heading (or by
+ * a fallback label when the title is hidden). Book outlines and the filter
+ * field come from book-all-books-block.html.twig and book-tree.html.twig.
+ *
+ * @see template_preprocess_block()
+ */
+#}
+{{ attach_library('openintranet_mercury/book-navigation') }}
+{% set heading_id = (attributes.id|default('book-navigation')) ~ '-title' %}
+{% set classes = [
+  'block',
+  'block-' ~ (configuration.provider|clean_class),
+  'block-' ~ (plugin_id|clean_class),
+  'book-nav',
+] %}
+{% if label %}
+  {% set attributes = attributes.setAttribute('aria-labelledby', heading_id) %}
+{% else %}
+  {% set attributes = attributes.setAttribute('aria-label', 'Knowledge Base'|t) %}
+{% endif %}
+<nav{{ attributes.addClass(classes).setAttribute('data-book-nav', '') }}>
+  {{ title_prefix }}
+  {% if label %}
+    <h2{{ title_attributes.addClass('block__title').setAttribute('id', heading_id) }}>{{ label }}</h2>
+  {% endif %}
+  {{ title_suffix }}
+  {% block content %}
+    {{ content }}
+  {% endblock %}
+</nav>

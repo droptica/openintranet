@@ -1,0 +1,17 @@
+{#
+/**
+ * @file
+ * Employee directory rows: a list of person cards in a responsive grid.
+ *
+ * The view's Bootstrap row classes (col-12 col-md-6 ...) are not printed.
+ *
+ * @see user--user-profile-teaser.html.twig
+ */
+#}
+<ul class="directory-grid m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="list">
+  {% for row in rows %}
+    <li class="directory-grid__item min-w-0">
+      {{- row.content -}}
+    </li>
+  {% endfor %}
+</ul>

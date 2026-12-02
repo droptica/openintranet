@@ -1,0 +1,34 @@
+{#
+/**
+ * @file
+ * Editorial calendar page: month navigation and month table on a card.
+ */
+#}
+{% set classes = [
+  'view',
+  'view-' ~ (id|clean_class),
+  'view-id-' ~ id,
+  'view-display-id-' ~ display_id,
+  dom_id ? 'js-view-dom-id-' ~ dom_id,
+] %}
+<div {{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  {% if header %}
+    <div class="view-header">{{ header }}</div>
+  {% endif %}
+  {% if exposed %}
+    <div class="view-filters mb-4">{{ exposed }}</div>
+  {% endif %}
+  <div class="events-calendar rounded-lg bg-card p-3 text-card-foreground shadow-xs md:p-5">
+    {{ pager }}
+    {% if rows %}
+      <div class="view-content">{{ rows }}</div>
+    {% elseif empty %}
+      <div class="view-empty">{{ empty }}</div>
+    {% endif %}
+  </div>
+  {% if footer %}
+    <div class="view-footer">{{ footer }}</div>
+  {% endif %}
+</div>

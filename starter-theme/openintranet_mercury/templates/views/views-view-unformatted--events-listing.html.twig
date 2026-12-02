@@ -1,0 +1,11 @@
+{#
+/**
+ * @file
+ * Event cards: the rows print their own <article>, no wrapper per row.
+ *
+ * @see template_preprocess_views_view_unformatted()
+ */
+#}
+{% for row in rows %}
+  {{- row.content -}}
+{% endfor %}

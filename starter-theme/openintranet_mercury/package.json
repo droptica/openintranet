@@ -5,7 +5,7 @@
   "license": "GPL-2.0-or-later",
   "type": "module",
   "scripts": {
-    "dev": "$npm_execpath run s:tailwindcss -- --watch & $npm_execpath run s:motion -- --watch",
+    "dev": "$npm_execpath run s:tailwindcss -- --watch=always & $npm_execpath run s:motion -- --watch=forever",
     "build": "$npm_execpath run s:tailwindcss && $npm_execpath run s:motion",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

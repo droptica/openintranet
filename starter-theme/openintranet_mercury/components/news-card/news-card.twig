@@ -1,0 +1,80 @@
+{#
+/**
+ * @file
+ * News card: image, date, linked title, summary, footer.
+ *
+ * The title link stretches over the card (one big target); the footer sits
+ * above it so its controls (reactions, bookmark, read more) stay clickable.
+ */
+#}
+{% set heading_level = heading_level|default(2) %}
+{#
+  Render the slot once and test its output: Canvas hands an empty slot over as
+  a non-empty render array (cache metadata only), so "media is not empty" left
+  a blank grey box without the placeholder icon.
+#}
+{# Twig markup (a {% set %} block) stays as is: |render would escape it. #}
+{% set media_markup = media is iterable ? media|render : media %}
+{% set has_media = media_markup|striptags('<img><picture><video><svg><iframe>')|trim is not empty %}
+
+{% set title_classes = 'news-card__title m-0 text-lg font-semibold text-balance text-card-foreground md:text-xl' %}
+{% set link_classes = [
+  'news-card__link',
+  'text-inherit',
+  'no-underline',
+  "after:absolute after:inset-0 after:content-['']",
+  'hover:text-primary-ink hover:underline'
+]|join(' ') %}
+
+<article class="news-card group relative flex h-full flex-col overflow-hidden rounded-lg bg-card text-card-foreground shadow-xs">
+  <div class="news-card__media relative aspect-[437/225] overflow-hidden bg-muted">
+    {% block media %}
+      {{ media_markup }}
+    {% endblock %}
+    {% if not has_media %}
+      <div class="news-card__placeholder flex h-full w-full items-center justify-center text-muted-foreground">
+        {{ icon('phosphor', 'newspaper', {size: 48}) }}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="news-card__body flex flex-1 flex-col gap-2 p-4">
+    {% if date is not empty %}
+      <time class="news-card__date text-sm text-muted-foreground" datetime="{{ date }}">{{ date|date('U')|format_date('news_teaser') }}</time>
+    {% endif %}
+
+    {% if heading_level == 3 %}
+      <h3 class="{{ title_classes }}"><a href="{{ url }}" class="{{ link_classes }}">{{ heading_text }}</a></h3>
+    {% elseif heading_level == 4 %}
+      <h4 class="{{ title_classes }}"><a href="{{ url }}" class="{{ link_classes }}">{{ heading_text }}</a></h4>
+    {% else %}
+      <h2 class="{{ title_classes }}"><a href="{{ url }}" class="{{ link_classes }}">{{ heading_text }}</a></h2>
+    {% endif %}
+
+    {% if summary is not empty %}
+      <p class="news-card__summary m-0 text-base text-muted-foreground">{{ summary }}</p>
+    {% endif %}
+  </div>
+
+  <footer class="news-card__footer relative z-10 mt-auto flex flex-wrap items-center gap-2 border-t border-border px-4 py-2">
+    {% if comment_count is not null and comment_count is not same as('') %}
+      {% set count = comment_count %}
+      <span class="news-card__comments inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground">
+        {{ icon('phosphor', 'chat-circle', {size: 20}) }}
+        <span aria-hidden="true">{{ count }}</span>
+        <span class="sr-only">{% trans %}1 comment{% plural count %}{{ count }} comments{% endtrans %}</span>
+      </span>
+    {% endif %}
+
+    <div class="news-card__actions flex flex-wrap items-center gap-2">
+      {% block actions %}
+        {{ actions }}
+      {% endblock %}
+    </div>
+
+    <a href="{{ url }}" class="news-card__more ms-auto inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-sm font-semibold text-primary-ink no-underline hover:underline">
+      {{ read_more_text|default('Read more'|t) }}<span class="sr-only">: {{ heading_text }}</span>
+      {{ icon('phosphor', 'arrow-right', {size: 16}) }}
+    </a>
+  </footer>
+</article>

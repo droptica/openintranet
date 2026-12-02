@@ -1,0 +1,291 @@
+/**
+ * @file
+ * Open Intranet area styles: knowledge. Imported by src/main.css.
+ *
+ * Use @layer components for component rules and @layer utilities only when a
+ * rule must beat a utility class (see OPENINTRANET.md). Tokens only, no raw
+ * colours, no [Npx] values, breakpoints via @variant.
+ */
+
+@layer components {
+  /* ------------------------------------------------------------------ */
+  /* Knowledge Base outline (book-tree, book-all-books-block)          */
+  /* ------------------------------------------------------------------ */
+
+  /* ------------------------------------------------------------------ */
+  /* Knowledge Base page and event, full view                           */
+  /* ------------------------------------------------------------------ */
+
+  .kb-article {
+    @apply rounded-lg bg-card p-5 text-card-foreground shadow-xs md:p-8;
+  }
+
+  /* Field labels printed by core field.html.twig ("Tags", "Related"). */
+  :is(.kb-article__fields, .event-article__fields) .field__label,
+  :is(.kb-article__fields, .event-article__fields) > .field > div:first-child:not(:only-child) {
+    @apply mb-1 text-sm font-semibold text-muted-foreground;
+  }
+
+  .event-article__address .address {
+    @apply mb-0;
+  }
+
+  .event-article__media img {
+    @apply w-full object-cover;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Events calendar (calendar_view month table)                        */
+  /* ------------------------------------------------------------------ */
+
+  /* Seven usable columns: below md the region scrolls horizontally. */
+  .calendar-table {
+    @apply min-w-2xl table-fixed text-sm;
+
+    th {
+      @apply border-b-0 bg-transparent px-2 pb-2 text-center text-xs font-semibold tracking-wide text-muted-foreground uppercase;
+    }
+
+    td {
+      @apply h-28 border border-border p-0 align-top;
+    }
+
+    tbody tr:hover {
+      @apply bg-transparent;
+    }
+
+    td:is(.previous-month, .next-month) {
+      @apply bg-muted;
+    }
+
+    td:is(.previous-month, .next-month) .calendar-view-day__number {
+      @apply text-muted-foreground;
+    }
+  }
+
+  .calendar-view-day {
+    @apply flex h-full flex-col gap-1 p-1.5;
+  }
+
+  .calendar-view-day__number {
+    @apply inline-flex size-7 items-center justify-center self-end rounded-full text-sm font-semibold;
+  }
+
+  .is-today .calendar-view-day__number {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .calendar-view-day__rows {
+    @apply m-0 flex list-none flex-col gap-1 p-0;
+  }
+
+  .calendar-view-day__row {
+    @apply relative rounded-md bg-secondary px-2 py-1 text-xs text-secondary-foreground;
+
+    a {
+      @apply font-semibold text-inherit no-underline after:absolute after:inset-0 after:rounded-md after:content-[''] hover:underline;
+    }
+
+    .views-field-nothing {
+      @apply text-foreground;
+    }
+  }
+
+  /* Agenda (below md): the full date becomes visible, the bare number goes. */
+  .calendar-agenda__day .calendar-view-day {
+    @apply gap-2 rounded-md border border-border p-3;
+  }
+
+  .calendar-agenda__day .calendar-view-day__number {
+    @apply size-auto self-start rounded-none text-start text-sm;
+
+    > [aria-hidden="true"] {
+      @apply hidden;
+    }
+  }
+
+  .calendar-agenda__day .calendar-view-day__rows {
+    @apply min-w-0;
+  }
+
+  /* calendar_view_multiday JS sizes rows from the table grid; the agenda
+     reuses the same markup, so its rows keep their natural height. */
+  .calendar-agenda__day .calendar-view-day__row {
+    @apply py-2 text-sm;
+    height: auto !important;
+    margin-top: 0 !important;
+  }
+
+  .calendar-scroll:focus-visible {
+    @apply rounded-md;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Search page and taxonomy term pages                                */
+  /* ------------------------------------------------------------------ */
+
+  /* Filters: keywords take the free space, type and submit stay compact. */
+  .views-exposed-form.search-page-form {
+    @apply grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto];
+
+    .form-item-search-api-fulltext {
+      @apply order-first;
+    }
+
+    .form-actions .button {
+      @apply w-full md:w-auto;
+    }
+  }
+
+  .search-result__title a {
+    @apply text-foreground no-underline after:absolute after:inset-0 after:rounded-lg after:content-[''] hover:text-primary-ink hover:underline;
+  }
+
+  .search-result__media img {
+    @apply size-full object-cover;
+  }
+
+  .search-result__media :is(a, span, div) {
+    @apply contents;
+  }
+
+  .search-result__excerpt strong {
+    @apply rounded-sm bg-accent px-0.5 font-semibold text-accent-foreground;
+  }
+
+  .search-result__tags a {
+    @apply relative;
+  }
+
+  /* Wide views tables scroll inside their container. */
+  .table-scroll:focus-visible {
+    @apply rounded-md;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Webforms (render and client validation only)                       */
+  /* ------------------------------------------------------------------ */
+
+  /* Readable line length, on a card like the rest of the content. */
+  form.webform-submission-form {
+    @apply max-w-3xl rounded-lg bg-card p-5 text-card-foreground shadow-xs md:p-8;
+
+    fieldset {
+      @apply border-input;
+    }
+
+    .form-actions {
+      @apply mt-6 mb-0;
+    }
+  }
+
+  /* Rating scale (webform_scale): wrap on small screens instead of
+     squeezing the options below the 24px target size. */
+  .webform-scale .webform-scale-options {
+    @apply flex flex-wrap gap-1;
+  }
+
+  .webform-scale .webform-scale-option {
+    @apply flex-none;
+
+    .form-type-radio {
+      @apply m-0 min-h-0;
+    }
+  }
+
+  .webform-scale input:focus-visible + label {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: var(--ring-offset);
+  }
+
+  input[type="file"]::file-selector-button {
+    @apply me-3 cursor-pointer rounded-md border-0 bg-secondary px-3 py-1 font-semibold text-secondary-foreground;
+  }
+
+  input[type="file"]:hover::file-selector-button {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Documents (openintranet_documents browser)                         */
+  /* ------------------------------------------------------------------ */
+
+  /* Below ~36rem the table scrolls inside its region instead of squeezing
+     the title column to one letter per line. */
+  .documents-table {
+    @apply min-w-xl text-sm md:text-base;
+
+    td:first-child {
+      @apply min-w-48;
+    }
+
+    th {
+      @apply bg-transparent text-sm text-muted-foreground;
+    }
+
+    tbody tr:last-child td {
+      @apply border-b-0;
+    }
+  }
+
+  .documents-view-toggle [aria-pressed="true"] {
+    @apply bg-secondary text-secondary-foreground;
+  }
+
+  .documents-table__name {
+    @apply text-link underline decoration-1 underline-offset-2 hover:text-link-hover hover:decoration-2;
+  }
+
+  .book-nav__children {
+    @apply ms-3 mt-0.5 border-s border-input ps-2;
+  }
+
+  .book-nav__item + .book-nav__item {
+    @apply mt-0.5;
+  }
+
+  .book-nav__books > .book-nav__item + .book-nav__item {
+    @apply mt-1;
+  }
+
+  /* Long titles wrap instead of widening the sidebar. */
+  .book-nav__link {
+    overflow-wrap: anywhere;
+  }
+
+  .book-nav__toggle svg {
+    @apply transition-transform;
+  }
+
+  .book-nav__toggle[aria-expanded="false"] svg {
+    @apply -rotate-90;
+  }
+
+  .book-nav input.book-nav__search-input {
+    padding-inline-start: calc(var(--spacing) * 9);
+  }
+}
+
+@layer utilities {
+  /* Sections collapse only when JavaScript can reopen them. */
+  .js [data-book-children][data-open="false"] {
+    @apply hidden;
+  }
+
+  html:not(.js) :is(.book-nav__toggle, .book-nav__search) {
+    @apply hidden;
+  }
+
+  .calendar-agenda__day .calendar-view-day__number > .sr-only {
+    @apply not-sr-only;
+  }
+}
+
+/* Unlayered on purpose: webform.element.scale.css is unlayered contrib CSS
+   and shrinks the options to 24px below 768px; any layered rule loses. */
+.webform-scale-medium .webform-scale-option input + label {
+  width: calc(var(--spacing) * 10);
+  height: calc(var(--spacing) * 10);
+  line-height: calc(var(--spacing) * 10);
+  font-size: 1rem;
+}

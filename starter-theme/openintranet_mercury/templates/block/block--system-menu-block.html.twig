@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * Theme override for a menu block: the block itself is the <nav> landmark,
+ * labelled by its (possibly visually hidden) title. Menu templates must not
+ * print another <nav>.
+ */
+#}
+{# A menu block placed without an id (Layout Builder, Canvas) gets a unique one. #}
+{% set heading_id = attributes.id ? (attributes.id ~ '-menu')|clean_id : 'menu-block-menu'|clean_unique_id %}
+{% set classes = [
+  'block',
+  'block-menu',
+  'block-' ~ (configuration.provider|clean_class),
+  'block-' ~ (plugin_id|clean_class)
+] %}
+<nav aria-labelledby="{{ heading_id }}" {{ attributes.addClass(classes)|without('role', 'aria-labelledby') }}>
+  {% if not configuration.label_display %}
+    {% set title_attributes = title_attributes.addClass('visually-hidden') %}
+  {% endif %}
+  {{ title_prefix }}
+  <h2 {{ title_attributes.addClass('block__title').setAttribute('id', heading_id) }}>{{ configuration.label }}</h2>
+  {{ title_suffix }}
+  {% block content %}
+    {{ content }}
+  {% endblock %}
+</nav>

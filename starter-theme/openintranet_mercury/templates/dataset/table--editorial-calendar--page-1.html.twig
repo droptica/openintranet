@@ -1,0 +1,61 @@
+{#
+/**
+ * @file
+ * Month table of the editorial calendar (content by publication date).
+ *
+ * Same markup as the events calendar table (styled in knowledge.css) with
+ * editorial wording: a data table from md, an agenda of the days with
+ * content below md.
+ *
+ * @see table--events-calendar--page-1.html.twig
+ */
+#}
+{% set year = attributes['data-calendar-view-year']|default('') %}
+{% set month = attributes['data-calendar-view-month']|default('') %}
+{% set caption_id = 'editorial-calendar-caption-' ~ year ~ month %}
+{% set month_label = year and month ? (year ~ '-' ~ month ~ '-01')|date('U')|format_date('custom', 'F Y') : '' %}
+<div class="calendar-scroll -mx-1 overflow-x-auto px-1 pb-1 max-md:hidden" role="region" aria-labelledby="{{ caption_id }}" tabindex="0">
+  <table {{ attributes.addClass('calendar-table', 'mb-0') }}>
+    <caption id="{{ caption_id }}" class="sr-only">{{ 'Editorial calendar'|t }}{% if month_label %}, {{ month_label }}{% endif %}</caption>
+    {% if header %}
+      <thead>
+        <tr>
+          {% for cell in header %}
+            <th {{ cell.attributes }}>{{- cell.content -}}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+    {% endif %}
+    {% if rows %}
+      <tbody>
+        {% for row in rows %}
+          <tr {{ row.attributes }}>
+            {% for cell in row.cells %}
+              <td {{ cell.attributes }}>{{- cell.content -}}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    {% endif %}
+  </table>
+</div>
+
+{% set agenda_days = [] %}
+{% for row in rows %}
+  {% for cell in row.cells %}
+    {% if cell.attributes.hasClass('current-month') and (cell.attributes['data-calendar-view-results']|render|trim) not in ['', '0'] %}
+      {% set agenda_days = agenda_days|merge([cell.content]) %}
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+<div class="calendar-agenda md:hidden">
+  {% if agenda_days %}
+    <ol class="calendar-agenda__list m-0 flex list-none flex-col gap-3 p-0" aria-label="{{ 'Content published in @month'|t({'@month': month_label}) }}">
+      {% for day in agenda_days %}
+        <li class="calendar-agenda__day">{{ day }}</li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="m-0 py-4 text-center text-muted-foreground">{{ 'No content published in @month.'|t({'@month': month_label}) }}</p>
+  {% endif %}
+</div>

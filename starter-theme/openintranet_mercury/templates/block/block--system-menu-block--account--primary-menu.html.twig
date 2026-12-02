@@ -1,0 +1,23 @@
+{% extends 'block--system-menu-block.html.twig' %}
+{#
+/**
+ * @file
+ * Account menu in the mobile navigation panel: a user card above the links.
+ *
+ * Suggestion from ShellHooks::blockSuggestions(); avatar and name from
+ * ContentHooks::preprocessBlock().
+ */
+#}
+{% block content %}
+  {% if logged_in and current_user_display_name %}
+    {% set avatar_props = {initials: current_user_initials, size: 'small', loading: 'eager'} %}
+    {% if current_user_avatar %}
+      {% set avatar_props = avatar_props|merge({image: {src: current_user_avatar, alt: '', width: 115, height: 115}}) %}
+    {% endif %}
+    <div class="account-card flex items-center gap-3 px-3 py-2">
+      {{ include('openintranet_mercury:avatar', avatar_props, with_context: false) }}
+      <span class="font-semibold">{{ current_user_display_name }}</span>
+    </div>
+  {% endif %}
+  {{ content }}
+{% endblock %}

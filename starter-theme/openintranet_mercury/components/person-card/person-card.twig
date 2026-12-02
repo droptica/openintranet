@@ -1,0 +1,153 @@
+{#
+/**
+ * @file
+ * Person card: picture or initials, name, job title, team and contact links.
+ *
+ * The card is not one big link: it holds e-mail and phone links, so only the
+ * name links to the profile.
+ */
+#}
+{% set card_layout = layout|default('card') %}
+{% set level = heading_level|default(3) %}
+
+{% set card =
+  html_cva(
+    base: [
+      'person-card',
+      'flex',
+      'h-full',
+      'flex-col',
+      'gap-4',
+      'rounded-xl',
+      'border',
+      'border-border',
+      'bg-card',
+      'p-5',
+      'text-card-foreground',
+      'shadow-sm'
+    ],
+    variants: {
+      layout: {
+        card: 'person-card--card',
+        profile: 'person-card--profile items-center text-center md:p-6'
+      }
+    }
+  )
+%}
+{% set header =
+  html_cva(
+    base: 'person-card__header flex gap-4',
+    variants: {
+      layout: {
+        card: 'items-center',
+        profile: 'flex-col items-center'
+      }
+    }
+  )
+%}
+{% set details =
+  html_cva(
+    base: 'person-card__details m-0 flex flex-col gap-1 text-sm',
+    variants: {
+      layout: {
+        card: '',
+        profile: 'w-full border-t border-border pt-4 text-start'
+      }
+    }
+  )
+%}
+
+{% set name_link %}
+  {% if url is not empty %}
+    <a class="person-card__name-link" href="{{ url }}">{{ name }}</a>
+  {% else %}
+    {{ name }}
+  {% endif %}
+{% endset %}
+
+<article class="{{ card.apply({layout: card_layout}) }}">
+  <header class="{{ header.apply({layout: card_layout}) }}">
+    {% set avatar_props = {
+      initials: initials,
+      size: card_layout == 'profile' ? 'extra-large' : 'large',
+      loading: image_loading|default('lazy')
+    } %}
+    {# Optional object props are left out when empty: SDC validation rejects null. #}
+    {% if image.src is not empty %}
+      {% set avatar_props = avatar_props|merge({image: image}) %}
+    {% endif %}
+    {{ include('openintranet_mercury:avatar', avatar_props, with_context: false) }}
+    <div class="min-w-0">
+      {% if card_layout == 'card' %}
+        {% if level == 2 %}
+          <h2 class="person-card__name mb-0 text-lg leading-snug font-semibold">{{ name_link }}</h2>
+        {% elseif level == 4 %}
+          <h4 class="person-card__name mb-0 text-lg leading-snug font-semibold">{{ name_link }}</h4>
+        {% else %}
+          <h3 class="person-card__name mb-0 text-lg leading-snug font-semibold">{{ name_link }}</h3>
+        {% endif %}
+      {% endif %}
+      {% if position is not empty %}
+        <p class="person-card__position mb-0 text-sm text-muted-foreground">{{ position }}</p>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if department or office or manager_name %}
+    <dl class="{{ details.apply({layout: card_layout}) }}">
+      {% if department %}
+        <div class="person-card__detail">
+          <dt>{{ 'Department'|t }}</dt>
+          <dd>{{ department }}</dd>
+        </div>
+      {% endif %}
+      {% if office %}
+        <div class="person-card__detail">
+          <dt>{{ 'Office'|t }}</dt>
+          <dd>{{ office }}</dd>
+        </div>
+      {% endif %}
+      {% if manager_name %}
+        <div class="person-card__detail">
+          <dt>{{ 'Manager'|t }}</dt>
+          <dd>
+            {% if manager_url %}
+              <a href="{{ manager_url }}">{{ manager_name }}</a>
+            {% else %}
+              {{ manager_name }}
+            {% endif %}
+          </dd>
+        </div>
+      {% endif %}
+    </dl>
+  {% endif %}
+
+  {% if email or phone %}
+    <ul class="person-card__contact m-0 mt-auto flex w-full list-none flex-col gap-1 p-0 text-sm" aria-label="{{ 'Contact @name'|t({'@name': name}) }}">
+      {% if email %}
+        <li>
+          <a class="person-card__contact-link" href="mailto:{{ email }}">
+            {{ icon('phosphor', 'envelope-simple', {size: 20, alt: ''}) }}
+            <span class="sr-only">{{ 'E-mail'|t }}: </span>
+            <span class="min-w-0 break-all">{{ email }}</span>
+          </a>
+        </li>
+      {% endif %}
+      {% if phone %}
+        <li>
+          <a class="person-card__contact-link" href="{{ phone_url|default('tel:' ~ phone) }}">
+            {{ icon('phosphor', 'phone', {size: 20, alt: ''}) }}
+            <span class="sr-only">{{ 'Phone'|t }}: </span>
+            <span>{{ phone }}</span>
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+  {% endif %}
+
+  {% if extra is not empty %}
+    <div class="person-card__extra w-full text-start text-sm">
+      {{ extra }}
+    </div>
+  {% endif %}
+</article>

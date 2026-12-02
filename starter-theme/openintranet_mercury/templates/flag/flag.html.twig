@@ -1,0 +1,72 @@
+{#
+/**
+ * @file
+ * Flag toggle (bookmark, mark as read, any other flag).
+ *
+ * In teasers (news cards) it is an icon-only button whose accessible name is
+ * the action plus the content title; elsewhere icon + text. The wrapper keeps
+ * the js-flag-* class: Flag's AJAX response replaces it. data-oi-flag lets
+ * lib/content-actions.js move focus back to the new link after the swap.
+ *
+ * Available variables: attributes, title, action, flag, flaggable, view_mode,
+ * unflag_denied_text.
+ *
+ * @see \Drupal\flag\ActionLink\ActionLinkTypeBase::getAsFlagLink()
+ */
+#}
+{{ attach_library('flag/flag.link') }}
+{{ attach_library('openintranet_mercury/content-actions') }}
+{% set flag_id = flag.id()|clean_class %}
+{% if flag.getLongText(action) is empty %}
+  {% set attributes = attributes.removeAttribute('title') %}
+{% endif %}
+{% set is_flagged = action == 'unflag' ? 'yes' : 'no' %}
+{% set is_compact = view_mode in ['teaser', 'block_teaser'] ? 'yes' : 'no' %}
+{% set icon_id = flag.id() == 'read' ? 'check-circle' : (flag.id() == 'lesson_learned' ? 'book-open' : 'bookmark-simple') %}
+
+{% set wrapper_classes = [
+  'flag',
+  'flag-' ~ flag_id,
+  'js-flag-' ~ flag_id ~ '-' ~ flaggable.id(),
+  is_flagged == 'yes' ? 'action-unflag' : 'action-flag',
+  'oi-flag'
+] %}
+
+{% set link_classes =
+  html_cva(
+    base: [
+      'oi-flag__link inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border',
+      'text-sm font-semibold no-underline hover:no-underline'
+    ],
+    variants: {
+      flagged: {
+        yes: 'border-primary bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground',
+        no: 'border-input bg-card text-foreground hover:border-foreground hover:bg-muted'
+      },
+      compact: {
+        yes: 'min-w-11 px-2',
+        no: 'px-4'
+      }
+    }
+  )
+%}
+
+<div class="{{ wrapper_classes|join(' ') }}" data-oi-flag="{{ flag_id ~ '-' ~ flaggable.id() }}">
+  {% if title %}
+    <a {{ attributes.setAttribute('rel', 'nofollow').addClass(link_classes.apply({flagged: is_flagged, compact: is_compact})) }}>
+      {% if is_flagged == 'yes' and icon_id == 'bookmark-simple' %}
+        {# Filled bookmark marks the saved state (Phosphor ships regular weight only). #}
+        <svg class="oi-flag__icon shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></svg>
+      {% else %}
+        <span class="oi-flag__icon inline-flex shrink-0">{{ icon('phosphor', icon_id, {size: 20}) }}</span>
+      {% endif %}
+      {% if is_compact == 'yes' %}
+        <span class="sr-only">{{ title }}: {{ flaggable.label }}</span>
+      {% else %}
+        <span>{{ title }}</span>
+      {% endif %}
+    </a>
+  {% else %}
+    <span class="text-sm text-muted-foreground">{{ unflag_denied_text }}</span>
+  {% endif %}
+</div>

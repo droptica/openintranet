@@ -16,6 +16,6 @@
 #}
 {{ title_prefix }}
 {% if title %}
-  <h1 {{ title_attributes }} class="text-4xl font-semibold md:text-5xl lg:text-6xl">{{ title }}</h1>
+  <h1 {{ title_attributes.addClass('page-title') }}>{{ title }}</h1>
 {% endif %}
 {{ title_suffix }}

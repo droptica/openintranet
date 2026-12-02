@@ -1,0 +1,19 @@
+{#
+/**
+ * @file
+ * Calendar style output for the events calendar.
+ *
+ * Unlike the calendar_view template it does not attach the module's default
+ * skin: the month table is styled in src/areas/knowledge.css.
+ */
+#}
+<div class="view-calendar">
+  {{ calendars }}
+</div>
+{% if options.display_rows %}
+  <div class="view-results">
+    {% for row in rows %}
+      <div{{ row.attributes.addClass(default_row_class ? 'views-row') }}>{{- row.content -}}</div>
+    {% endfor %}
+  </div>
+{% endif %}

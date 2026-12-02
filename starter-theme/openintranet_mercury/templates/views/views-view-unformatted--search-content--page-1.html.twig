@@ -1,0 +1,13 @@
+{#
+/**
+ * @file
+ * Search results as an ordered list of result cards.
+ *
+ * @see template_preprocess_views_view_unformatted()
+ */
+#}
+<ol class="search-results m-0 flex list-none flex-col gap-4 p-0">
+  {% for row in rows %}
+    <li{{ row.attributes.addClass('search-results__item') }}>{{- row.content -}}</li>
+  {% endfor %}
+</ol>

@@ -1,13 +1,48 @@
 #!/usr/bin/env bash
 
-THEME_DIR="/var/www/html/web/themes/custom/openintranet_theme"
+## Description: Install and build front-end assets of an Open Intranet theme.
+## Usage: theme [mercury] [install|build|watch|compile]
+## Example: "ddev theme" (openintranet_theme: npm install)
+## Example: "ddev theme compile" (openintranet_theme: npm install + gulp)
+## Example: "ddev theme mercury build" (openintranet_mercury: npm ci + Tailwind build)
+## Example: "ddev theme mercury watch" (openintranet_mercury: Tailwind watch)
 
-# Install openintranet_theme npm packages.
-cd  ${THEME_DIR}
+set -euo pipefail
+
+THEMES_DIR="/var/www/html/web/themes/custom"
+
+if [ "${1:-}" == "mercury" ]; then
+  THEME_DIR="${THEMES_DIR}/openintranet_mercury"
+  ACTION="${2:-build}"
+  cd "${THEME_DIR}"
+
+  case "${ACTION}" in
+    install)
+      npm ci
+      ;;
+    build)
+      [ -d node_modules ] || npm ci
+      npm run build
+      ;;
+    watch|dev)
+      [ -d node_modules ] || npm ci
+      npm run dev
+      ;;
+    *)
+      echo "Unknown action '${ACTION}'. Use: ddev theme mercury install|build|watch" >&2
+      exit 1
+      ;;
+  esac
+  exit 0
+fi
+
+# Default: openintranet_theme (Bootstrap Barrio, Gulp + Sass).
+THEME_DIR="${THEMES_DIR}/openintranet_theme"
+cd "${THEME_DIR}"
 npm install
 
 # Check if user wants instant-update.
-if [ "$1" == "compile" ]; then
+if [ "${1:-}" == "compile" ]; then
   echo "Compiling styles, minified version."
   gulp
 fi

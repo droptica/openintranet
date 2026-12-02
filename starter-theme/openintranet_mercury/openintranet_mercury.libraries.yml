@@ -12,6 +12,17 @@ global:
       src/theme.css:
         preprocess: false
 
+site-header:
+  js:
+    lib/site-header.js:
+      # ES modules import lib/component.js relatively, so never aggregate.
+      preprocess: false
+      attributes:
+        type: module
+  dependencies:
+    - core/drupal
+    - core/once
+
 messages:
   js:
     lib/messages.js: {}
@@ -23,4 +34,18 @@ motion:
   js:
     build/motion.js: { minified: true }
   dependencies:
+    - core/once
+
+book-navigation:
+  js:
+    lib/book-navigation.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+content-actions:
+  js:
+    lib/content-actions.js: {}
+  dependencies:
+    - core/drupal
     - core/once

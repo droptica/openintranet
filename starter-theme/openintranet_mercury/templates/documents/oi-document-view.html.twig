@@ -1,0 +1,117 @@
+{#
+/**
+ * @file
+ * One document (openintranet_documents): folder path, file summary and
+ * actions, description, preview, details and "referenced by".
+ *
+ * The page title block prints the <h1>. edit_url, file_type_icon and
+ * file_type_label come from KnowledgeHooks::preprocessDocumentView().
+ */
+#}
+{% set is_external = source_info and source_info.type != 'local_file' %}
+<div class="document-view">
+  <nav class="documents-breadcrumb mb-4" aria-label="{{ 'Folder path'|t }}">
+    <ol class="m-0 flex list-none flex-wrap items-center gap-1 p-0 text-sm">
+      {% for item in breadcrumbs %}
+        <li class="flex items-center gap-1">
+          {% if not loop.first %}<span class="text-muted-foreground">{{ icon('phosphor', 'caret-right', {size: 16}) }}</span>{% endif %}
+          <a href="{{ item.url }}" class="inline-flex min-h-6 items-center gap-1 text-link underline-offset-2 hover:underline">{{ icon('phosphor', 'folder-simple', {size: 16}) }}{{ item.title }}</a>
+        </li>
+      {% endfor %}
+      <li class="flex items-center gap-1">
+        <span class="text-muted-foreground">{{ icon('phosphor', 'caret-right', {size: 16}) }}</span>
+        <span class="font-semibold" aria-current="page">{{ document.title.value }}</span>
+      </li>
+    </ol>
+  </nav>
+
+  <div class="grid gap-6 lg:grid-cols-3">
+    <div class="flex min-w-0 flex-col gap-6 lg:col-span-2">
+      <section class="rounded-lg bg-card p-5 shadow-xs md:p-6" aria-label="{{ 'File'|t }}">
+        <div class="mb-5 flex items-start gap-4">
+          <span class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">{{ icon('phosphor', file_type_icon, {size: 36}) }}</span>
+          <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm text-muted-foreground">
+            {% if file_type_label %}<li>{{ file_type_label }}</li>{% endif %}
+            {% if file_info and file_info.size %}<li>{{ file_info.size }}</li>{% endif %}
+            {% if created %}<li>{{ 'Added @date'|t({'@date': created}) }}</li>{% endif %}
+            {% if is_external %}<li>{{ source_info.source }}</li>{% endif %}
+          </ul>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {% if file_info.download_url %}
+            <a href="{{ file_info.download_url }}" class="button">{{ icon('phosphor', 'download-simple', {size: 20}) }}{{ 'Download'|t }}<span class="sr-only"> {{ document.title.value }}{% if file_type_label %} ({{ file_type_label }}{% if file_info.size %}, {{ file_info.size }}{% endif %}){% endif %}</span></a>
+          {% endif %}
+          {% if file_info and file_info.url %}
+            <a href="{{ file_info.url }}" class="button button--secondary" target="_blank" rel="noopener">{{ 'Open'|t }}<span class="sr-only"> ({{ 'opens in a new tab'|t }})</span></a>
+          {% endif %}
+          {% if edit_url %}
+            <a href="{{ edit_url }}" class="button button--ghost">{{ icon('phosphor', 'pencil-simple', {size: 20}) }}{{ 'Edit'|t }}</a>
+          {% endif %}
+        </div>
+        {% if document.description.value %}
+          <div class="mt-6 border-t border-border pt-5">
+            <h2 class="text-lg">{{ 'Description'|t }}</h2>
+            <p class="mb-0">{{ document.description.value|nl2br }}</p>
+          </div>
+        {% endif %}
+      </section>
+
+      {% if preview %}
+        <section class="overflow-hidden rounded-lg bg-card shadow-xs" aria-labelledby="document-preview-title">
+          <h2 id="document-preview-title" class="m-0 px-5 pt-4 pb-3 text-lg">{{ 'Preview'|t }}</h2>
+          <div class="document-view__preview">{{ preview }}</div>
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="flex min-w-0 flex-col gap-6" aria-label="{{ 'Document details'|t }}">
+      <section class="rounded-lg bg-card p-5 shadow-xs" aria-labelledby="document-details-title">
+        <h2 id="document-details-title" class="text-lg">{{ 'Details'|t }}</h2>
+        <dl class="document-view__details m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+          {% if source_info %}
+            <dt class="text-muted-foreground">{{ 'Source'|t }}</dt>
+            <dd class="m-0">{{ source_info.label }}</dd>
+          {% endif %}
+          {% if file_info and file_info.name %}
+            <dt class="text-muted-foreground">{{ 'File'|t }}</dt>
+            <dd class="m-0 wrap-anywhere">{{ file_info.name }}</dd>
+          {% endif %}
+          {% if is_external and document.getSourceUrl() %}
+            <dt class="text-muted-foreground">{{ 'URL'|t }}</dt>
+            <dd class="m-0"><a href="{{ document.getSourceUrl() }}" target="_blank" rel="noopener">{{ 'Open the source'|t }}<span class="sr-only"> ({{ 'opens in a new tab'|t }})</span></a></dd>
+          {% endif %}
+          <dt class="text-muted-foreground">{{ 'Location'|t }}</dt>
+          <dd class="m-0">
+            {% if folder_info %}
+              <a href="{{ folder_info.url }}">{{ folder_info.name }}</a>
+            {% else %}
+              <a href="{{ path('openintranet_documents.browser') }}">{{ 'Documents'|t }}</a>
+            {% endif %}
+          </dd>
+          {% if author_info %}
+            <dt class="text-muted-foreground">{{ 'Author'|t }}</dt>
+            <dd class="m-0"><a href="{{ author_info.url }}">{{ author_info.name }}</a></dd>
+          {% endif %}
+          <dt class="text-muted-foreground">{{ 'Created'|t }}</dt>
+          <dd class="m-0">{{ created }}</dd>
+          <dt class="text-muted-foreground">{{ 'Updated'|t }}</dt>
+          <dd class="m-0">{{ changed }}</dd>
+        </dl>
+      </section>
+
+      {% if referencing_content|length > 0 %}
+        <section class="rounded-lg bg-card p-5 shadow-xs" aria-labelledby="document-references-title">
+          <h2 id="document-references-title" class="text-lg">{{ 'Referenced by'|t }}</h2>
+          <ul class="m-0 flex list-none flex-col gap-2 p-0">
+            {% for item in referencing_content %}
+              <li>
+                <a href="{{ item.url }}">{{ item.title }}</a>
+                <span class="block text-sm text-muted-foreground">{{ item.type }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>

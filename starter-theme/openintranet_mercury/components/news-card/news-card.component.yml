@@ -1,0 +1,70 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: News card
+status: stable
+description: Teaser card for a news article - image, date, linked title, summary and a footer with comment count, actions and a "Read more" link.
+group: Card
+props:
+  type: object
+  required:
+    - heading_text
+    - url
+  properties:
+    heading_text:
+      type: string
+      title: Title
+      description: The article title, linked to the article.
+      examples:
+        - "NextCorp introduces a new Learning & Development Hub"
+    heading_level:
+      type: integer
+      title: Heading level
+      description: Level of the title heading, one below the heading of the section the card sits in.
+      enum: [2, 3, 4]
+      meta:enum:
+        2: Heading 2
+        3: Heading 3
+        4: Heading 4
+      default: 2
+      examples:
+        - 2
+    url:
+      type: string
+      format: uri-reference
+      title: Link
+      description: Address of the article.
+      examples:
+        - "/news/learning-development-hub"
+    date:
+      type: string
+      format: date-time
+      title: Publication date
+      description: ISO 8601 date and time, printed in a time element.
+      examples:
+        - "2025-02-07T09:17:27+01:00"
+    summary:
+      type: string
+      title: Summary
+      description: Short plain-text summary.
+      examples:
+        - "Continuous learning is the key to professional success, so we are launching a central training hub."
+    comment_count:
+      type: integer
+      title: Comment count
+      description: Number of comments. Leave empty to hide the counter.
+      minimum: 0
+      examples:
+        - 3
+    read_more_text:
+      type: string
+      title: Read more text
+      description: Visible text of the "Read more" link; the title is added for screen readers.
+      default: "Read more"
+      examples:
+        - "Read more"
+slots:
+  media:
+    title: Media
+    description: The card image (an Image component, or a rendered image field). Without media the card shows a neutral placeholder.
+  actions:
+    title: Actions
+    description: Interactive controls in the card footer, such as reactions and the bookmark toggle.

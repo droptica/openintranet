@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * Quick action block (e.g. "Help & Requests" in the navigation bar).
+ *
+ * The suggestion comes from the twigsuggest module; quick_action (url, title)
+ * from ContentHooks::preprocessBlock().
+ */
+#}
+{% set classes = [
+  'block',
+  'block-' ~ (configuration.provider|clean_class),
+  'block-' ~ (plugin_id|clean_class),
+  'block--quick-action'
+] %}
+<div {{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  {% if quick_action and content.field_quick_action.0 is defined %}
+    <a class="button button--secondary" href="{{ quick_action.url }}">
+      {% if content.field_quick_action_icon.0 is defined %}
+        {{ content.field_quick_action_icon }}
+      {% endif %}
+      {{ quick_action.title }}
+    </a>
+  {% endif %}
+</div>

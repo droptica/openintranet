@@ -1,0 +1,44 @@
+{#
+/**
+ * @file
+ * Theme override for rendering book outlines within a block.
+ *
+ * All Knowledge Base books in one list (the block template is the <nav>
+ * landmark), with a filter field that lib/book-navigation.js wires up. The
+ * filter shows only with JavaScript (html.js, set in <head>, so the list does
+ * not move down when the behavior attaches); see src/areas/knowledge.css.
+ *
+ * Available variables:
+ * - book_menus: Book outlines.
+ *   - id: The parent book ID.
+ *   - title: The parent book title.
+ *   - menu: The top-level book links.
+ *
+ * @see template_preprocess_book_all_books_block()
+ */
+#}
+{% set search_id = 'book-nav-search' %}
+<div class="book-nav__search mb-3" data-book-search>
+  <label for="{{ search_id }}" class="sr-only">{{ 'Filter knowledge base pages'|t }}</label>
+  <div class="relative">
+    <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted-foreground">
+      {{ icon('phosphor', 'magnifying-glass', {size: 16}) }}
+    </span>
+    <input
+      type="search"
+      id="{{ search_id }}"
+      class="book-nav__search-input text-sm"
+      placeholder="{{ 'Filter pages…'|t }}"
+      autocomplete="off"
+      aria-controls="book-nav-books"
+      data-book-search-input
+    >
+  </div>
+  <p class="sr-only" role="status" data-book-search-status></p>
+  <p class="mt-2 mb-0 text-sm text-muted-foreground" data-book-search-empty hidden>{{ 'No pages match your filter.'|t }}</p>
+</div>
+<ul id="book-nav-books" class="book-nav__list book-nav__books">
+  {% for book in book_menus %}
+    {{ book.menu|merge({'#attributes': {'data-book-inline': ''}}) }}
+  {% endfor %}
+</ul>

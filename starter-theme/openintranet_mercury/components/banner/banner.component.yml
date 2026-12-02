@@ -1,0 +1,92 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: Banner
+group: Hero
+status: stable
+description: Announcement banner with a background image under a dark overlay, a heading, text and a call to action. Sits inside the page container (not full bleed).
+props:
+  type: object
+  required:
+    - heading
+  properties:
+    heading:
+      type: string
+      title: Heading
+      description: Banner title.
+      examples:
+        - "New Office Opening - A Fresh Space for Collaboration"
+    heading_level:
+      type: string
+      title: Heading level
+      description: Level that fits the page outline (the page <h1> comes first).
+      enum:
+        - h2
+        - h3
+      meta:enum:
+        h2: Heading 2
+        h3: Heading 3
+      default: h2
+      examples:
+        - h2
+    image:
+      # Inline copy of the Canvas `json-schema-definitions://canvas.module/image`
+      # shape: the component works without the canvas module, and Canvas still
+      # matches the shape structurally (media library widget).
+      required:
+        - src
+      properties:
+        src:
+          title: Image URL
+          type: string
+          format: uri-reference
+          contentMediaType: image/*
+          x-allowed-schemes:
+            - http
+            - https
+        alt:
+          title: Alternative text
+          type: string
+        width:
+          title: Image width
+          type: integer
+        height:
+          title: Image height
+          type: integer
+      title: Background image
+      type: object
+      description: Decorative behind text, so leave the alternative text empty unless the image carries information the text does not.
+      examples:
+        - src: "assets/banner-example.svg"
+          alt: ""
+          width: 1200
+          height: 798
+    image_srcset:
+      type: string
+      title: Image srcset
+      # No example on purpose: Canvas prefills a new instance with examples[0],
+      # and a plain string is not resolved against the component directory
+      # like the image example is, so it 404s and overrides a chosen image.
+      description: Optional width-descriptor srcset of the background image (e.g. "a.jpg 800w, b.jpg 1200w"). Leave empty when the image comes from the media library.
+    priority:
+      type: boolean
+      title: Above the fold
+      description: Load the image eagerly with high fetch priority (the largest contentful paint). Only for a banner at the top of the page.
+      default: false
+      examples:
+        - true
+    cta_label:
+      type: string
+      title: Button label
+      description: Text of the call-to-action button. Leave empty for no button.
+      examples:
+        - "Read more"
+    cta_url:
+      type: string
+      title: Button link
+      description: Where the button leads. Required for the button to show.
+      format: uri-reference
+      examples:
+        - "/news"
+slots:
+  content:
+    title: Text
+    description: Short formatted text under the heading.

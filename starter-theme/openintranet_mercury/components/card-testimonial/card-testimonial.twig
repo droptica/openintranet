@@ -80,7 +80,7 @@
     <footer class="{{ footer_classes }}">
       <div class="aspect-square w-[60px] overflow-hidden rounded-full">
         {% block media %}
-          {% include 'canvas:image' ignore missing with {
+          {% include '@openintranet_mercury/includes/image.twig' with {
             src: media.src,
             alt: media.alt,
             class: 'object-cover w-full h-full',

@@ -1,0 +1,24 @@
+{#
+/**
+ * @file
+ * Documents attached to a node: a labelled list.
+ *
+ * Replaces openintranet_theme's collapsed Bootstrap accordion: the list is
+ * short and stays visible (and indexable). openintranet_theme also had
+ * templates for field_document_ref and field_related_documents, which this
+ * profile does not define.
+ */
+#}
+{% set heading_id = ('documents-' ~ field_name)|clean_unique_id %}
+{% set heading_classes = label_hidden ? "sr-only" : "mb-3 text-xl" %}
+<section {{ attributes.addClass('field', 'field--name-' ~ field_name|clean_class, 'oi-documents', 'mt-8 rounded-lg border border-border bg-card p-4 md:p-6') }} aria-labelledby="{{ heading_id }}">
+  <h2 id="{{ heading_id }}" class="{{ heading_classes }}">{{ label }}</h2>
+  <ul class="oi-documents__list m-0 flex list-none flex-col gap-1 p-0">
+    {% for item in items %}
+      <li {{ item.attributes.addClass('oi-documents__item', 'flex items-center gap-2') }}>
+        <span class="shrink-0 text-muted-foreground">{{ icon('phosphor', 'file-text', {size: 20}) }}</span>
+        {{ item.content }}
+      </li>
+    {% endfor %}
+  </ul>
+</section>

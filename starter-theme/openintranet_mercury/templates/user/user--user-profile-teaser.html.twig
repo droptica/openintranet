@@ -1,0 +1,32 @@
+{#
+/**
+ * @file
+ * User, "user_profile_teaser" view mode: a card in the employee directory.
+ *
+ * The directory has the page <h1> only, so the name is an <h2>.
+ *
+ * @see \Drupal\openintranet_mercury\Hook\PeopleHooks::preprocessUser()
+ */
+#}
+{% set card_props = {
+  name: profile_display_name,
+  url: profile_url,
+  initials: profile_initials,
+  position: profile_position,
+  department: profile_department,
+  office: profile_office,
+  manager_name: profile_manager.name,
+  manager_url: profile_manager.url,
+  email: profile_email,
+  phone: profile_phone.label,
+  phone_url: profile_phone.href,
+  layout: 'card',
+  heading_level: 2
+}|filter(value => value is not empty) %}
+{# Empty optional props are left out: SDC validation rejects null for an
+   object and '' for a format (email). #}
+{% if profile_picture %}
+  {% set card_props = card_props|merge({image: profile_picture}) %}
+{% endif %}
+
+{{ include('openintranet_mercury:person-card', card_props, with_context: false) }}

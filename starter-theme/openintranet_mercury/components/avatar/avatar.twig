@@ -1,0 +1,55 @@
+{#
+/**
+ * @file
+ * Avatar: a round picture, or the initials when there is no picture.
+ *
+ * Decorative (alt="", initials aria-hidden) unless a label is passed: the
+ * person's name is nearly always printed next to it.
+ */
+#}
+{% set avatar =
+  html_cva(
+    base: [
+      'avatar',
+      'inline-flex',
+      'shrink-0',
+      'items-center',
+      'justify-center',
+      'overflow-hidden',
+      'rounded-full',
+      'bg-secondary',
+      'font-semibold',
+      'leading-none',
+      'text-secondary-foreground',
+      'select-none'
+    ],
+    variants: {
+      size: {
+        small: 'size-10 text-sm',
+        medium: 'size-12 text-base',
+        large: 'size-20 text-2xl',
+        'extra-large': 'size-32 text-4xl'
+      }
+    }
+  )
+%}
+{% set avatar_size = size|default('medium') %}
+{% set avatar_label = label|default('') %}
+
+{% if image.src is not empty %}
+  <img
+    class="{{ avatar.apply({size: avatar_size}, 'object-cover') }}"
+    src="{{ image.src }}"
+    alt="{{ avatar_label }}"
+    width="{{ image.width|default(150) }}"
+    height="{{ image.height|default(150) }}"
+    loading="{{ loading|default('lazy') }}"
+    decoding="async"
+  />
+{% elseif avatar_label is not empty %}
+  <span class="{{ avatar.apply({size: avatar_size}) }}" role="img" aria-label="{{ avatar_label }}">
+    <span aria-hidden="true">{{ initials }}</span>
+  </span>
+{% else %}
+  <span class="{{ avatar.apply({size: avatar_size}) }}" aria-hidden="true">{{ initials }}</span>
+{% endif %}

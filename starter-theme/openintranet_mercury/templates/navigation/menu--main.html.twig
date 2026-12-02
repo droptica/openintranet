@@ -1,64 +1,154 @@
 {#
 /**
  * @file
- * Theme override to display a menu.
+ * Main menu: top level in the navigation bar, children in disclosure panels.
+ *
+ * Desktop: a parent with a link keeps its real link plus a caret button that
+ * opens a mega menu panel; a parent without a link ("Tools") is the button
+ * itself. Mobile panel: the same markup, panels open as nested lists.
+ * Second-level items with children become labelled groups (plain text when
+ * they have no link, never an empty href). Behaviour: lib/site-header.js.
+ *
+ * The <nav> landmark comes from block--system-menu-block.html.twig.
  *
  * Available variables:
- * - menu_name: The machine name of the menu.
- * - items: A nested list of menu items. Each menu item contains:
- *   - attributes: HTML attributes for the menu item.
- *   - below: The menu item child items.
- *   - title: The menu link title.
- *   - url: The menu link url, instance of \Drupal\Core\Url
- *   - localized_options: Menu link localized options.
- *   - is_expanded: TRUE if the link has visible children within the current
- *     menu tree.
- *   - is_collapsed: TRUE if the link has children within the current menu tree
- *     that are not currently visible.
- *   - in_active_trail: TRUE if the link is in the active trail.
+ * - items: A nested list of menu items (title, url, in_active_trail, below).
+ * - attributes: HTML attributes for the menu.
  */
 #}
+{% import _self as menus %}
 
-{% set classes = 'flex justify-start relative' %}
-{% set attributes = attributes ? attributes.addClass(classes) : ' class="' ~ classes ~ '"' %}
+{% set top_link =
+  html_cva(
+    base: [
+      'main-menu__link flex min-h-11 items-center gap-1 rounded-md px-3 py-2 font-medium no-underline nav-desktop:px-1.5 nav-desktop:text-sm 2xl:px-3 2xl:text-base',
+      'text-foreground hover:bg-accent hover:text-accent-foreground'
+    ],
+    variants: {
+      active: {
+        yes: 'bg-secondary text-secondary-foreground',
+        no: ''
+      }
+    }
+  )
+%}
 
-<nav {{ attributes }} aria-label="{{ menu_label }}">
-  <ul class="flex flex-col gap-1 p-0 font-body md:w-auto md:flex-row" data-level="1">
+{% if items %}
+  <ul {{ attributes.addClass('menu', 'menu--main', 'main-menu', 'm-0 flex list-none flex-col gap-1 p-0 nav-desktop:flex-row nav-desktop:flex-wrap nav-desktop:items-center') }}>
     {% for item in items %}
-      {% set title = item.title is not empty ? item.title : item.text %}
-      {# Capture the rendered URL before testing it for emptiness, since it's a Drupal object under the hood.
-      The - prefix and suffix prevent errant whitespace in the resulting `url` variable. #}
-      {% set url %}
-        {{- item.url -}}
-      {% endset %}
-
-      {% set item_classes =
-        [
-          item.in_active_trail ? 'bg-muted/50' : '',
-          'flex flex-wrap justify-between md:flex-nowrap',
-          'md:w-auto md:relative md:max-w-[375px]',
-          'text-base rounded-md'
-        ]|filter(c => c is not empty)
-      %}
-
-      {% if item.attributes %}
-        {% do item.attributes.addClass(item_classes) %}
-        {% do item.attributes.setAttribute('data-level', 1) %}
-      {% else %}
-        {% set item_attributes_string = 'class="' ~ (item_classes|join(' ')) ~ '" data-level="1"' %}
-      {% endif %}
-
-      <li {{ item.attributes ? : item_attributes_string }}>
-        {% if url is not empty %}
+      {% set is_active = item.in_active_trail ? 'yes' : 'no' %}
+      {% set has_link = menus.has_link(item)|trim == '1' %}
+      <li {{ item.attributes.addClass('main-menu__item', item.below ? 'main-menu__item--parent') }}>
+        {% if item.below %}
+          {% set panel_id = ('main-menu-panel-' ~ loop.index)|clean_unique_id %}
+          <div class="main-menu__row flex items-center">
+            {% if has_link %}
+              <a
+                href="{{ item.url }}"
+                class="{{ top_link.apply({active: is_active}, 'flex-1 nav-desktop:flex-none nav-desktop:pe-1') }}"
+                {% if item.in_active_trail %}aria-current="true"{% endif %}
+              >
+                {{- item.title -}}
+              </a>
+              <button
+                type="button"
+                class="main-menu__toggle inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground hover:bg-accent nav-desktop:w-7"
+                aria-expanded="false"
+                aria-controls="{{ panel_id }}"
+                data-disclosure="menu"
+              >
+                {{ icon('phosphor', 'caret-down', {size: 16}) }}
+                <span class="visually-hidden">{{ '@title submenu'|t({'@title': item.title}) }}</span>
+              </button>
+            {% else %}
+              <button
+                type="button"
+                class="{{ top_link.apply({active: is_active}, 'main-menu__toggle w-full cursor-pointer justify-between nav-desktop:w-auto') }}"
+                aria-expanded="false"
+                aria-controls="{{ panel_id }}"
+                data-disclosure="menu"
+              >
+                {{- item.title -}}
+                {{ icon('phosphor', 'caret-down', {size: 16}) }}
+              </button>
+            {% endif %}
+          </div>
+          <div id="{{ panel_id }}" class="main-menu__panel" data-disclosure-panel>
+            <ul class="main-menu__sublist m-0 list-none p-0">
+              {% for child in item.below %}
+                {% set child_has_link = menus.has_link(child)|trim == '1' %}
+                <li {{ child.attributes.addClass('main-menu__subitem', child.below ? 'main-menu__subitem--group') }}>
+                  {% if child.below %}
+                    {% set group_id = ('main-menu-group-' ~ loop.parent.loop.index ~ '-' ~ loop.index)|clean_unique_id %}
+                    {% if child_has_link %}
+                      <a id="{{ group_id }}" href="{{ child.url }}" class="main-menu__group-title main-menu__group-title--link">{{ child.title }}</a>
+                    {% else %}
+                      <span id="{{ group_id }}" class="main-menu__group-title">{{ child.title }}</span>
+                    {% endif %}
+                    {{ menus.sublinks(child.below, group_id) }}
+                  {% else %}
+                    {{ menus.sublink(child, child_has_link) }}
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% elseif has_link %}
           <a
-            href="{{ url }}"
-            class="flex min-h-[44px] shrink-1 grow-1 basis-0 items-center gap-1 rounded-md p-2 duration-300 md:min-h-auto hover:md:bg-primary hover:md:text-primary-foreground focus:md:bg-primary focus:md:text-primary-foreground xl:px-3"
-            data-level="1"
+            href="{{ item.url }}"
+            class="{{ top_link.apply({active: is_active}) }}"
+            {% if item.in_active_trail %}aria-current="true"{% endif %}
           >
-            {{ title }}
+            {{- item.title -}}
           </a>
+        {% else %}
+          <span class="{{ top_link.apply({active: 'no'}, 'main-menu__link--text') }}">{{ item.title }}</span>
         {% endif %}
       </li>
     {% endfor %}
   </ul>
-</nav>
+{% endif %}
+
+{#
+  Prints "1" when the item has a real destination: <nolink>, <button> and an
+  empty <none> ("internal:#") are labels, not links.
+#}
+{% macro has_link(item) %}
+  {%- if not item.url.isRouted -%}
+    1
+  {%- elseif item.url.routeName in ['<nolink>', '<button>'] -%}
+    0
+  {%- elseif item.url.routeName == '<none>' and not item.url.option('fragment') -%}
+    0
+  {%- else -%}
+    1
+  {%- endif -%}
+{% endmacro %}
+
+{% macro sublink(item, has_link) %}
+  {% if has_link %}
+    <a
+      href="{{ item.url }}"
+      class="main-menu__sublink{{ item.in_active_trail ? ' main-menu__sublink--active' }}"
+      {% if item.in_active_trail %}aria-current="true"{% endif %}
+    >
+      {{- item.title -}}
+    </a>
+  {% else %}
+    <span class="main-menu__sublink main-menu__sublink--text">{{ item.title }}</span>
+  {% endif %}
+{% endmacro %}
+
+{% macro sublinks(items, labelledby) %}
+  {% import _self as menus %}
+  <ul class="main-menu__group m-0 list-none p-0" aria-labelledby="{{ labelledby }}">
+    {% for item in items %}
+      <li {{ item.attributes.addClass('main-menu__groupitem') }}>
+        {{ menus.sublink(item, menus.has_link(item)|trim == '1') }}
+        {% if item.below %}
+          {{ menus.sublinks(item.below, labelledby) }}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}

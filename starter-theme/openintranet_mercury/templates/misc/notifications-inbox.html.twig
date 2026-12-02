@@ -1,0 +1,114 @@
+{#
+/**
+ * @file
+ * Notifications inbox (/notifications): activity grouped by day.
+ *
+ * Variables (openintranet_notifications):
+ * - items: each with url, subject, created_ago, is_read, created_iso,
+ *   created_full, date_key, date_label, actor_name, actor_avatar.
+ * - new_count: Number of newly opened notifications on this page.
+ * - preferences_url: The current user's notification preferences.
+ * - pager: Inbox pagination.
+ *
+ * The account page shell prints the <h1>; groups are <h2>, so each day is an
+ * <h3>. Unread items are marked by a dot, bold text and a hidden "Unread".
+ */
+#}
+{% if items is empty %}
+  {% set summary_text = 'Updates from across your intranet will appear here.'|t %}
+{% elseif new_count == 1 %}
+  {% set summary_text = 'You are caught up on 1 new notification.'|t %}
+{% elseif new_count > 1 %}
+  {% set summary_text = 'You are caught up on @count new notifications.'|t({'@count': new_count}) %}
+{% else %}
+  {% set summary_text = 'You are all caught up.'|t %}
+{% endif %}
+
+{# Day groups, so the markup has no tags opened and closed across loops. #}
+{% set groups = [] %}
+{% set group_keys = [] %}
+{% for item in items %}
+  {% set key = item.date_key|default('recent') %}
+  {% if key not in group_keys %}
+    {% set group_keys = group_keys|merge([key]) %}
+    {% set groups = groups|merge([{key: key, label: item.date_label|default('Recent'|t), items: []}]) %}
+  {% endif %}
+{% endfor %}
+
+<section class="notifications-inbox" aria-labelledby="notifications-inbox-title">
+  <header class="notifications-inbox__header">
+    <div class="notifications-inbox__heading">
+      <h2 id="notifications-inbox-title" class="notifications-inbox__title mb-1 text-xl">{{ 'Recent activity'|t }}</h2>
+      <p class="notifications-inbox__summary mb-0 text-sm text-muted-foreground">{{ summary_text }}</p>
+    </div>
+    {% if preferences_url %}
+      <a class="notifications-inbox__preferences button button--secondary" href="{{ preferences_url }}">
+        {{ icon('phosphor', 'gear', {size: 20, alt: ''}) }}
+        {{ 'Notification preferences'|t }}
+      </a>
+    {% endif %}
+  </header>
+
+  {% if items is not empty %}
+    {% for group in groups %}
+      <section class="notifications-inbox__group" aria-labelledby="notifications-day-{{ loop.index }}">
+        <h3 id="notifications-day-{{ loop.index }}" class="notifications-inbox__date">{{ group.label }}</h3>
+        <ul class="notifications-inbox__list m-0 list-none p-0">
+          {% for item in items|filter(item => item.date_key|default('recent') == group.key) %}
+            {% set item_classes =
+              html_cva(
+                base: 'notifications-inbox__item',
+                variants: {
+                  unread: {
+                    yes: 'notifications-inbox__item--unread',
+                    no: ''
+                  }
+                }
+              )
+            %}
+            {% set initials = item.actor_name ? item.actor_name|split(' ')|slice(0, 2)|map(part => part|first)|join|upper : '' %}
+            {% set avatar_props = {initials: initials ?: '?', size: 'small'} %}
+            {% if item.actor_avatar %}
+              {% set avatar_props = avatar_props|merge({image: {src: item.actor_avatar, alt: '', width: 40, height: 40}}) %}
+            {% endif %}
+            <li class="{{ item_classes.apply({unread: item.is_read ? 'no' : 'yes'}) }}">
+              <a class="notifications-inbox__link" href="{{ item.url }}">
+                {{ include('openintranet_mercury:avatar', avatar_props, with_context: false) }}
+                <span class="notifications-inbox__content flex min-w-0 grow flex-col gap-0.5">
+                  {% if not item.is_read %}
+                    <span class="sr-only">{{ 'Unread'|t }}:</span>
+                  {% endif %}
+                  <span class="notifications-inbox__subject">{{ item.subject }}</span>
+                  <span class="notifications-inbox__meta text-sm text-muted-foreground">
+                    {% if item.actor_name %}
+                      <span class="notifications-inbox__actor">{{ 'From @actor'|t({'@actor': item.actor_name}) }}</span>
+                      <span class="notifications-inbox__separator" aria-hidden="true">·</span>
+                    {% endif %}
+                    <time class="notifications-inbox__time" datetime="{{ item.created_iso }}" title="{{ item.created_full }}">{{ item.created_ago }}</time>
+                  </span>
+                </span>
+                {% if not item.is_read %}
+                  <span class="notifications-inbox__unread-dot" aria-hidden="true"></span>
+                {% endif %}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  {% else %}
+    <div class="notifications-inbox__empty">
+      <span class="text-muted-foreground">{{ icon('phosphor', 'bell-simple', {size: 48, alt: ''}) }}</span>
+      <h3 class="notifications-inbox__empty-title mb-0 text-lg">{{ 'No notifications yet'|t }}</h3>
+      <p class="notifications-inbox__empty-text mb-0 text-muted-foreground">
+        {{ 'When something needs your attention, it will appear here.'|t }}
+      </p>
+    </div>
+  {% endif %}
+
+  {% if pager %}
+    <div class="notifications-inbox__pager">
+      {{ pager }}
+    </div>
+  {% endif %}
+</section>

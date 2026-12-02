@@ -1,0 +1,58 @@
+{#
+/**
+ * @file
+ * Knowledge Base page, full view.
+ *
+ * Prints the page <h1> (the page title block is not shown on node pages),
+ * the classification badge and the "last updated" line, the body, then the
+ * remaining fields (related content, tags, documents) and the book / flag
+ * links.
+ *
+ * @see template_preprocess_node()
+ * @see \Drupal\openintranet_mercury\Hook\ContentHooks::preprocessNode()
+ */
+#}
+{% set classes = [
+  'node',
+  'node--type-' ~ (node.bundle|clean_class),
+  not node.isPublished() ? 'node--unpublished',
+  'node--view-mode-full',
+  'kb-article',
+] %}
+{% set changed = node.getChangedTime() %}
+<article{{ attributes.addClass(classes) }}>
+  <header class="kb-article__header mb-6 border-b border-border pb-5">
+    {% if content.field_data_classification|render|striptags|trim %}
+      <div class="mb-3">{{ content.field_data_classification }}</div>
+    {% endif %}
+    {{ title_prefix }}
+    <h1{{ title_attributes.addClass('node__title', 'mb-3') }}>{{ label }}</h1>
+    {{ title_suffix }}
+    {% if display_submitted %}
+      <p class="kb-article__meta mb-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+        <span>
+          {{ 'Last updated'|t }}
+          <time datetime="{{ changed|date('c') }}">{{ changed|format_date('event_date_long') }}</time>
+        </span>
+        <span{{ author_attributes }}>{{ 'Author: @name'|t({'@name': node.getOwner().getDisplayName()}) }}</span>
+      </p>
+    {% endif %}
+  </header>
+
+  <div{{ content_attributes.addClass('node__content', 'kb-article__body', 'text-formatted') }}>
+    {{ content.body }}
+  </div>
+
+  {% set rest = content|without('body', 'field_data_classification', 'links', 'flag_bookmark', 'flag_read', 'group_inline_links') %}
+  {% if rest|render|striptags|trim %}
+    <div class="kb-article__fields mt-8 flex flex-col gap-4 border-t border-border pt-6">
+      {{ rest }}
+    </div>
+  {% endif %}
+
+  {# Links and flags sit in the field group group_inline_links (view display)
+     and are lazy-built placeholders: test presence, not output. #}
+  {% if content.group_inline_links is not empty %}
+    <footer class="kb-article__actions mt-6">{{ content.group_inline_links }}</footer>
+  {% endif %}
+</article>

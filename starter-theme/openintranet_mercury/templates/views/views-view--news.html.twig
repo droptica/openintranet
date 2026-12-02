@@ -1,0 +1,83 @@
+{#
+/**
+ * @file
+ * News view (page_1 /news, page_2 front page column).
+ *
+ * The front page display (page_2) carries its heading in a "Custom text"
+ * header (<h3>[view:label]</h3>, configuration from the profile). It sits
+ * under the page h1 next to the h2 sidebar blocks, so it is printed here as
+ * an h2 with the "View all" link, and the custom text is skipped.
+ */
+#}
+{% set classes = [
+  'view',
+  'view-' ~ id|clean_class,
+  'view-id-' ~ id,
+  'view-display-id-' ~ display_id,
+  dom_id ? 'js-view-dom-id-' ~ dom_id,
+  'oi-news-view'
+] %}
+{% set has_column_heading = header.area_text_custom is defined %}
+{% set heading_id = ('news-heading-' ~ display_id)|clean_unique_id %}
+<div {{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+
+  {% if has_column_heading %}
+    <div class="view-header oi-news-view__header mb-4 flex flex-wrap items-center justify-between gap-2 pb-0 md:pb-0">
+      <h2 id="{{ heading_id }}" class="m-0 text-2xl">{{ view.storage.label }}</h2>
+      {{ header|without('area_text_custom') }}
+    </div>
+  {% elseif header %}
+    <div class="view-header">
+      {{ header }}
+    </div>
+  {% endif %}
+
+  {% if exposed %}
+    <div class="view-filters mb-6">
+      {{ exposed }}
+    </div>
+  {% endif %}
+
+  {% if attachment_before %}
+    <div class="attachment attachment-before">
+      {{ attachment_before }}
+    </div>
+  {% endif %}
+
+  {% if rows %}
+    <div class="view-content">
+      {{ rows }}
+    </div>
+  {% elseif empty %}
+    <div class="view-empty rounded-lg bg-card p-6 text-muted-foreground">
+      {{ empty }}
+    </div>
+  {% else %}
+    <p class="view-empty rounded-lg bg-card p-6 text-muted-foreground">{{ "No news has been published yet."|t }}</p>
+  {% endif %}
+
+  {% if pager %}
+    <div class="oi-news-view__pager mt-6">
+      {# The pager heading follows the h2 cards (profile config says h4). #}
+      {{ pager|merge({"#pagination_heading_level": "h2"}) }}
+    </div>
+  {% endif %}
+
+  {% if attachment_after %}
+    <div class="attachment attachment-after">
+      {{ attachment_after }}
+    </div>
+  {% endif %}
+
+  {% if more %}
+    {{ more }}
+  {% endif %}
+
+  {% if footer %}
+    <div class="view-footer">
+      {{ footer }}
+    </div>
+  {% endif %}
+</div>

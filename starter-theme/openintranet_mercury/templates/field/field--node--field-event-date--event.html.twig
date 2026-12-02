@@ -1,0 +1,32 @@
+{#
+/**
+ * @file
+ * Event date field.
+ *
+ * A one-day event shows its date once, then the start and end times
+ * (item.single_day from ContentHooks::preprocessField()); longer events keep
+ * the formatter output (two <time> elements).
+ *
+ * @see \Drupal\openintranet_mercury\Hook\ContentHooks::preprocessField()
+ */
+#}
+{% set classes = [
+  'field',
+  'field--name-' ~ (field_name|clean_class),
+  'field--type-' ~ (field_type|clean_class),
+  'field--label-' ~ label_display,
+] %}
+<div{{ attributes.addClass(classes) }}>
+  {% if not label_hidden %}
+    <div{{ title_attributes.addClass('field__label', label_display == 'visually_hidden' ? 'sr-only' : 'font-semibold') }}>{{ label }}</div>
+  {% endif %}
+  {% for item in items %}
+    <div{{ item.attributes.addClass('field__item') }}>
+      {% if item.single_day %}
+        <time datetime="{{ item.single_day.start_datetime }}">{{ item.single_day.date }}, {{ item.single_day.start }}</time>&ndash;<time datetime="{{ item.single_day.end_datetime }}">{{ item.single_day.end }}</time>
+      {% else %}
+        {{ item.content }}
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

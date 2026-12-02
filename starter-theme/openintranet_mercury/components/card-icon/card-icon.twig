@@ -1,5 +1,7 @@
 {% set has_url = url is not empty ? 'yes' : 'no' %}
 
+{# OI contrast: primary hover bg-primary-hover, white text 8.36:1 (Mercury's
+   bg-primary/80 gave 3.88:1). #}
 {% set tile =
   html_cva(
     base: ['@container relative p-6 md:p-8'],
@@ -9,7 +11,7 @@
         no: ''
       },
       backgroundColor: {
-        primary: 'bg-primary text-primary-foreground transition duration-300 hover:bg-primary/80',
+        primary: 'bg-primary text-primary-foreground transition duration-300 hover:bg-primary-hover',
         background: 'border border-border bg-background text-foreground hover:bg-background/90 hover:text-foreground/90',
         secondary: 'bg-secondary text-secondary-foreground transition duration-300 hover:bg-secondary/80',
         accent: 'bg-accent text-accent-foreground transition duration-300 hover:bg-accent/80',

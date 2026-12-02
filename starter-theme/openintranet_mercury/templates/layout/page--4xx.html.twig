@@ -1,0 +1,36 @@
+{#
+/**
+ * @file
+ * Error pages (403, 404): the page shell without sidebars, the page title
+ * and message centred on a card, then ways back (home, search).
+ *
+ * fallback_heading / error_help (ThemeHooks::fallbackHeading()): the <h1>
+ * when the page title block is hidden on that path, and a hint for signed-in
+ * users on a 403.
+ *
+ * @see page.html.twig
+ */
+#}
+{% extends '@openintranet_mercury/layout/page.html.twig' %}
+
+{% block content %}
+  <div class="container mx-auto px-4">
+    <main id="main-content" tabindex="-1" class="error-page mx-auto flex w-full max-w-2xl flex-col items-center rounded-lg bg-card px-6 py-10 text-center text-card-foreground shadow-xs md:px-10 md:py-14">
+      <span class="mb-4 text-primary-ink">{{ icon('phosphor', 'warning-circle', {size: 48}) }}</span>
+      {{ page.highlighted }}
+      {% if fallback_heading %}
+        <h1 class="page-title">{{ fallback_heading }}</h1>
+      {% endif %}
+      <div class="error-page__content w-full">
+        {{ page.content }}
+        {% if error_help %}
+          <p class="mt-3 mb-0 text-muted-foreground">{{ error_help }}</p>
+        {% endif %}
+      </div>
+      <nav class="error-page__actions mt-6 flex flex-wrap justify-center gap-3" aria-label="{{ 'Ways back'|t }}">
+        <a href="{{ path('<front>') }}" class="button">{{ 'Go to the homepage'|t }}</a>
+        <a href="{{ path('view.search_content.page_1') }}" class="button button--secondary">{{ 'Search the intranet'|t }}</a>
+      </nav>
+    </main>
+  </div>
+{% endblock %}

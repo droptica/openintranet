@@ -4,6 +4,8 @@
 {% set heading_text_size = text_size|default('heading-responsive-4xl') %}
 {% set has_url = url is not empty ? 'yes' : 'no' %}
 
+{# OI contrast: --accent is a light surface (1.29:1 as text on white), so the
+   accent text colour uses --primary-ink: 8.36:1 on white, 7.53:1 on the page. #}
 {% set heading_variants =
   html_cva(
     variants: {
@@ -17,7 +19,7 @@
         inverted: 'text-background',
         primary: 'text-primary',
         muted: 'text-muted-foreground',
-        accent: 'text-accent'
+        accent: 'text-primary-ink'
       },
       textSize: {
         'heading-responsive-8xl': 'text-6xl md:text-7xl lg:text-8xl',

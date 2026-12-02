@@ -16,12 +16,20 @@
 
 {% block content %}
   {% set site_logo_url = site_logo ? file_url(site_logo) : '' %}
+  {#
+    The theme's own logo is 209.5 x 34.8: width/height reserve its box before
+    the SVG loads. An uploaded logo has unknown proportions, so it gets none.
+  #}
+  {% set logo_attributes = create_attribute({src: site_logo_url, alt: 'Home'|t}).addClass('h-full', 'w-full') %}
+  {% if site_logo_url ends with '/openintranet_mercury/logo.svg' %}
+    {% set logo_attributes = logo_attributes.setAttribute('width', '210').setAttribute('height', '35') %}
+  {% endif %}
 
   <a href="{{ path('<front>') }}" class="inline-block" rel="home">
     {% block branding %}
       {% if site_logo %}
         <div class="branding">
-          <img class="h-full w-full" src="{{ site_logo_url }}" alt="{{ 'Home'|t }}" />
+          <img {{ logo_attributes }} />
         </div>
       {% endif %}
       {% if site_name %}

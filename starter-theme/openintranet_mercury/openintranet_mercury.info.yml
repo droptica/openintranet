@@ -1,15 +1,56 @@
 name: 'Open Intranet Mercury'
 type: theme
 'base theme': false
+description: 'Open Intranet starter theme built on Mercury (Tailwind CSS v4, single-directory components; Canvas optional).'
+# 11.4: core registers the html_cva Twig function (Mercury needed drupal/cva).
+core_version_requirement: ^11.4
+generator: 'mercury:1.0.5'
+logo: logo.svg
 libraries:
   - openintranet_mercury/global
-logo: logo-dark.svg
-description: 'Open Intranet starter theme built on Mercury (Tailwind CSS v4, single-directory components, Canvas-ready).'
-core_version_requirement: ^11
-generator: 'mercury:1.0.5'
+  - openintranet_mercury/site-header
+
+# Reaction buttons and flag links are styled in src/areas/content.css. The
+# reaction CSS hides the radio with display: none (unreachable by keyboard);
+# the flag CSS removes every border from flag links.
+libraries-override:
+  votingapi_reaction/styles:
+    css:
+      base:
+        css/votingapi_reaction.css: false
+  flag/flag.link:
+    css:
+      theme:
+        css/flag-link.css: false
+
+# Region machine names and labels match openintranet_theme on purpose: when
+# this theme is installed, Drupal copies every block placement of the default
+# theme into the region with the same machine name.
 regions:
-  content: Content
+  top_header_logo: 'Top header logo'
+  top_header_user_actions: 'Top header user actions'
+  top_header: 'Top header'
+  top_header_form: 'Top header form'
   header: Header
-  footer: Footer
-dependencies:
-  - 'cva:cva'
+  header_form: 'Header form'
+  primary_menu: 'Primary menu'
+  secondary_menu: 'Secondary menu'
+  page_top: 'Page top'
+  page_bottom: 'Page bottom'
+  highlighted: Highlighted
+  featured_top: 'Featured top'
+  forum_featured_top: 'Forum: featured top'
+  forum_sidebar_first: 'Forum: sidebar first'
+  forum_sidebar_second: 'Forum: sidebar second'
+  breadcrumb: Breadcrumb
+  content: Content
+  sidebar_first: 'Sidebar first'
+  sidebar_second: 'Sidebar second'
+  featured_bottom_first: 'Featured bottom first'
+  featured_bottom_second: 'Featured bottom second'
+  featured_bottom_third: 'Featured bottom third'
+  footer_first: 'Footer first'
+  footer_second: 'Footer second'
+  footer_third: 'Footer third'
+  footer_fourth: 'Footer fourth'
+  footer_fifth: 'Footer fifth'

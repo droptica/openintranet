@@ -1,0 +1,32 @@
+{#
+/**
+ * @file
+ * News listing rows: a list of news cards.
+ *
+ * A one-column display (front page) stacks the cards; more columns become a
+ * responsive grid (1 / 2 / 3 columns). The list gives screen readers the
+ * number of items.
+ */
+#}
+{% set columns = options.columns|default(1) > 1 ? 'many' : 'one' %}
+{% set list_classes =
+  html_cva(
+    base: 'oi-news-list m-0 grid list-none grid-cols-1 gap-6 p-0',
+    variants: {
+      columns: {
+        one: '',
+        many: 'md:grid-cols-2 xl:grid-cols-3'
+      }
+    }
+  )
+%}
+{% if title %}
+  <h3>{{ title }}</h3>
+{% endif %}
+<ul {{ attributes.addClass(list_classes.apply({columns: columns})) }}>
+  {% for item in items %}
+    <li class="oi-news-list__item min-w-0">
+      {{- item.content -}}
+    </li>
+  {% endfor %}
+</ul>

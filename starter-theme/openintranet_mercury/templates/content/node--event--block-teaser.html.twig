@@ -1,0 +1,32 @@
+{#
+/**
+ * @file
+ * Event in the sidebar "Events" block (view events_blocks, block_teaser):
+ * date badge, start time, title link, location.
+ *
+ * event_date (month, day, time, datetime) and event_location come from
+ * ContentHooks::preprocessNode(). Titles are <h3>: the block title is <h2>.
+ */
+#}
+<article{{ attributes.addClass('event-teaser', 'flex items-start gap-3') }}>
+  {% if event_date %}
+    <time class="event-teaser__date flex w-12 shrink-0 flex-col items-center rounded-md bg-secondary py-1 text-secondary-foreground" datetime="{{ event_date.datetime }}">
+      <span class="text-xs font-semibold uppercase">{{ event_date.month }}</span>
+      <span class="text-xl leading-tight font-bold">{{ event_date.day }}</span>
+      <span class="visually-hidden">{{ event_date.time }}</span>
+    </time>
+  {% endif %}
+  <div class="event-teaser__body min-w-0">
+    {% if event_date %}
+      <p class="event-teaser__time m-0 text-sm text-muted-foreground" aria-hidden="true">{{ event_date.time }}</p>
+    {% endif %}
+    {{ title_prefix }}
+    <h3{{ title_attributes.addClass('event-teaser__title', 'm-0 text-base leading-snug font-semibold') }}>
+      <a href="{{ url }}" rel="bookmark" class="event-teaser__link">{{ label }}</a>
+    </h3>
+    {{ title_suffix }}
+    {% if event_location %}
+      <p class="event-teaser__location m-0 mt-0.5 text-sm text-muted-foreground">{{ event_location }}</p>
+    {% endif %}
+  </div>
+</article>

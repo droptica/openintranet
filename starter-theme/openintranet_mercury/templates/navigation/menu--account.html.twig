@@ -1,0 +1,28 @@
+{#
+/**
+ * @file
+ * Account menu: a vertical list (dropdown panel in the top bar, user card in
+ * the mobile navigation panel). Top level only.
+ *
+ * Available variables:
+ * - items: A list of menu items (title, url, attributes).
+ * - attributes: HTML attributes for the menu.
+ */
+#}
+{% if items %}
+  <ul {{ attributes.addClass('menu', 'menu--account', 'm-0 flex list-none flex-col gap-0.5 p-0') }}>
+    {% for item in items %}
+      <li {{ item.attributes.addClass('menu__item') }}>
+        {{
+          link(
+            item.title,
+            item.url,
+            {
+              class: ['account-menu__link', 'flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-foreground no-underline hover:bg-muted lg:min-h-10']
+            }
+          )
+        }}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

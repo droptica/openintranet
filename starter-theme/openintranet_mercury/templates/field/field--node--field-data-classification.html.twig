@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * Data classification: a badge per value, with a screen reader prefix.
+ *
+ * The value class (oi-classification--public, --internal, --confidential,
+ * --restricted ...) comes from the stored key, not from the label.
+ */
+#}
+{% set field_items = element['#items'] %}
+{% for delta, item in items %}
+  {% set value_key = field_items[delta].value|default('')|clean_class %}
+  <p {{ attributes.addClass('field', 'field--name-' ~ field_name|clean_class, 'oi-classification', 'oi-classification--' ~ value_key, 'm-0') }}>
+    <span class="oi-classification__badge inline-flex items-center gap-1 rounded-sm px-2 py-1 text-sm font-medium">
+      {{ icon('phosphor', 'shield-check', {size: 16}) }}
+      <span class="sr-only">{{ 'Classification:'|t }}</span>
+      {{ item.content }}
+    </span>
+  </p>
+{% endfor %}

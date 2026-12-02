@@ -1,0 +1,12 @@
+{#
+/**
+ * @file
+ * Theme override for a local task link.
+ *
+ * Available variables:
+ * - attributes: HTML attributes for the wrapper element.
+ * - is_active: Whether the task item is an active tab.
+ * - link: A rendered link element.
+ */
+#}
+<li {{ attributes.addClass('tabs__item', is_active ? 'is-active') }}>{{ link }}</li>

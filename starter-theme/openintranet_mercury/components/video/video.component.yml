@@ -8,9 +8,51 @@ props:
     media:
       title: Video
       type: object
-      $ref: json-schema-definitions://canvas.module/video
+      # Inline copy of the Canvas `json-schema-definitions://canvas.module/video`
+      # shape (see the image prop below).
+      required:
+        - src
+      properties:
+        src:
+          title: Video URL
+          type: string
+          format: uri-reference
+          contentMediaType: video/*
+          x-allowed-schemes:
+            - http
+            - https
+        poster:
+          title: Poster image URL
+          type: string
+          format: uri-reference
+          contentMediaType: image/*
+          x-allowed-schemes:
+            - http
+            - https
     poster:
-      $ref: json-schema-definitions://canvas.module/image
+      # Inline copy of the Canvas `json-schema-definitions://canvas.module/image`
+      # shape: the component works without the canvas module, and Canvas still
+      # matches the shape structurally (media library widget).
+      required:
+        - src
+      properties:
+        src:
+          title: Image URL
+          type: string
+          format: uri-reference
+          contentMediaType: image/*
+          x-allowed-schemes:
+            - http
+            - https
+        alt:
+          title: Alternative text
+          type: string
+        width:
+          title: Image width
+          type: integer
+        height:
+          title: Image height
+          type: integer
       title: Thumbnail
       type: object
     caption:

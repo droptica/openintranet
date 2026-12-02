@@ -1,0 +1,47 @@
+{#
+/**
+ * @file
+ * Language switcher (dropdown_language block): a disclosure button with the
+ * current language that opens the other languages (lib/site-header.js).
+ * Replaces core's dropbutton, which has no styles in this theme.
+ *
+ * The block puts the current language first, as a <nolink> item.
+ *
+ * Available variables:
+ * - links: Links keyed by langcode, each with link (render array), text and
+ *   attributes.
+ * - attributes: HTML attributes for the list.
+ */
+#}
+{% if links|length > 1 %}
+  {% set panel_id = 'language-switcher-panel'|clean_unique_id %}
+  {% set current = links|first %}
+  <div class="language-switcher relative" data-disclosure-scope>
+    <button
+      type="button"
+      class="language-switcher__toggle inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-sm font-medium text-foreground hover:bg-muted"
+      aria-expanded="false"
+      aria-controls="{{ panel_id }}"
+      data-disclosure="dropdown"
+    >
+      {{ icon('phosphor', 'translate', {size: 20}) }}
+      <span class="visually-hidden">{{ 'Language'|t }}:</span>
+      <span>{{ current.text }}</span>
+      {{ icon('phosphor', 'caret-down', {size: 16}) }}
+    </button>
+    {# Without the dropbutton class core's dropbutton.js leaves the list alone. #}
+    <ul {{ attributes.removeClass('dropbutton').addClass('language-switcher__list', 'header-dropdown', 'm-0 list-none').setAttribute('id', panel_id) }} data-disclosure-panel>
+      {% for key, item in links %}
+        <li {{ item.attributes.addClass('language-switcher__item') }}>
+          {% if loop.first %}
+            <span class="language-switcher__current" aria-current="true">{{ item.text }}</span>
+          {% elseif item.link %}
+            {{ item.link }}
+          {% else %}
+            <span{{ item.text_attributes }}>{{ item.text }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}

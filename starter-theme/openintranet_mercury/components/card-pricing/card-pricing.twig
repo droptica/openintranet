@@ -1,13 +1,15 @@
 {% set is_promoted = promote|default(false) ? 'yes' : 'no' %}
 {% set button_variant = promote|default(false) ? 'primary-inverted' : 'primary' %}
 
+{# OI contrast: promoted hover bg-primary-hover, white text 8.36:1 (Mercury's
+   bg-primary/80 gave 3.88:1). #}
 {% set card =
   html_cva(
     base: ['group relative flex flex-col gap-4 rounded-sm p-5 shadow-lg transition-colors duration-300 md:gap-6 xl:gap-7 2xl:p-8'],
     variants: {
       promoted: {
         no: ['bg-card text-card-foreground hover:bg-muted hover:text-muted-foreground'],
-        yes: ['bg-primary text-primary-foreground hover:bg-primary/80']
+        yes: ['bg-primary text-primary-foreground hover:bg-primary-hover']
       }
     }
   )

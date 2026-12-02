@@ -3,6 +3,9 @@
 {% set is_disabled = disabled|default(false) %}
 {% set has_icon = icon is not empty %}
 
+{# OI contrast (src/theme.css tokens): primary 5.58:1, hover bg-primary-hover
+   8.36:1 (Mercury's bg-primary/85 gave 4.27:1); primary-inverted text-primary
+   5.58:1, hover text-primary-ink 8.36:1 (text-primary/80 gave 3.88:1). #}
 {% set button_variants =
   html_cva(
     base: [
@@ -19,9 +22,9 @@
         large: 'gap-3 px-6 py-3 text-lg xl:py-3.5 xl:text-xl'
       },
       variant: {
-        primary: ['bg-primary text-primary-foreground duration-300 ease-in-out hover:bg-primary/85'],
+        primary: ['bg-primary text-primary-foreground duration-300 ease-in-out hover:bg-primary-hover'],
         secondary: ['bg-accent text-accent-foreground duration-300 ease-in-out hover:bg-accent/80'],
-        'primary-inverted': ['bg-primary-foreground text-primary duration-300 ease-in-out hover:text-primary/80'],
+        'primary-inverted': ['bg-primary-foreground text-primary duration-300 ease-in-out hover:text-primary-ink'],
         'secondary-inverted': ['border border-accent bg-accent-foreground text-accent duration-300 ease-in-out hover:bg-accent-foreground/80']
       },
       width: {

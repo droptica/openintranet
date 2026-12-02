@@ -1,0 +1,22 @@
+{#
+/**
+ * @file
+ * "Latest comments" on a profile: each comment under a link to the content it
+ * was posted on (row.commented from ContentHooks::commentTargets()).
+ *
+ * The block sits on the commenter's own profile, so the comment's author
+ * picture and name are hidden there (people.css).
+ */
+#}
+<ul class="views-list oi-comment-activity flex list-none flex-col gap-3 p-0">
+  {% for row in rows %}
+    <li {{ row.attributes.addClass(default_row_class ? 'views-row', 'oi-comment-activity__item') }}>
+      {% if row.commented %}
+        <p class="oi-comment-activity__target mb-1 text-sm font-semibold">
+          <a href="{{ row.commented.url }}">{{ row.commented.title }}</a>
+        </p>
+      {% endif %}
+      {{- row.content -}}
+    </li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,56 @@
+{#
+/**
+ * @file
+ * One comment: author picture and name, date, body, links.
+ *
+ * Replicates openintranet_theme's layout without its hard-coded English
+ * "x minutes ago" strings: the date is a <time> with the site date format.
+ *
+ * @see template_preprocess_comment()
+ */
+#}
+{% set created_time = comment.getCreatedTime() %}
+{% set is_by_author = author_id and author_id == commented_entity.getOwnerId() ? 'yes' : 'no' %}
+{% set is_published = status == 'published' ? 'yes' : 'no' %}
+{% set comment_classes =
+  html_cva(
+    base: [
+      'comment js-comment oi-comment',
+      'flex gap-3 rounded-lg bg-card p-4 text-card-foreground shadow-xs'
+    ],
+    variants: {
+      byAuthor: {
+        yes: 'by-' ~ commented_entity.getEntityTypeId() ~ '-author',
+        no: ''
+      },
+      published: {
+        yes: '',
+        no: 'comment--' ~ status ~ ' border-s-4 border-warning'
+      }
+    }
+  )
+%}
+<article {{ attributes.addClass(comment_classes.apply({byAuthor: is_by_author, published: is_published})) }}>
+  {% if user_picture %}
+    <div class="oi-comment__picture size-10 shrink-0 overflow-hidden rounded-full bg-muted">
+      {{ user_picture }}
+    </div>
+  {% endif %}
+  <div class="min-w-0 flex-1">
+    <footer class="oi-comment__meta mb-2 flex flex-wrap items-baseline gap-x-2 text-sm">
+      <span class="oi-comment__author font-semibold">{{ author }}</span>
+      <span class="hidden" data-comment-timestamp="{{ new_indicator_timestamp }}"></span>
+      <time class="text-muted-foreground" datetime="{{ created_time|format_date('custom', 'c') }}">{{ created_time|format_date('medium') }}</time>
+      {% if parent %}
+        <p class="sr-only">{{ parent }}</p>
+      {% endif %}
+    </footer>
+    <div {{ content_attributes.addClass('oi-comment__content', 'oi-prose') }}>
+      {{ content|without('links') }}
+    </div>
+    {# Comment links are a lazy-built placeholder: test presence, not output. #}
+    {% if content.links is not empty %}
+      <div class="oi-comment__links mt-2 text-sm">{{ content.links }}</div>
+    {% endif %}
+  </div>
+</article>

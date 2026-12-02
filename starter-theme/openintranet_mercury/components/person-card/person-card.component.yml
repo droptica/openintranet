@@ -1,0 +1,141 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: Person card
+group: People
+status: stable
+description: A colleague with picture, job title, team and contact links. Used in the employee directory and on the profile page.
+props:
+  type: object
+  required:
+    - name
+    - initials
+  properties:
+    name:
+      type: string
+      title: Name
+      description: "Full name, the card heading."
+      examples:
+        - Jane Doe
+    url:
+      type: string
+      title: Profile link
+      description: "Link of the name to the profile page."
+      format: uri-reference
+    image:
+      # Inline copy of the Canvas `json-schema-definitions://canvas.module/image`
+      # shape: the component works without the canvas module, and Canvas still
+      # matches the shape structurally (media library widget).
+      required:
+        - src
+      properties:
+        src:
+          title: Image URL
+          type: string
+          format: uri-reference
+          contentMediaType: image/*
+          x-allowed-schemes:
+            - http
+            - https
+        alt:
+          title: Alternative text
+          type: string
+        width:
+          title: Image width
+          type: integer
+        height:
+          title: Image height
+          type: integer
+      title: Picture
+      description: Square profile picture. Leave empty to show the initials.
+      type: object
+      examples:
+        - src: "../avatar/assets/avatar-example.svg"
+          alt: ""
+          width: 150
+          height: 150
+    initials:
+      type: string
+      title: Initials
+      description: Shown when there is no picture.
+      maxLength: 3
+      examples:
+        - JD
+    position:
+      type: string
+      title: Job title
+      description: "Job title shown under the name."
+    department:
+      type: string
+      title: Department
+      description: "Team or department."
+    office:
+      type: string
+      title: Office
+      description: "Office or location."
+    manager_name:
+      type: string
+      title: Manager
+      description: "Name of the direct manager."
+    manager_url:
+      type: string
+      title: Manager profile link
+      description: "Link to the manager profile."
+      format: uri-reference
+    email:
+      type: string
+      title: E-mail address
+      format: email
+      description: "Shown as a mailto link."
+    phone:
+      type: string
+      title: Phone number
+      description: As it should be read, e.g. "+48 22 123 45 67".
+    phone_url:
+      type: string
+      title: Phone link
+      description: A tel link, e.g. "tel:+48221234567".
+      format: uri-reference
+    layout:
+      type: string
+      title: Layout
+      description: Card for lists, profile for the summary next to a profile page (the page heading already carries the name).
+      enum:
+        - card
+        - profile
+      meta:enum:
+        card: Card
+        profile: Profile summary
+      default: card
+      examples:
+        - card
+    heading_level:
+      type: integer
+      title: Heading level
+      description: Level of the name heading in the card layout.
+      enum:
+        - 2
+        - 3
+        - 4
+      meta:enum:
+        2: Heading 2
+        3: Heading 3
+        4: Heading 4
+      default: 3
+      examples:
+        - 3
+    image_loading:
+      type: string
+      title: Image loading
+      description: "Use eager only for a card above the fold."
+      enum:
+        - lazy
+        - eager
+      meta:enum:
+        lazy: Lazy
+        eager: Eager
+      default: lazy
+      examples:
+        - lazy
+slots:
+  extra:
+    title: Extra details
+    description: More profile fields, e.g. social links, printed after the contact details.

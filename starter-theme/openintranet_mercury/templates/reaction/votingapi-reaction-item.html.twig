@@ -1,0 +1,34 @@
+{#
+/**
+ * @file
+ * One reaction inside the reaction form's radio label.
+ *
+ * The icon is a theme icon (the vote type pointed at an image inside
+ * openintranet_theme). The label is always in the accessible name; it is
+ * only visible when the field formatter shows labels (full view).
+ *
+ * Available variables: reaction, icon_alt, label, count.
+ */
+#}
+{% set icon_map = {
+  reaction_like: 'thumbs-up',
+  reaction_dislike: 'thumbs-down',
+  reaction_love: 'heart',
+  reaction_laughing: 'smiley',
+  reaction_surprised: 'smiley-wink',
+  reaction_sad: 'smiley-sad',
+  reaction_angry: 'smiley-angry'
+} %}
+{{ attach_library('openintranet_mercury/content-actions') }}
+{% set reaction_name = label ?: icon_alt %}
+<span class="oi-reaction inline-flex items-center gap-2">
+  <span class="oi-reaction__icon inline-flex shrink-0">{{ icon('phosphor', icon_map[reaction]|default('thumbs-up'), {size: 20}) }}</span>
+  {% if label %}
+    <span class="oi-reaction__label">{{ label }}</span>
+  {% elseif reaction_name %}
+    <span class="sr-only">{{ reaction_name }}</span>
+  {% endif %}
+  {% if count is not empty %}
+    <span class="oi-reaction__count tabular-nums">{{ count }}</span>
+  {% endif %}
+</span>

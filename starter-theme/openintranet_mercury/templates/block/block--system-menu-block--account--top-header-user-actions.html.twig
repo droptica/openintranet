@@ -1,0 +1,38 @@
+{% extends 'block--system-menu-block.html.twig' %}
+{#
+/**
+ * @file
+ * Account menu in the top bar: a user button that opens the account links
+ * (disclosure, lib/site-header.js). Anonymous users get the plain links.
+ *
+ * Suggestion from ShellHooks::blockSuggestions(); avatar and name from
+ * ContentHooks::preprocessBlock().
+ */
+#}
+{% block content %}
+  {% if logged_in and current_user_display_name %}
+    {% set avatar_props = {initials: current_user_initials, size: 'small', loading: 'eager'} %}
+    {% if current_user_avatar %}
+      {% set avatar_props = avatar_props|merge({image: {src: current_user_avatar, alt: '', width: 115, height: 115}}) %}
+    {% endif %}
+    {% set panel_id = 'account-menu-panel'|clean_unique_id %}
+    <div class="account-menu relative" data-disclosure-scope>
+      <button
+        type="button"
+        class="account-menu__toggle inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 font-medium text-foreground hover:bg-muted"
+        aria-expanded="false"
+        aria-controls="{{ panel_id }}"
+        data-disclosure="dropdown"
+      >
+        {{ include('openintranet_mercury:avatar', avatar_props, with_context: false) }}
+        <span class="account-menu__name max-w-40 truncate text-sm">{{ current_user_display_name }}</span>
+        {{ icon('phosphor', 'caret-down', {size: 16}) }}
+      </button>
+      <div id="{{ panel_id }}" class="header-dropdown account-menu__panel" data-disclosure-panel>
+        {{ content }}
+      </div>
+    </div>
+  {% else %}
+    {{ content }}
+  {% endif %}
+{% endblock %}

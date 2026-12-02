@@ -4,6 +4,8 @@
 {% set is_text_centered = is_text_centered|default(false) ? 'yes' : 'no' %}
 {% set is_clickable = url is not empty ? 'yes' : 'no' %}
 
+{# OI contrast: primary hover bg-primary-hover, white text 8.36:1 (Mercury's
+   bg-primary/90 with text/90 gave 4.09:1). #}
 {% set card =
   html_cva(
     base: ['group relative flex rounded-xl shadow-2xl transition duration-300 in-[.views-row]:h-full'],
@@ -28,7 +30,7 @@
         default: 'bg-card text-card-foreground hover:bg-card/90 hover:text-card-foreground/90',
         background: 'bg-background text-foreground hover:bg-background/90 hover:text-foreground/90',
         accent: 'bg-accent text-accent-foreground hover:bg-accent/80 hover:text-accent-foreground/80',
-        primary: 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground/90',
+        primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
         inverted: 'bg-foreground text-background hover:bg-foreground/90 hover:text-background/90',
         noColor: 'shadow-none hover:text-foreground/90'
       }
@@ -124,7 +126,7 @@
       }}"
     >
       {% block media %}
-        {% include 'canvas:image' ignore missing with {
+        {% include '@openintranet_mercury/includes/image.twig' with {
           src: media.src,
           alt: media.alt,
           class: 'object-cover w-full h-full',

@@ -1,0 +1,85 @@
+"$schema": "https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json"
+name: Avatar
+group: People
+status: stable
+description: A person's picture, or their initials when there is no picture.
+props:
+  type: object
+  required:
+    - initials
+  properties:
+    image:
+      # Inline copy of the Canvas `json-schema-definitions://canvas.module/image`
+      # shape: the component works without the canvas module, and Canvas still
+      # matches the shape structurally (media library widget).
+      required:
+        - src
+      properties:
+        src:
+          title: Image URL
+          type: string
+          format: uri-reference
+          contentMediaType: image/*
+          x-allowed-schemes:
+            - http
+            - https
+        alt:
+          title: Alternative text
+          type: string
+        width:
+          title: Image width
+          type: integer
+        height:
+          title: Image height
+          type: integer
+      title: Picture
+      description: Square profile picture. Leave empty to show the initials.
+      type: object
+      examples:
+        - src: "assets/avatar-example.svg"
+          alt: ""
+          width: 150
+          height: 150
+    initials:
+      type: string
+      title: Initials
+      description: One to three letters shown when there is no picture.
+      maxLength: 3
+      examples:
+        - AK
+    label:
+      type: string
+      title: Accessible name
+      description: The person's name. Leave empty when the name is printed next to the avatar, the avatar is then decorative.
+      examples:
+        - Anna Kowalska
+    size:
+      type: string
+      title: Size
+      description: Diameter of the avatar.
+      enum:
+        - small
+        - medium
+        - large
+        - extra-large
+      meta:enum:
+        small: Small (40 px)
+        medium: Medium (48 px)
+        large: Large (80 px)
+        extra-large: Extra large (128 px)
+      default: medium
+      examples:
+        - medium
+    loading:
+      type: string
+      title: Image loading
+      description: Use eager only for a picture above the fold.
+      enum:
+        - lazy
+        - eager
+      meta:enum:
+        lazy: Lazy
+        eager: Eager
+      default: lazy
+      examples:
+        - lazy

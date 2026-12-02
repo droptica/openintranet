@@ -1,0 +1,33 @@
+{#
+/**
+ * @file
+ * Comment field: the comment thread and the "Add new comment" form.
+ *
+ * The section is the #comments target of the comment counter links. Both
+ * headings are h2: the section sits directly under the node's h1.
+ *
+ * @see template_preprocess_field()
+ * @see comment_preprocess_field()
+ */
+#}
+{% set heading_id = ('comments-heading-' ~ field_name)|clean_unique_id %}
+{% set form_heading_id = ('comment-form-heading-' ~ field_name)|clean_unique_id %}
+{# Nothing to show (comments closed, none posted, no permission): no empty section. #}
+{% if comments or comment_form %}
+<section {{ attributes.addClass('field', 'field--name-' ~ field_name|clean_class, 'oi-comments', 'border-t border-border pt-8').setAttribute('id', 'comments') }} aria-labelledby="{{ comments ? heading_id : form_heading_id }}">
+  {% if comments %}
+    {{ title_prefix }}
+    <h2 {{ title_attributes.addClass('mb-4').setAttribute('id', heading_id) }}>{{ label }}</h2>
+    {{ title_suffix }}
+    <div class="oi-comments__list mb-8 flex flex-col gap-4">
+      {{ comments }}
+    </div>
+  {% endif %}
+  {% if comment_form %}
+    <div class="oi-comments__form rounded-lg bg-card p-4 md:p-6">
+      <h2 id="{{ form_heading_id }}" class="mb-4 text-xl">{{ 'Add new comment'|t }}</h2>
+      {{ comment_form }}
+    </div>
+  {% endif %}
+</section>
+{% endif %}

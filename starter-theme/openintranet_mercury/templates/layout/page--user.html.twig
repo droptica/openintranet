@@ -1,0 +1,66 @@
+{#
+/**
+ * @file
+ * Page layout for user pages.
+ *
+ * The profile and edit pages use the account page shell (page.html.twig);
+ * other user pages (shortcuts, submissions, ...) get the "User profile"
+ * context line and a content column with an optional sidebar.
+ *
+ * @see page.html.twig
+ * @see \Drupal\openintranet_mercury\Hook\ThemeHooks::preprocessPage()
+ */
+#}
+{% extends '@openintranet_mercury/layout/page.html.twig' %}
+
+{# Hide sidebars whose blocks render nothing, see
+   https://www.drupal.org/project/drupal/issues/953034#comment-14192130 #}
+{% set sidebar_first_exists = page.sidebar_first|render|striptags('<img><video><audio><drupal-render-placeholder>')|trim is not empty %}
+{% set sidebar_second_exists = page.sidebar_second|render|striptags('<img><video><audio><drupal-render-placeholder>')|trim is not empty %}
+
+{% block content %}
+  {% if account_page %}
+    {{ parent() }}
+  {% else %}
+    {% set sidebar = sidebar_first_exists ? 'yes' : 'no' %}
+    {% set body =
+      html_cva(
+        base: 'grid grid-cols-1 items-start gap-6',
+        variants: {
+          sidebar: {
+            yes: 'lg:grid-cols-12',
+            no: ''
+          }
+        }
+      )
+    %}
+    {% set main =
+      html_cva(
+        base: 'min-w-0',
+        variants: {
+          sidebar: {
+            yes: 'lg:col-span-8',
+            no: ''
+          }
+        }
+      )
+    %}
+    <div class="container mx-auto px-4">
+      <p class="user-profile-context mb-2 text-sm font-medium text-muted-foreground">{{ 'User profile'|t }}</p>
+      {% if content_local_tasks %}
+        <nav class="content-local-tasks mb-4" aria-label="{{ 'Local tasks'|t }}">{{ content_local_tasks }}</nav>
+      {% endif %}
+      <div class="{{ body.apply({sidebar: sidebar}) }}">
+        <main id="main-content" tabindex="-1" class="{{ main.apply({sidebar: sidebar}) }}">
+          {{ page.highlighted }}
+          {{ page.content|without('openintranet_mercury_primary_local_tasks') }}
+        </main>
+        {% if sidebar_first_exists %}
+          <aside class="min-w-0 lg:col-span-4" aria-label="{{ 'Sidebar'|t }}">
+            {{ page.sidebar_first }}
+          </aside>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

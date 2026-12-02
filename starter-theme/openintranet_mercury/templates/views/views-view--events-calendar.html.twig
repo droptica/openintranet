@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * Events calendar page: view switcher, month navigation, month table.
+ *
+ * @see template_preprocess_views_view()
+ */
+#}
+{% set classes = [
+  'view',
+  'view-' ~ (id|clean_class),
+  'view-id-' ~ id,
+  'view-display-id-' ~ display_id,
+  dom_id ? 'js-view-dom-id-' ~ dom_id,
+] %}
+<div{{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  {{ include('@openintranet_mercury/includes/events-tabs.html.twig', {active_tab: 'calendar'}, with_context: false) }}
+  {% if header %}
+    <div class="view-header">{{ header }}</div>
+  {% endif %}
+  {% if exposed %}
+    <div class="view-filters mb-4">{{ exposed }}</div>
+  {% endif %}
+  <div class="events-calendar rounded-lg bg-card p-3 text-card-foreground shadow-xs md:p-5">
+    {{ pager }}
+    {% if rows %}
+      <div class="view-content">{{ rows }}</div>
+    {% elseif empty %}
+      <div class="view-empty">{{ empty }}</div>
+    {% endif %}
+  </div>
+  {% if footer %}
+    <div class="view-footer">{{ footer }}</div>
+  {% endif %}
+</div>

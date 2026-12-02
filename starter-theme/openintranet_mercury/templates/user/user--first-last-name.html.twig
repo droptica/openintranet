@@ -1,0 +1,23 @@
+{#
+/**
+ * @file
+ * User, "first_last_name" view mode: the person's name linked to the profile.
+ *
+ * Fields added to the view mode besides the name fields are printed after it.
+ *
+ * @see \Drupal\openintranet_mercury\Hook\PeopleHooks::preprocessUser()
+ */
+#}
+{% set additional_fields = content|without('field_first_name', 'field_last_name') %}
+{% set has_additional_fields = additional_fields|render|striptags|trim is not empty %}
+
+<span {{ attributes.addClass('user', 'user--first-last-name') }}>
+  {% if profile_url %}
+    <a class="user--first-last-name__link font-medium" href="{{ profile_url }}">{{ profile_display_name }}</a>
+  {% else %}
+    <span class="user--first-last-name__name font-medium">{{ profile_display_name }}</span>
+  {% endif %}
+  {% if has_additional_fields %}
+    <span class="user--first-last-name__additional-fields">{{ additional_fields }}</span>
+  {% endif %}
+</span>

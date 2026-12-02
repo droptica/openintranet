@@ -1,0 +1,357 @@
+/**
+ * @file
+ * Open Intranet area styles: shell. Imported by src/main.css.
+ *
+ * Use @layer components for component rules and @layer utilities only when a
+ * rule must beat a utility class (see OPENINTRANET.md). Tokens only, no raw
+ * colours, no [Npx] values, breakpoints via @variant.
+ */
+
+@layer components {
+  /* The header is the size container of the nav-desktop / nav-mobile
+     variants (src/main.css): the menu switches to the drawer when the
+     header, not the viewport, is too narrow for one row. */
+  .site-header {
+    container: site-header / inline-size;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Header search: one field, icon submit button.                      */
+  /* ------------------------------------------------------------------ */
+
+  .site-header .header-search {
+    @apply relative;
+
+    input[type="search"] {
+      @apply pe-12;
+      /* Native clear button and search decorations clash with the icon. */
+      appearance: none;
+    }
+
+    .form-actions {
+      @apply absolute inset-y-0 end-0 m-0;
+    }
+  }
+
+  .site-header .header-search__submit {
+    @apply h-full rounded-s-none rounded-e-md bg-transparent px-3 text-muted-foreground hover:bg-muted hover:text-foreground;
+    min-height: var(--control-min-height);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Main menu                                                          */
+  /* ------------------------------------------------------------------ */
+
+  .main-menu__toggle svg {
+    @apply shrink-0 transition-transform;
+  }
+
+  .main-menu__toggle[aria-expanded="true"] {
+    @apply bg-accent text-accent-foreground;
+
+    svg {
+      @apply rotate-180;
+    }
+  }
+
+  /* Panel: nested list in the mobile navigation panel. */
+  .main-menu__panel {
+    @apply ms-3 border-s-2 border-border py-1 ps-2;
+  }
+
+  .main-menu__sublist {
+    @apply flex flex-col gap-0.5;
+  }
+
+  .main-menu__subitem--group {
+    @apply py-1;
+  }
+
+  .main-menu__group-title {
+    @apply flex min-h-9 items-center px-3 text-sm font-semibold text-muted-foreground;
+  }
+
+  a.main-menu__group-title {
+    @apply rounded-md no-underline hover:bg-accent hover:text-accent-foreground;
+  }
+
+  .main-menu__sublink {
+    @apply flex min-h-11 items-center rounded-md px-3 py-1.5 text-foreground no-underline;
+
+    &:is(a):hover {
+      @apply bg-accent text-accent-foreground;
+    }
+  }
+
+  .main-menu__sublink--active {
+    @apply font-semibold text-primary-ink;
+  }
+
+  /* Desktop: mega menu panel under the navigation bar, three columns,
+     as wide as the menu block (also the contextual-region for admins). */
+  @variant nav-desktop {
+    .block-system-menu-blockmain {
+      @apply relative;
+    }
+
+    .main-menu__panel {
+      @apply absolute inset-x-0 top-full z-50 m-0 mt-2 rounded-b-lg border-0 border-t border-border bg-card p-6 shadow-lg;
+    }
+
+    .main-menu__sublist {
+      @apply block columns-3 gap-6;
+    }
+
+    .main-menu__subitem {
+      @apply break-inside-avoid;
+    }
+
+    .main-menu__subitem--group {
+      @apply pt-0 pb-3;
+    }
+
+    .main-menu__sublink {
+      @apply min-h-9;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Header dropdowns: account menu, language, notifications.           */
+  /* ------------------------------------------------------------------ */
+
+  .header-dropdown {
+    @apply absolute end-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-card p-2 text-card-foreground shadow-lg;
+  }
+
+  .account-menu__toggle[aria-expanded="true"],
+  .language-switcher__toggle[aria-expanded="true"],
+  .notification-bell__toggle[aria-expanded="true"] {
+    @apply bg-muted;
+  }
+
+  .account-menu__toggle[aria-expanded="true"] > svg,
+  .language-switcher__toggle[aria-expanded="true"] > svg:last-child {
+    @apply rotate-180;
+  }
+
+  /* Language switcher (dropdown_language block). */
+  .language-switcher__list {
+    @apply flex w-48 flex-col gap-0.5;
+
+    a,
+    .language-switcher__current {
+      @apply flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-foreground no-underline;
+    }
+
+    a:hover {
+      @apply bg-muted;
+    }
+
+    .language-switcher__current {
+      @apply bg-secondary text-secondary-foreground;
+    }
+  }
+
+  /* In the mobile navigation panel the dropdowns open in place. */
+  @variant nav-mobile {
+    .site-nav .header-dropdown {
+      @apply static mt-1 w-auto border-0 p-0 shadow-none;
+    }
+  }
+
+  /* Notification bell: badge and dropdown (markup in
+     templates/navigation/notification-bell.html.twig). */
+  .notification-bell__badge {
+    @apply absolute end-0.5 top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-xs leading-none font-semibold text-destructive-foreground;
+  }
+
+  .notification-bell__dropdown.header-dropdown {
+    @apply w-80;
+  }
+
+  .notification-bell__list {
+    @apply m-0 flex list-none flex-col gap-0.5 p-0;
+  }
+
+  .notification-bell__link {
+    @apply grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-0.5 rounded-md p-2 text-sm text-foreground no-underline hover:bg-muted;
+  }
+
+  .notification-bell__avatar {
+    @apply row-span-2 size-8 rounded-full bg-secondary object-cover;
+  }
+
+  .notification-bell__item--unread .notification-bell__text {
+    @apply font-semibold;
+  }
+
+  .notification-bell__actor {
+    @apply font-semibold;
+  }
+
+  .notification-bell__time {
+    @apply col-start-2 text-xs text-muted-foreground;
+  }
+
+  .notification-bell__empty {
+    @apply m-0 p-2 text-sm text-muted-foreground;
+  }
+
+  .notification-bell__see-all {
+    @apply mt-1 flex min-h-10 items-center justify-center rounded-md border-t border-border text-sm font-semibold text-primary-ink no-underline hover:bg-muted;
+  }
+
+  /* Account card at the top of the mobile account menu. */
+  .site-nav .block-system-menu-blockaccount {
+    @apply border-t border-border pt-2;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Footer                                                             */
+  /* ------------------------------------------------------------------ */
+
+  /* Size: src/main.css (.site-footer .block__title, text-lg). */
+  .site-footer .block__title {
+    @apply mb-3 font-semibold tracking-wide;
+  }
+
+  /* Footer info is authored as a blockquote; here it is plain text. */
+  .site-footer blockquote {
+    @apply m-0 border-0 p-0 not-italic;
+  }
+
+  .site-footer__bottom p {
+    @apply m-0;
+  }
+
+  /* Links inside the bottom bar's sentences are identified by underline. */
+  .site-footer__bottom a {
+    @apply underline;
+  }
+
+  /* Menu items without a destination are labels. */
+  .site-footer .menu__link--nolink {
+    @apply inline-flex min-h-8 items-center;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Front page sidebars                                                */
+  /* ------------------------------------------------------------------ */
+
+  /* Highlighted links and the recently read / bookmarks lists. */
+  .link-list a,
+  .views-list--recently-read-content a,
+  .views-list--bookmarks a {
+    @apply flex min-h-10 items-center rounded-md px-2 py-1.5 text-sm leading-snug font-medium text-foreground no-underline hover:bg-muted hover:text-primary-ink;
+  }
+
+  /* Bookmarks block empty text (the view config prints Bootstrap classes). */
+  .view-bookmarks.view-display-id-block_1 .view-empty {
+    p {
+      @apply mb-3 text-sm text-muted-foreground;
+    }
+
+    a.btn {
+      @apply inline-flex w-full items-center justify-center rounded-lg bg-secondary px-5 text-sm font-semibold text-secondary-foreground no-underline hover:bg-accent hover:text-accent-foreground;
+      min-height: var(--control-min-height);
+    }
+  }
+
+  /* Events block: date badge rows separated by a rule. */
+  .views-list--events-blocks {
+    @apply gap-0;
+
+    > li {
+      @apply border-b border-border py-3 first:pt-0;
+    }
+  }
+
+  .event-teaser__location {
+    @apply wrap-anywhere;
+  }
+
+  .event-teaser__link {
+    @apply text-foreground no-underline hover:text-primary-ink hover:underline;
+  }
+
+  .view-events-blocks .more-link {
+    @apply mt-3;
+  }
+
+  /* Banner: running-text links stay legible on the dark overlay. */
+  .banner__text a:not([class]) {
+    @apply text-inherit underline;
+  }
+
+  .banner__text p:last-child {
+    @apply mb-0;
+  }
+}
+
+@layer utilities {
+  /* Main menu panels: hidden until their toggle opens them (html.js);
+     without JavaScript they open on hover/focus on desktop. */
+  .js .main-menu__panel:not([data-open]),
+  .js [data-disclosure-panel]:not([data-open]) {
+    @apply hidden;
+  }
+
+  html:not(.js) .main-menu__item:not(:hover, :focus-within) > .main-menu__panel {
+    @apply nav-desktop:hidden;
+  }
+
+  html:not(.js) [data-disclosure-scope]:not(:hover, :focus-within) > [data-disclosure-panel] {
+    @apply hidden;
+  }
+
+  /* Language switcher: top bar copy on desktop, navigation panel copy on
+     mobile (as the account menu in src/main.css). */
+  .region-primary-menu .block-dropdown-language {
+    @apply lg:hidden;
+  }
+
+  .region-top-header-user-actions .block-dropdown-language {
+    @apply max-lg:hidden;
+  }
+
+  /* The account name is hidden next to the avatar on narrow desktops. */
+  .account-menu__name {
+    @apply max-xl:sr-only;
+  }
+
+  /* Core Navigation top bar (Gin variant): core hides it with :empty, which
+     whitespace defeats, and Gin fixes the top offset at 54px. An empty bar
+     (no tools, context or actions, e.g. for content editors) only pushed the
+     page down by a blank band; !important beats the unlayered admin CSS. */
+  .top-bar:not(:has(.top-bar__tools > *, .top-bar__context > *, .top-bar__actions > *)) {
+    display: none !important;
+  }
+
+  /* :has() does not nest, hence the :not(:has()) on the root. */
+  :root:has(.top-bar):not(:has(.top-bar__tools > *, .top-bar__context > *, .top-bar__actions > *)) {
+    --drupal-displace-offset-top: 0px !important;
+
+    .dialog-off-canvas-main-canvas {
+      margin-block-start: 0 !important;
+    }
+  }
+}
+
+/* frontend_editing "Off / On" toggle (module css/ui_toggle.css, unlayered, so
+   this rule is unlayered too and wins by specificity). The module paints white
+   text on its primary colour setting (169,169,169: 1.6:1 off at 60% alpha,
+   2.4:1 on). Theme tokens instead: off = muted-foreground (white 7.61:1),
+   on = primary (primary-foreground 5.58:1). */
+.frontend-editing-toggle a.frontend-editing-toggle-link {
+  background: var(--muted-foreground);
+  color: var(--primary-foreground);
+}
+
+.frontend-editing-toggle a.frontend-editing-toggle-link.frontend-editing--enabled {
+  background: var(--primary);
+}
+
+.frontend-editing-toggle a.frontend-editing-toggle-link:focus-visible {
+  outline: var(--ring-width) solid var(--ring);
+  outline-offset: var(--ring-offset);
+}

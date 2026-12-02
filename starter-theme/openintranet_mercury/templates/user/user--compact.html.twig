@@ -1,0 +1,26 @@
+{#
+/**
+ * @file
+ * User, "compact" view mode: a small avatar linked to the profile.
+ *
+ * Used where only the picture is shown (e.g. revision authors), so the
+ * avatar carries the person's name as its accessible name.
+ *
+ * @see \Drupal\openintranet_mercury\Hook\PeopleHooks::preprocessUser()
+ */
+#}
+{% set avatar_props = {
+  initials: profile_initials,
+  label: profile_display_name,
+  size: 'small'
+} %}
+{% if profile_picture %}
+  {% set avatar_props = avatar_props|merge({image: profile_picture}) %}
+{% endif %}
+{% set avatar = include('openintranet_mercury:avatar', avatar_props, with_context: false) %}
+
+{% if profile_url %}
+  <a {{ attributes.addClass('user-compact', 'inline-flex', 'rounded-full') }} href="{{ profile_url }}">{{ avatar }}</a>
+{% else %}
+  <span {{ attributes.addClass('user-compact', 'inline-flex') }}>{{ avatar }}</span>
+{% endif %}

@@ -1,0 +1,70 @@
+{#
+/**
+ * @file
+ * Document search results (openintranet_documents).
+ *
+ * result_items (plain values) come from
+ * KnowledgeHooks::preprocessDocumentsSearch().
+ *
+ * Available variables:
+ * - query: The search query string.
+ * - total, folder_count, document_count: Result counts.
+ * - pager: Pager render array.
+ */
+#}
+<div class="documents-search-page">
+  <nav class="documents-breadcrumb mb-4" aria-label="{{ 'Folder path'|t }}">
+    <ol class="m-0 flex list-none flex-wrap items-center gap-1 p-0 text-sm">
+      <li class="flex items-center gap-1">
+        <a href="{{ path('openintranet_documents.browser') }}" class="inline-flex min-h-6 items-center gap-1 text-link underline-offset-2 hover:underline">{{ icon('phosphor', 'folder-simple', {size: 16}) }}{{ 'Documents'|t }}</a>
+      </li>
+      <li class="flex items-center gap-1">
+        <span class="text-muted-foreground">{{ icon('phosphor', 'caret-right', {size: 16}) }}</span>
+        <span class="font-semibold" aria-current="page">{{ 'Search'|t }}</span>
+      </li>
+    </ol>
+  </nav>
+
+  <form action="{{ path('openintranet_documents.search') }}" method="get" class="documents-search mb-6 flex items-end gap-2 rounded-lg bg-card p-4 shadow-xs" role="search">
+    <div class="min-w-0 flex-1 md:max-w-md">
+      <label for="documents-search-page-q">{{ 'Search documents'|t }}</label>
+      <input type="search" id="documents-search-page-q" name="q" value="{{ query }}">
+    </div>
+    <button type="submit" class="button">{{ icon('phosphor', 'magnifying-glass', {size: 20}) }}{{ 'Search'|t }}</button>
+  </form>
+
+  {% if query %}
+    <p class="mb-4 text-sm text-muted-foreground" role="status">
+      {% if total > 0 %}
+        {{ 'Found @total results for “@query”: @folders folders, @documents documents.'|t({'@total': total, '@query': query, '@folders': folder_count, '@documents': document_count}) }}
+      {% else %}
+        {{ 'No results for “@query”.'|t({'@query': query}) }}
+      {% endif %}
+    </p>
+  {% endif %}
+
+  {% if result_items %}
+    <ul class="m-0 flex list-none flex-col gap-3 p-0">
+      {% for item in result_items %}
+        <li class="relative flex items-start gap-4 rounded-lg bg-card p-4 shadow-xs hover:shadow-md">
+          <span class="flex size-12 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground">{{ icon('phosphor', item.icon, {size: 28}) }}</span>
+          <div class="min-w-0 flex-1">
+            <h2 class="mb-1 text-lg">
+              <a href="{{ item.url }}" class="text-foreground no-underline wrap-anywhere after:absolute after:inset-0 after:rounded-lg after:content-[''] hover:text-primary-ink hover:underline">{{ item.name }}</a>
+            </h2>
+            {% if item.description %}
+              <p class="mb-1 text-sm">{{ item.description }}</p>
+            {% endif %}
+            <p class="m-0 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              <span>{{ item.type }}{% if item.size %} · {{ item.size }}{% endif %}</span>
+              {% if item.parent %}<span>{{ 'In @folder'|t({'@folder': item.parent}) }}</span>{% endif %}
+              {% if item.changed %}<span>{{ 'Updated'|t }} <time datetime="{{ item.changed_iso }}">{{ item.changed }}</time></span>{% endif %}
+            </p>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {{ pager }}
+</div>

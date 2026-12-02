@@ -88,7 +88,7 @@
 <section class="{{ hero_classes }}">
   <div class="{{ image_classes }}">
     {% block hero_media %}
-      {% include 'canvas:image' ignore missing with {
+      {% include '@openintranet_mercury/includes/image.twig' with {
         src: media.src,
         alt: media.alt,
         class: 'object-cover w-full h-full',

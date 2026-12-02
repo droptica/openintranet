@@ -38,7 +38,7 @@
     {% block media %}
       {% if url is not empty %}
         <a href="{{ url }}" class="group">
-          {% include 'canvas:image' ignore missing with {
+          {% include '@openintranet_mercury/includes/image.twig' with {
             src: media.src,
             alt: media.alt,
             class: 'object-cover w-full h-full motion-safe:group-hover:scale-105 duration-300',
@@ -48,7 +48,7 @@
           } only %}
         </a>
       {% else %}
-        {% include 'canvas:image' ignore missing with {
+        {% include '@openintranet_mercury/includes/image.twig' with {
           src: media.src,
           alt: media.alt,
           class: 'object-cover w-full h-full',

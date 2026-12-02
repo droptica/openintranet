@@ -1,0 +1,352 @@
+/**
+ * @file
+ * Open Intranet area styles: people. Imported by src/main.css.
+ *
+ * Use @layer components for component rules and @layer utilities only when a
+ * rule must beat a utility class (see OPENINTRANET.md). Tokens only, no raw
+ * colours, no [Npx] values, breakpoints via @variant.
+ */
+
+@layer components {
+  /* ------------------------------------------------------------------ */
+  /* Log-in and password pages (page--user--login.html.twig)            */
+  /* ------------------------------------------------------------------ */
+
+  .login-card {
+    .form-actions {
+      @apply mb-0;
+    }
+
+    .form-actions .form-submit {
+      @apply w-full;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Employee directory (/employee-directory)                           */
+  /* ------------------------------------------------------------------ */
+
+  .views-exposed-form.directory-filters {
+    @apply mb-6 grid grid-cols-1 items-end gap-4 rounded-xl border border-border bg-card p-4 shadow-sm;
+
+    @variant sm {
+      @apply grid-cols-2;
+    }
+
+    @variant lg {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
+
+    .form-actions {
+      @apply m-0;
+    }
+
+    .form-actions .form-submit {
+      @apply w-full;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Organization chart (/organization-chart)                           */
+  /* ------------------------------------------------------------------ */
+
+  .org-chart__scroll {
+    /* Scroll hint: the chart is wider than the column on most screens. */
+    scrollbar-gutter: stable;
+  }
+
+  /* Highcharts prints each person as <h4> + <p> in an aria-hidden SVG
+     label; the theme heading colour and size must not leak into it. */
+  .views-view-organization .highcharts-data-label {
+    h4 {
+      @apply m-0 text-sm leading-snug font-semibold text-inherit;
+    }
+
+    p {
+      @apply m-0 text-xs leading-snug text-inherit;
+    }
+  }
+
+  /* The view's level colours (silver, green) fail white-text contrast; one
+     brand fill keeps every label at 8.36:1. CSS fill beats the SVG attribute. */
+  .views-view-organization path.highcharts-node {
+    fill: var(--primary-hover);
+  }
+
+  .org-chart__name {
+    @apply text-link underline-offset-4 hover:text-link-hover hover:underline;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Profile page (/users/*): main column blocks as cards               */
+  /* ------------------------------------------------------------------ */
+
+  .account-page--overview .account-page__main .region-content {
+    @apply flex flex-col gap-6;
+
+    > .block {
+      @apply rounded-xl border border-border bg-card p-5 shadow-sm md:p-6;
+    }
+
+    > .block > .block__title {
+      @apply mb-3 text-xl;
+    }
+  }
+
+  /* The profile summary is a person card already: no second card around it. */
+  .account-page__sidebar .region-sidebar-first > .block-views-blockuser-profile-block {
+    @apply bg-transparent p-0 shadow-none;
+  }
+
+  .profile-links__list a {
+    @apply inline-flex min-h-8 items-center;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Account forms: edit profile, notification preferences              */
+  /* ------------------------------------------------------------------ */
+
+  .account-page--edit .user-form,
+  .account-page--preferences .notifications-preferences {
+    @apply rounded-xl border border-border bg-card p-5 shadow-sm md:p-8;
+  }
+
+  .account-page--edit .user-form {
+    > .form-actions {
+      @apply mt-6 mb-0 border-t border-border pt-6;
+    }
+
+    .form-item,
+    .form-wrapper {
+      @apply mb-5;
+    }
+
+    /* The picture widget: preview, file name and Remove in one row. */
+    .image-widget {
+      @apply flex flex-wrap items-center gap-3;
+    }
+
+    .image-preview img {
+      @apply rounded-full;
+    }
+
+    .file {
+      @apply break-all;
+    }
+
+    /* Secondary actions inside the form (Remove, Add another item). */
+    .form-submit:not([data-drupal-selector="edit-submit"]) {
+      @apply bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground;
+    }
+  }
+
+  /* Notification preferences: module markup, Open Intranet surface. */
+  .notifications-preferences {
+    .notifications-preferences__intro {
+      @apply mb-6 flex flex-wrap items-center justify-between gap-3;
+    }
+
+    .notifications-preferences__intro-copy,
+    .notifications-preferences__intro-text {
+      @apply mb-0;
+    }
+
+    .notifications-preferences__inbox-link {
+      @apply inline-flex items-center rounded-lg bg-secondary px-4 font-semibold text-secondary-foreground no-underline hover:bg-accent hover:text-accent-foreground;
+      min-height: var(--control-min-height);
+    }
+
+    .notifications-preferences__section {
+      @apply mb-6 border-t border-border pt-6;
+    }
+
+    .notifications-preferences__section-title {
+      @apply mb-1 text-xl;
+    }
+
+    .notifications-preferences__section-description {
+      @apply mb-4 text-sm text-muted-foreground;
+    }
+
+    .notifications-preferences__matrix {
+      @apply mb-0 w-full;
+
+      th,
+      td {
+        @apply align-middle;
+      }
+
+      .notifications-preferences__channel-heading,
+      td.notifications-preferences__channel {
+        @apply w-24 text-center;
+      }
+    }
+
+    .notifications-preferences__type-label {
+      @apply block font-semibold;
+    }
+
+    .notifications-preferences__type-description {
+      @apply block text-sm text-muted-foreground;
+    }
+
+    /* Checkbox cells: centred box, "Required" note below it. */
+    div.notifications-preferences__channel {
+      @apply m-0 flex-col justify-center gap-1;
+    }
+
+    .notifications-preferences__required {
+      @apply text-xs text-muted-foreground;
+    }
+
+    .notifications-preferences__quiet-fields {
+      @apply grid max-w-md grid-cols-2 gap-4;
+    }
+
+    > .form-actions {
+      @apply mb-0;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Notifications inbox (/notifications)                               */
+  /* ------------------------------------------------------------------ */
+
+  .notifications-inbox {
+    @apply overflow-hidden rounded-xl border border-border bg-card shadow-sm;
+  }
+
+  .notifications-inbox__header {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-border p-5 md:px-6;
+  }
+
+  .notifications-inbox__group + .notifications-inbox__group {
+    @apply border-t border-border;
+  }
+
+  .notifications-inbox__date {
+    @apply m-0 bg-muted px-5 py-2 text-sm font-semibold text-muted-foreground md:px-6;
+  }
+
+  .notifications-inbox__link {
+    @apply flex items-start gap-3 px-5 py-4 text-foreground no-underline hover:bg-secondary md:px-6;
+
+    &:hover .notifications-inbox__subject {
+      @apply underline underline-offset-4;
+    }
+  }
+
+  .notifications-inbox__item + .notifications-inbox__item {
+    @apply border-t border-border;
+  }
+
+  /* Unread: a marker plus bold text, never colour alone (WCAG 1.4.1). */
+  .notifications-inbox__item--unread .notifications-inbox__subject {
+    @apply font-semibold;
+  }
+
+  .notifications-inbox__unread-dot {
+    @apply mt-2 size-2.5 shrink-0 rounded-full bg-primary;
+  }
+
+  .notifications-inbox__empty {
+    @apply flex flex-col items-center gap-2 px-5 py-12 text-center;
+  }
+
+  .notifications-inbox__pager {
+    @apply border-t border-border px-5 py-4;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Profile "Latest comments" (views-view-unformatted--latest-user-...) */
+  /* ------------------------------------------------------------------ */
+
+  /* The block is on the commenter's own profile: their picture and name
+     repeat the page heading (and were two links to the same profile). The
+     commented content link above each comment names the context instead. */
+  .oi-comment-activity {
+    .oi-comment__picture,
+    .oi-comment__author {
+      display: none;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Edit profile: field_group horizontal tabs as underline tabs.       */
+/* Unlayered on purpose: field_group's CSS is unlayered and would beat */
+/* any layered rule. It also removes the focus outline (restored).    */
+/* ------------------------------------------------------------------ */
+
+.user-form .horizontal-tabs {
+  @apply mb-6 border-0;
+}
+
+/* Not on the visually hidden list: field_group hides it (and shows the panes
+   as details) on narrow screens, and w-full made the hidden list stick out
+   of a 320px viewport. */
+.user-form .horizontal-tabs .horizontal-tabs-list:not(.visually-hidden) {
+  @apply mb-6 flex w-full gap-1 overflow-x-auto border-b border-border bg-transparent;
+}
+
+/* field_group's width: 100% beats core's 1px visually-hidden box. */
+.user-form .horizontal-tabs .horizontal-tabs-list.visually-hidden {
+  width: 1px;
+}
+
+.user-form .horizontal-tabs .horizontal-tab-button {
+  @apply float-none m-0 min-w-0 border-0 bg-transparent;
+}
+
+.user-form .horizontal-tabs ul.horizontal-tabs-list li a {
+  @apply -mb-px flex min-h-11 items-center gap-1 rounded-t-md border-b-2 border-transparent px-4 py-0 font-medium whitespace-nowrap text-muted-foreground no-underline hover:bg-muted hover:text-foreground;
+}
+
+.user-form .horizontal-tabs ul.horizontal-tabs-list li.selected a {
+  @apply border-primary text-primary-ink;
+}
+
+.user-form .horizontal-tabs ul.horizontal-tabs-list a:focus-visible {
+  outline: var(--ring-width) solid var(--ring);
+  outline-offset: calc(var(--ring-offset) * -1);
+}
+
+.user-form .horizontal-tab-button .selected strong,
+.user-form .horizontal-tab-button strong {
+  @apply font-medium text-inherit;
+}
+
+.user-form .horizontal-tabs-panes .horizontal-tabs-pane {
+  @apply m-0 p-0;
+}
+
+/* Field widgets: one gap per field, not wrapper + item margins. */
+.user-form .js-form-wrapper > .js-form-item {
+  @apply mb-0;
+}
+
+/* Multi-value widgets (Social links): below md the drag handle, the field
+   and the Remove button no longer fit one table row (322px in a 212px column
+   at 320px). Each row becomes a two-column grid: handle, then the field with
+   the Remove button under it. Cells hidden by tabledrag stay hidden. */
+@variant max-md {
+  .user-form .field-multiple-table,
+  .user-form .field-multiple-table thead,
+  .user-form .field-multiple-table tbody,
+  .user-form .field-multiple-table thead tr {
+    display: block;
+  }
+
+  .user-form .field-multiple-table th:not(.tabledrag-hide) {
+    display: block;
+  }
+
+  .user-form .field-multiple-table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .user-form .field-multiple-table tbody td:not(.field-multiple-drag) {
+    grid-column: 2;
+  }
+}

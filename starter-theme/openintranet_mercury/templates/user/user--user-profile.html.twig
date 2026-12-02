@@ -1,0 +1,52 @@
+{#
+/**
+ * @file
+ * User, "user_profile" view mode: the profile summary next to a profile page.
+ *
+ * The account page shell prints the person's name as the page <h1>, so the
+ * card leaves the name out and the picture is decorative.
+ *
+ * Variables from PeopleHooks::preprocessUser(): profile_display_name,
+ * profile_initials, profile_picture, profile_position, profile_email,
+ * profile_phone, profile_department, profile_office, profile_manager.
+ *
+ * @see \Drupal\openintranet_mercury\Hook\PeopleHooks::preprocessUser()
+ */
+#}
+{% set extra = content|without(
+  'user_picture',
+  'field_first_name',
+  'field_last_name',
+  'field_name',
+  'field_phone',
+  'field_department',
+  'field_office',
+  'field_manager',
+  'member_for'
+) %}
+{# Printed only when a remaining field renders something. #}
+{% set has_extra = extra|render|striptags|trim is not empty %}
+
+{% set card_props = {
+  name: profile_display_name,
+  initials: profile_initials,
+  position: profile_position,
+  department: profile_department,
+  office: profile_office,
+  manager_name: profile_manager.name,
+  manager_url: profile_manager.url,
+  email: profile_email,
+  phone: profile_phone.label,
+  phone_url: profile_phone.href,
+  layout: 'profile',
+  image_loading: 'eager'
+}|filter(value => value is not empty) %}
+{# Empty optional props are left out: SDC validation rejects null for an
+   object and '' for a format (email). #}
+{% if profile_picture %}
+  {% set card_props = card_props|merge({image: profile_picture}) %}
+{% endif %}
+
+<div {{ attributes.addClass('user-profile') }}>
+  {{ include('openintranet_mercury:person-card', card_props|merge({extra: has_extra ? extra : ''}), with_context: false) }}
+</div>

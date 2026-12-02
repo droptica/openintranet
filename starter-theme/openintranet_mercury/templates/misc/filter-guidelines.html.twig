@@ -1,0 +1,14 @@
+{#
+/**
+ * @file
+ * Text format guidelines under a formatted text field.
+ *
+ * Core prints the format name as an <h4>, which skips heading levels inside
+ * forms such as the comment form (h2 heading). A plain paragraph keeps the
+ * outline intact.
+ */
+#}
+<div {{ attributes.addClass('filter-guidelines-item', 'mt-2 text-sm text-muted-foreground') }}>
+  <p class="mb-1 font-semibold">{{ format.label }}</p>
+  {{ tips }}
+</div>

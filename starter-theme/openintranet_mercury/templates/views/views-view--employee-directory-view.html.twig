@@ -1,0 +1,31 @@
+{#
+/**
+ * @file
+ * Employee directory: filters, result count, people grid, pager.
+ *
+ * @see views-view.html.twig
+ */
+#}
+{% extends '@openintranet_mercury/views/views-view.html.twig' %}
+
+{% block view_content %}
+  {% set count = view.total_rows %}
+  {% if count is not null %}
+    <p class="directory-summary mb-3 text-sm text-muted-foreground">
+      {% trans %}1 person{% plural count %}@count people{% endtrans %}
+    </p>
+  {% endif %}
+  {% if rows %}
+    <div class="view-content">
+      {{ rows }}
+    </div>
+  {% elseif empty %}
+    <div class="view-empty">
+      {{ empty }}
+    </div>
+  {% else %}
+    <div class="view-empty rounded-xl border border-border bg-card p-6 text-center">
+      <p class="mb-0">{{ 'No people match your search. Try another name or clear the filters.'|t }}</p>
+    </div>
+  {% endif %}
+{% endblock %}

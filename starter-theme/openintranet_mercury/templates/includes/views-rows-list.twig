@@ -1,0 +1,16 @@
+{#
+/**
+ * @file
+ * Views rows as a list (sidebar blocks on the front page): screen readers
+ * announce the number of items.
+ *
+ * Variables: rows, default_row_class, list_class.
+ */
+#}
+<ul class="views-list flex list-none flex-col p-0 {{ list_class }}">
+  {% for row in rows %}
+    <li {{ row.attributes.addClass(default_row_class ? 'views-row', 'views-list__item') }}>
+      {{- row.content -}}
+    </li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * Plain image for the Mercury components (card, image, cta, section, hero-*).
+ *
+ * Mercury includes the `canvas:image` component, which exists only when the
+ * Canvas module is installed; without it the image was silently dropped and a
+ * ComponentNotFoundException was logged. Canvas is opt-in for Open Intranet
+ * (recipes/openintranet_canvas), so the components use this template instead.
+ * Unlike `canvas:image` it always prints `alt` (empty for a decorative image)
+ * and it has no srcset: Canvas builds that from its own image style
+ * derivatives, which are not available without Canvas.
+ *
+ * Available variables:
+ * - src: Image URL or stream wrapper URI (public://...).
+ * - alt: Alternative text; empty for a decorative image.
+ * - width, height: Intrinsic size, prevents layout shift.
+ * - class: Classes for the <img>.
+ * - loading: "lazy" (default) or "eager".
+ */
+#}
+{% if src is not empty %}
+  {% set image_attributes = create_attribute({
+    class: class ?? 'image',
+    src: file_url(src),
+    alt: alt ?? '',
+    loading: loading ?? 'lazy',
+    decoding: 'async'
+  }) %}
+  {% if width is not empty %}
+    {% set image_attributes = image_attributes.setAttribute('width', width) %}
+  {% endif %}
+  {% if height is not empty %}
+    {% set image_attributes = image_attributes.setAttribute('height', height) %}
+  {% endif %}
+  <img {{ image_attributes }} />
+{% endif %}

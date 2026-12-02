@@ -1,0 +1,69 @@
+{#
+/**
+ * @file
+ * Event teaser (events listing): date badge, linked title, date and place.
+ *
+ * The whole card is clickable through the title link (stretched with
+ * ::after), so there is one link per card and no click handler. The badge is
+ * decorative: the full date is in the <time> of the date field.
+ *
+ * Variables from ContentHooks::eventCard(): event_date (month, day, time,
+ * datetime), event_location (place or online text), event_image (image,
+ * image_srcset).
+ */
+#}
+{% set classes = [
+  'node',
+  'node--type-' ~ (node.bundle|clean_class),
+  'node--view-mode-teaser',
+  not node.isPublished() ? 'node--unpublished',
+  'event-card',
+] %}
+<article{{ attributes.addClass(classes, 'relative', 'flex', 'gap-4', 'rounded-lg', 'bg-card', 'p-4', 'text-card-foreground', 'shadow-xs', 'hover:shadow-md', 'md:gap-6', 'md:p-5') }}>
+  {% if event_date %}
+    <div class="event-card__badge flex w-16 shrink-0 flex-col items-center justify-center self-start rounded-md bg-secondary px-2 py-2 text-secondary-foreground" aria-hidden="true">
+      <span class="text-xs font-semibold uppercase">{{ event_date.month }}</span>
+      <span class="text-2xl leading-none font-bold">{{ event_date.day }}</span>
+    </div>
+  {% endif %}
+  <div class="min-w-0 flex-1">
+    {{ title_prefix }}
+    <h2{{ title_attributes.addClass('event-card__title', 'mb-2', 'text-lg', 'md:text-xl') }}>
+      <a href="{{ url }}" rel="bookmark" class="text-foreground no-underline after:absolute after:inset-0 after:rounded-lg after:content-[''] hover:text-primary-ink hover:underline">{{ label }}</a>
+    </h2>
+    {{ title_suffix }}
+    <div class="event-card__meta flex flex-col gap-1 text-sm text-muted-foreground md:text-base">
+      {% if content.field_event_date|render|striptags|trim %}
+        <div class="flex items-start gap-2">
+          <span class="mt-0.5 shrink-0">{{ icon('phosphor', 'clock', {size: 16}) }}</span>
+          {{ content.field_event_date }}
+        </div>
+      {% endif %}
+      {% if node.field_event_online.0.value ?? false %}
+        <p class="m-0 flex items-start gap-2">
+          <span class="mt-0.5 shrink-0">{{ icon('phosphor', 'video-camera', {size: 16}) }}</span>
+          <span>{{ 'Online event'|t }}</span>
+        </p>
+      {% elseif event_location %}
+        <p class="m-0 flex items-start gap-2">
+          <span class="mt-0.5 shrink-0">{{ icon('phosphor', 'map-pin', {size: 16}) }}</span>
+          <span class="min-w-0 wrap-anywhere">{{ event_location }}</span>
+        </p>
+      {% endif %}
+    </div>
+  </div>
+  {% if event_image.image.src is defined %}
+    <div class="event-card__media w-40 shrink-0 self-stretch overflow-hidden rounded-md bg-muted max-md:hidden lg:w-56">
+      <img
+        src="{{ event_image.image.src }}"
+        {% if event_image.image_srcset %}srcset="{{ event_image.image_srcset }}" sizes="(min-width: 64rem) 14rem, 10rem"{% endif %}
+        width="{{ event_image.image.width }}"
+        height="{{ event_image.image.height }}"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover"
+      >
+    </div>
+  {% endif %}
+</article>

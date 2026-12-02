@@ -1,0 +1,71 @@
+{#
+/**
+ * @file
+ * Organization chart: the Highcharts chart plus its text alternative.
+ *
+ * The chart keeps a legible width and scrolls sideways inside a focusable
+ * region (keyboard users scroll it with the arrow keys). The nested list of
+ * reporting lines is the same information as text: screen readers, search,
+ * small screens and visitors without JavaScript.
+ *
+ * Variables:
+ * - chart_id: The id the module's JavaScript draws the chart into.
+ * - description: The view description.
+ * - org_tree: Nested people (name, url, position, children), from
+ *   PeopleHooks::preprocessOrganizationChart().
+ * - org_chart_min_width: Minimum chart width in rem.
+ */
+#}
+{% macro org_list(people, depth) %}
+  {% set list =
+    html_cva(
+      base: 'org-chart__list m-0 list-none p-0',
+      variants: {
+        nested: {
+          yes: 'mt-2 ms-3 border-s border-border ps-4',
+          no: ''
+        }
+      }
+    )
+  %}
+  <ul class="{{ list.apply({nested: depth > 0 ? 'yes' : 'no'}) }}">
+    {% for person in people %}
+      <li class="org-chart__person py-1">
+        <a class="org-chart__name font-medium" href="{{ person.url }}">{{ person.name }}</a>
+        {%- if person.position -%}
+          <span class="org-chart__position text-sm text-muted-foreground">, {{ person.position }}</span>
+        {%- endif %}
+        {% if person.children %}
+          {{ _self.org_list(person.children, depth + 1) }}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+
+<div class="org-chart flex flex-col gap-6">
+  {% if description %}
+    <p class="org-chart__description mb-0">{{ description }}</p>
+  {% endif %}
+
+  <figure class="org-chart__figure m-0 rounded-xl border border-border bg-card shadow-sm">
+    <div
+      class="org-chart__scroll overflow-x-auto rounded-xl"
+      tabindex="0"
+      role="region"
+      aria-label="{{ 'Organization chart, scrolls sideways'|t }}"
+    >
+      <div id="{{ chart_id }}" class="views-view-organization" style="min-width: {{ org_chart_min_width|default(48) }}rem"></div>
+    </div>
+    <figcaption class="border-t border-border px-4 py-3 text-sm text-muted-foreground">
+      {{ 'Scroll sideways to see the whole chart. The same reporting lines are listed below as text.'|t }}
+    </figcaption>
+  </figure>
+
+  {% if org_tree %}
+    <section class="org-chart__text rounded-xl border border-border bg-card p-5 shadow-sm" aria-labelledby="{{ chart_id }}-list-title">
+      <h2 id="{{ chart_id }}-list-title" class="text-xl">{{ 'Reporting lines'|t }}</h2>
+      {{ _self.org_list(org_tree, 0) }}
+    </section>
+  {% endif %}
+</div>

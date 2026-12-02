@@ -1,0 +1,92 @@
+{#
+/**
+ * @file
+ * Shared account and notification page layout.
+ *
+ * Variables (included with_context: false):
+ * - account_page: Route-derived layout, variant, title and context values.
+ * - page: Page regions.
+ * - content_local_tasks: Permission-aware account tabs.
+ * - sidebar_first_exists: Whether the first sidebar has visible content.
+ *
+ * The page title and local tasks blocks of the content region are left out:
+ * the shell prints its own heading and tabs.
+ */
+#}
+{% set show_sidebar = account_page.layout == 'profile' and sidebar_first_exists ? 'yes' : 'no' %}
+
+{% set shell =
+  html_cva(
+    base: 'account-page container mx-auto px-4',
+    variants: {
+      layout: {
+        focused: 'account-page--focused max-w-4xl',
+        profile: 'account-page--profile'
+      }
+    }
+  )
+%}
+{% set body =
+  html_cva(
+    base: 'account-page__body grid grid-cols-1 items-start gap-6',
+    variants: {
+      sidebar: {
+        yes: 'lg:grid-cols-12',
+        no: ''
+      }
+    }
+  )
+%}
+{% set main =
+  html_cva(
+    base: 'account-page__main min-w-0',
+    variants: {
+      sidebar: {
+        yes: 'lg:col-span-8',
+        no: ''
+      }
+    }
+  )
+%}
+
+<div class="{{ shell.apply({layout: account_page.layout}) }} account-page--{{ account_page.variant|clean_class }}">
+  {{ page.breadcrumb }}
+
+  {# <main> starts above the <h1>: the skip link lands on the page heading. #}
+  <main id="main-content" tabindex="-1" class="account-page__layout">
+
+    <header class="account-page__header mb-4">
+      {% if account_page.context %}
+        <p class="account-page__context mb-1 text-sm font-medium text-muted-foreground">{{ account_page.context }}</p>
+      {% endif %}
+      <h1 class="account-page__title mb-0">{{ account_page.title }}</h1>
+    </header>
+
+    {% if content_local_tasks %}
+      <nav class="account-page__tabs content-local-tasks mb-5" aria-label="{{ 'Account sections'|t }}">
+        {{ content_local_tasks }}
+      </nav>
+    {% endif %}
+
+    {# Messages span both columns. #}
+    {{ page.highlighted }}
+
+    {# The summary comes first in the source: on small screens it sits above
+       the main column, and the reading and focus order match the layout. #}
+    <div class="{{ body.apply({sidebar: show_sidebar}) }}">
+      {% if show_sidebar == 'yes' %}
+        <aside class="account-page__sidebar min-w-0 lg:col-span-4" aria-label="{{ 'Profile summary'|t }}">
+          {{ page.sidebar_first }}
+        </aside>
+      {% endif %}
+
+      <div class="{{ main.apply({sidebar: show_sidebar}) }}">
+        {% if account_page.layout == 'profile' %}
+          {{ page.content|without('openintranet_mercury_content', 'openintranet_mercury_page_title', 'openintranet_mercury_primary_local_tasks') }}
+        {% else %}
+          {{ page.content|without('openintranet_mercury_page_title', 'openintranet_mercury_primary_local_tasks') }}
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>

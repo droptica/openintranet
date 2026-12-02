@@ -1,0 +1,50 @@
+{#
+/**
+ * @file
+ * Shared body of the news teaser templates: hands the node to the news-card
+ * component. Included with the node template context.
+ *
+ * Variables from NewsCardTrait::newsCard():
+ * - news_card: Card props (heading_level, date, summary, image, ...).
+ * - news_card_bookmark: Lazy-built bookmark flag link, or NULL.
+ *
+ * @see \Drupal\openintranet_mercury\Hook\NewsCardTrait
+ */
+#}
+{% set reaction_field = content.field_news_article_reaction ?? content.field_basic_page_reaction %}
+{% set card_image = news_card.image %}
+{% if card_image.src is not empty %}
+  {% set image_attributes = create_attribute({
+    src: card_image.src,
+    alt: card_image.alt,
+    width: card_image.width,
+    height: card_image.height,
+    loading: 'lazy',
+    decoding: 'async'
+  }) %}
+  {% if news_card.image_srcset is not empty %}
+    {% set image_attributes = image_attributes.setAttribute('srcset', news_card.image_srcset).setAttribute('sizes', news_card.image_sizes) %}
+  {% endif %}
+  {% set card_media %}<img {{ image_attributes }}>{% endset %}
+{% endif %}
+<div {{ attributes.addClass('node', 'node--type-' ~ node.bundle|clean_class, 'node--view-mode-' ~ view_mode|clean_class, 'h-full') }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  {% set card_props = {
+    heading_text: node.label,
+    heading_level: news_card.heading_level,
+    url: url,
+    media: card_media|default(''),
+    actions: [reaction_field, news_card_bookmark]
+  } %}
+  {% if news_card.date %}
+    {% set card_props = card_props|merge({date: news_card.date}) %}
+  {% endif %}
+  {% if news_card.summary %}
+    {% set card_props = card_props|merge({summary: news_card.summary}) %}
+  {% endif %}
+  {% if comment_count is not null %}
+    {% set card_props = card_props|merge({comment_count: comment_count}) %}
+  {% endif %}
+  {{ include('openintranet_mercury:news-card', card_props, with_context: false) }}
+</div>

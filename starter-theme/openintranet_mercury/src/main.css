@@ -1,26 +1,76 @@
 @import "tailwindcss";
 
+/* Do not scan docs (AGENTS.md examples) or the built files for classes. */
+@source not "../build";
+@source not "../*.md";
+
+/* Component CSS (tier 3 tokens live in these files). */
 @import "../components/hero-blog/hero-blog.tailwind.css";
 @import "../components/navbar/navbar.tailwind.css";
 @import "../components/anchor/anchor.tailwind.css";
+@import "../components/person-card/person-card.tailwind.css";
 
+/* Open Intranet areas (one file per port area). */
+@import "./areas/shell.css";
+@import "./areas/content.css";
+@import "./areas/people.css";
+@import "./areas/knowledge.css";
+
+/* Header navigation mode follows the width of the header, not the viewport:
+   Drupal's Navigation sidebar takes up to ~265px, so a 1280px window can
+   leave ~1000px for the page. Below 62rem of header width the main menu does
+   not fit on one row and the header shows the "Menu" drawer instead.
+   `.site-header` is the container (src/areas/shell.css); lib/site-header.js
+   reads the mode from the toggle's display. */
+@custom-variant nav-desktop (@container site-header (width >= 62rem));
+@custom-variant nav-mobile (@container site-header (width < 62rem));
+
+/* Tier 2 -> Tailwind: semantic tokens from src/theme.css become utilities
+   (bg-primary, text-muted-foreground, border-input, ring-ring, ...). */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-header: var(--header);
+  --color-header-foreground: var(--header-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-hover-foreground: var(--primary-hover-foreground);
+  --color-primary-ink: var(--primary-ink);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-ink: var(--destructive-ink);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-ink: var(--warning-ink);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-info-ink: var(--info-ink);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-inverse: var(--ring-inverse);
+  --color-footer: var(--footer);
+  --color-footer-foreground: var(--footer-foreground);
+  --color-footer-bottom: var(--footer-bottom);
+  --color-footer-bottom-foreground: var(--footer-bottom-foreground);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
@@ -43,47 +93,36 @@
 }
 
 @theme {
+  /* Mercury's type scale, kept for its components. Base headings below use
+     an app scale (h1 2rem -> 2.5rem). */
   --text-9xl: 7.5rem; /* 120px */
-  --text-9xl--line-height: 1; /* 120px */
-
+  --text-9xl--line-height: 1;
   --text-8xl: 6rem; /* 96px */
-  --text-8xl--line-height: 1; /* 96px */
-
+  --text-8xl--line-height: 1;
   --text-7xl: 4.5rem; /* 72px */
-  --text-7xl--line-height: 1; /* 72px */
-
+  --text-7xl--line-height: 1;
   --text-6xl: 3.75rem; /* 60px */
-  --text-6xl--line-height: 1; /* 60px */
-
+  --text-6xl--line-height: 1;
   --text-5xl: 3rem; /* 48px */
-  --text-5xl--line-height: 1.083333; /* 52px */
-
+  --text-5xl--line-height: 1.083333;
   --text-4xl: 2.5rem; /* 40px */
-  --text-4xl--line-height: 1.2; /* 48px */
-
+  --text-4xl--line-height: 1.2;
   --text-3xl: 2rem; /* 32px */
-  --text-3xl--line-height: 1.3125; /* 42px */
-
+  --text-3xl--line-height: 1.25;
   --text-2xl: 1.5rem; /* 24px */
-  --text-2xl--line-height: 1.3333; /* 32px */
-
+  --text-2xl--line-height: 1.3333;
   --text-xl: 1.25rem; /* 20px */
-  --text-xl--line-height: 1.35; /* 30px */
-
+  --text-xl--line-height: 1.4;
   --text-lg: 1.125rem; /* 18px */
-  --text-lg--line-height: 1.5; /* 27px */
-
+  --text-lg--line-height: 1.5;
   --text-base: 1rem; /* 16px */
-  --text-base--line-height: 1.5; /* 24px */
-
+  --text-base--line-height: 1.5;
   --text-md: var(--text-base);
   --text-md--line-height: var(--text-base--line-height);
-
   --text-sm: 0.875rem; /* 14px */
-  --text-sm--line-height: 1.5; /* 21px */
-
+  --text-sm--line-height: 1.5;
   --text-xs: 0.75rem; /* 12px */
-  --text-xs--line-height: 1.5; /* 18px */
+  --text-xs--line-height: 1.5;
 
   --font-weight-light: 300;
   --font-weight-normal: 400;
@@ -92,12 +131,75 @@
   --font-weight-bold: 700;
 
   --spacing: 4px;
+
+  /* Breakpoints: single source for `md:` utilities and `@variant md`. 2xl is
+     90rem so `container` caps at 1440px, as openintranet_theme did. The
+     header navigation switches by the header width (nav-desktop /
+     nav-mobile variants below), not by `lg`. */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 90rem;
 }
 
-/* Custom theme classes */
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* The header is sticky from `lg`; anchors must not hide under it.
+     --site-header-height is measured by lib/site-header.js. */
+  @variant lg {
+    html {
+      scroll-padding-top: calc(var(--drupal-displace-offset-top, 0px) + var(--site-header-height, 0px) + var(--spacing) * 4);
+    }
+  }
+
   body {
-    @apply bg-background font-normal text-foreground antialiased;
+    @apply bg-background font-body font-normal text-foreground antialiased;
+  }
+
+  /* One transition vocabulary for interactive elements. Outline is not
+     transitioned: a focus indicator appears at once. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary {
+    transition-property: color, background-color, border-color, opacity, box-shadow, transform, translate;
+    transition-duration: var(--motion-duration-fast);
+    transition-timing-function: var(--motion-ease);
+  }
+
+  /* WCAG 2.3.3: the OS preference kills motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Visible focus everywhere (WCAG 2.4.7 / 2.4.13). Components may add a ring
+     but must not remove this outline without a replacement. */
+  :focus-visible {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: var(--ring-offset);
+  }
+
+  .site-footer :focus-visible,
+  .bg-primary :focus-visible {
+    outline-color: var(--ring-inverse);
+  }
+
+  /* <main> receives focus from the skip link; no outline on a container. */
+  main:focus {
+    outline: none;
   }
 
   p {
@@ -109,34 +211,68 @@
     @apply list-disc ps-5;
   }
 
-  /* Set base heading styles since Tailwind sets them to inherit */
+  /* Navigation lists are not bulleted content lists. */
+  nav ul,
+  ul.menu,
+  ul.links,
+  ul.tabs {
+    @apply m-0 list-none p-0;
+  }
+
+  /* App heading scale (intranet, not marketing). */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-sans font-semibold text-balance text-foreground;
+  }
+
   h1 {
-    @apply font-sans text-5xl leading-none font-semibold md:text-6xl lg:text-7xl 2xl:text-8xl;
+    @apply mb-4 text-3xl md:text-4xl;
   }
 
   h2 {
-    @apply font-sans text-3xl font-semibold md:text-4xl lg:text-5xl 2xl:text-6xl;
+    @apply mb-3 text-2xl;
   }
 
   h3 {
-    @apply font-sans text-2xl font-semibold xl:text-3xl;
+    @apply mb-2 text-xl;
   }
 
   h4 {
-    @apply font-sans text-xl font-semibold md:text-2xl;
+    @apply mb-2 text-lg;
   }
 
-  h5 {
-    @apply font-sans text-lg font-semibold md:text-xl;
-  }
-
+  h5,
   h6 {
-    @apply font-sans text-base font-semibold md:text-lg;
+    @apply mb-2 text-base;
+  }
+
+  /* Links in running text are underlined (WCAG 1.4.1): colour alone does not
+     identify them. Classed links are components and style themselves;
+     navigation links are identified by their context. */
+  :where(p, li, dd, td, th, blockquote, figcaption, .description, .text-formatted) a:not([class]):not(nav a) {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--link-hover);
+      text-decoration-thickness: 2px;
+    }
   }
 
   code,
-  pre {
+  pre,
+  kbd {
     @apply font-mono text-sm text-inherit;
+  }
+
+  pre {
+    @apply mb-4 overflow-x-auto rounded-md bg-muted p-4;
   }
 
   small {
@@ -154,68 +290,225 @@
   }
 
   hr {
-    @apply my-4 border-t border-muted;
+    @apply my-6 border-t border-border;
   }
 
-  table,
-  th,
-  td {
-    @apply text-base text-inherit lg:text-lg 2xl:text-xl;
+  blockquote {
+    @apply mb-4 border-s-4 border-primary ps-4 italic;
   }
 
   sup {
     font-size: 60%;
     top: -0.5em;
-    /* ^ match normalize to avoid conflicts. */
+  }
+
+  img,
+  video {
+    @apply h-auto max-w-full;
+  }
+
+  /* Drupal's accessible hiding classes. */
+  .visually-hidden {
+    @apply sr-only;
+  }
+
+  .visually-hidden.focusable:focus,
+  .visually-hidden.focusable:active {
+    @apply not-sr-only;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Skip link: first focusable element, visible on focus. */
+  .skip-link.focusable:focus {
+    @apply z-50 rounded-md bg-card px-4 py-3 font-semibold text-primary-ink shadow-lg;
+    /* Core system/base sets position: static !important on focus; a layered
+       !important outranks the unlayered one. */
+    position: fixed !important;
+    /* Clear the core Navigation sidebar / top bar (Drupal.displace() sets the
+       offsets on <html>); without them the link sat under the sidebar. */
+    top: calc(var(--drupal-displace-offset-top, 0px) + --spacing(4));
+    inset-inline-start: calc(var(--drupal-displace-offset-left, 0px) + --spacing(4));
+
+    &:dir(rtl) {
+      inset-inline-start: calc(var(--drupal-displace-offset-right, 0px) + --spacing(4));
+    }
   }
 
   .hide-scrollbar-x::-webkit-scrollbar {
-    height: 0px;
+    height: 0;
   }
 
   .hide-scrollbar-x {
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none;
   }
 }
 
 @layer components {
-  .webform-submission-form {
-    .visually-hidden {
-      @apply sr-only;
+  /* ------------------------------------------------------------------ */
+  /* Page shell                                                         */
+  /* ------------------------------------------------------------------ */
+
+  .site-header .branding {
+    @apply flex h-7 items-center md:h-9;
+
+    img {
+      @apply h-full w-auto;
     }
   }
 
-  .webform-submission-form,
-  .fieldset-wrapper,
-  *[id^="edit-page-"] {
-    @apply flex flex-col gap-8;
+  .region-primary-menu .block-system-menu-blockmain {
+    @apply min-w-0 nav-desktop:flex-1;
   }
 
-  fieldset:not(.webform-type-fieldset) .fieldset-wrapper {
-    @apply gap-1;
+  /* Header search: one row, input + submit. */
+  .site-header__search .views-exposed-form,
+  .site-header__search .search-block-form form {
+    @apply flex w-full flex-nowrap items-center gap-2;
+
+    .form-item {
+      @apply mb-0 min-w-0 flex-1;
+    }
+
+    .form-actions {
+      @apply mb-0;
+    }
+
+    input[type="text"],
+    input[type="search"] {
+      @apply bg-background;
+    }
+  }
+
+  /* Notification bell (markup and dropdown CSS from openintranet_notifications;
+     the icon glyph came from openintranet_theme). */
+  .icon--notification {
+    @apply inline-block size-6 bg-current;
+    mask: url(../icons/phosphor/bell.svg) center / contain no-repeat;
+
+    /* Forced colours replace background-color with Canvas: the masked bell
+       vanished (1.4.11). Paint it with the system text colour instead. */
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background-color: ButtonText;
+    }
+  }
+
+  .notification-bell__toggle {
+    @apply inline-flex size-11 cursor-pointer items-center justify-center rounded-md hover:bg-muted;
+  }
+
+  /* Long messages (backtraces) must not widen the page. */
+  .messages .message-body {
+    overflow-wrap: anywhere;
+
+    pre {
+      @apply max-w-full overflow-x-auto whitespace-pre-wrap;
+    }
+  }
+
+  /* Sidebar and featured blocks sit on cards. */
+  :is(.region-sidebar-first, .region-sidebar-second, .region-featured-bottom-first, .region-featured-bottom-second, .region-featured-bottom-third)
+    > .block {
+    @apply rounded-lg bg-card p-4 text-card-foreground shadow-xs;
+  }
+
+  .block__title {
+    @apply mb-3 text-lg;
+  }
+
+  /* Footer: brand surface, white text, links inherit and underline. */
+  .site-footer {
+    .block__title {
+      @apply text-lg text-inherit;
+    }
+
+    a {
+      @apply text-inherit underline-offset-2 hover:underline;
+    }
+
+    .menu a {
+      @apply inline-flex min-h-8 items-center;
+    }
+
+    p {
+      @apply mb-2;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Buttons                                                            */
+  /* ------------------------------------------------------------------ */
+
+  .button,
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"],
+  button.form-submit {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-transparent bg-primary px-5 py-2 font-body text-base font-semibold text-primary-foreground no-underline;
+    min-height: var(--control-min-height);
+
+    &:hover {
+      @apply bg-primary-hover text-primary-hover-foreground;
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      @apply cursor-not-allowed opacity-60;
+    }
+  }
+
+  .button--secondary,
+  .button.button--secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground;
+  }
+
+  .button--ghost,
+  .button.button--ghost {
+    @apply bg-transparent px-3 text-foreground hover:bg-muted hover:text-foreground;
+  }
+
+  .button--danger,
+  .button.button--danger,
+  input.button--danger {
+    @apply bg-destructive text-destructive-foreground hover:bg-destructive hover:underline;
+  }
+
+  .button--small {
+    @apply px-3 text-sm;
+    min-height: calc(var(--spacing) * 9);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Forms                                                              */
+  /* ------------------------------------------------------------------ */
+
+  .form-item,
+  .form-actions,
+  .form-wrapper {
+    @apply mb-4;
+  }
+
+  .form-actions {
+    @apply flex flex-wrap items-center gap-3;
   }
 
   label,
-  .fieldset-legend {
-    @apply mb-1 block text-sm font-semibold md:text-base;
-  }
-
-  .form-item:focus-within,
-  .fieldgroup:focus-within {
-    > label,
-    .fieldset-legend {
-      @apply text-accent;
-    }
-  }
-
-  .webform-element-description {
-    @apply mt-2 text-xs;
+  .fieldset-legend,
+  .form-item__label {
+    @apply mb-1 block text-sm font-semibold text-foreground;
   }
 
   .form-required::after {
-    @apply ml-1 text-red-500;
+    @apply ms-1 text-destructive-ink;
     content: "*";
+  }
+
+  .description,
+  .form-item__description {
+    @apply mt-1 text-sm text-muted-foreground;
   }
 
   input[type="text"],
@@ -227,78 +520,208 @@
   input[type="search"],
   input[type="date"],
   input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"],
+  input[type="file"],
   textarea,
   select {
-    @apply w-full border-0 border-b bg-transparent text-base outline-none;
-    /* @todo Add p-1.5 when this is fixed in Canvas: https://www.drupal.org/i/3572963. */
-    padding: calc(var(--spacing) * 1.5);
+    @apply w-full max-w-full rounded-md border border-input bg-card font-body text-base text-foreground shadow-2xs;
+    min-height: var(--control-min-height);
+    /* Raw padding, not p-*: see https://www.drupal.org/i/3572963 (Canvas). */
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+
+    &:hover {
+      @apply border-foreground;
+    }
+
+    &:disabled {
+      @apply cursor-not-allowed bg-muted text-muted-foreground;
+    }
   }
 
-  input[type="text"]:focus,
-  input[type="email"]:focus,
-  input[type="tel"]:focus,
-  input[type="url"]:focus,
-  input[type="number"]:focus,
-  input[type="password"]:focus,
-  input[type="search"]:focus,
-  input[type="date"]:focus,
-  input[type="time"]:focus,
-  textarea:focus,
-  select:focus {
-    @apply border-accent bg-muted/60 shadow-sm;
+  input[type="file"] {
+    @apply py-1.5;
   }
 
-  select:focus {
-    @apply text-accent;
+  textarea {
+    @apply min-h-28;
   }
 
   input::placeholder,
-  textarea::placeholder,
-  select {
-    @apply text-muted-foreground;
+  textarea::placeholder {
+    @apply text-muted-foreground opacity-100;
   }
 
-  .form-submit,
-  input.button {
-    @apply cursor-pointer rounded-lg bg-primary px-5 py-2 text-base text-primary-foreground;
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply size-5 shrink-0 cursor-pointer;
+    accent-color: var(--primary);
   }
 
-  .form-submit:hover,
-  input.button:hover {
-    @apply bg-primary/85;
+  /* Checkbox and radio rows: label next to the control, 44px tall target. */
+  .form-type-checkbox,
+  .form-type-radio,
+  .js-form-type-checkbox,
+  .js-form-type-radio {
+    @apply mb-1 flex flex-wrap items-center gap-x-2;
+    min-height: var(--control-min-height);
+
+    > label {
+      @apply m-0 cursor-pointer font-normal;
+    }
+
+    > .description {
+      @apply mt-0 basis-full ps-7;
+    }
+  }
+
+  fieldset {
+    @apply mb-4 rounded-lg border border-border p-4;
+  }
+
+  legend {
+    @apply px-1;
   }
 
   .form-item--error input,
   .form-item--error textarea,
-  .form-item--error select {
-    @apply border-red-500;
-  }
-
-  .form-item--error input:focus,
-  .form-item--error textarea:focus,
-  .form-item--error select:focus {
-    @apply border-red-500 shadow-sm;
+  .form-item--error select,
+  input.error,
+  textarea.error,
+  select.error {
+    @apply border-2 border-destructive;
   }
 
   .form-item--error-message {
-    @apply mt-1 mb-3 basis-full text-sm text-red-500;
+    @apply mt-1 text-sm font-medium text-destructive-ink;
   }
 
-  .webform-options-display-one-column {
-    @apply flex flex-col gap-2;
-  }
-
-  .webform-type-checkbox.form-item,
-  .webform-type-radio.form-item {
-    @apply flex flex-wrap gap-2;
-
-    label {
-      @apply m-0 font-normal;
-    }
+  .webform-submission-form .visually-hidden {
+    @apply sr-only;
   }
 
   .progress-text {
     @apply text-inherit!;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Details / summary                                                  */
+  /* ------------------------------------------------------------------ */
+
+  details {
+    @apply mb-4 rounded-lg border border-border bg-card;
+
+    > summary {
+      @apply flex cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-2 font-semibold;
+      min-height: var(--control-min-height);
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::before {
+        @apply inline-block transition-transform;
+        content: "\25B8";
+      }
+
+      &:hover {
+        @apply bg-muted;
+      }
+    }
+
+    &[open] > summary::before {
+      @apply rotate-90;
+    }
+
+    > .details-wrapper,
+    > :not(summary) {
+      @apply px-4 pb-4;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Local tasks (tabs)                                                 */
+  /* ------------------------------------------------------------------ */
+
+  .tabs {
+    @apply flex flex-wrap gap-1 border-b border-border;
+
+    a {
+      @apply -mb-px inline-flex items-center rounded-t-md border-b-2 border-transparent px-4 font-medium text-muted-foreground no-underline;
+      min-height: var(--control-min-height);
+
+      &:hover {
+        @apply bg-card text-foreground;
+      }
+
+      &.is-active {
+        @apply border-primary bg-card text-primary-ink;
+      }
+    }
+  }
+
+  .tabs--secondary {
+    @apply mt-2 border-b-0;
+
+    a {
+      @apply rounded-md border-b-0 text-sm;
+      min-height: calc(var(--spacing) * 9);
+
+      &.is-active {
+        @apply bg-secondary text-secondary-foreground;
+      }
+    }
+  }
+
+  /* Local actions ("+ Add content"). */
+  .action-links {
+    @apply mb-4 flex list-none flex-wrap gap-2 p-0;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tables                                                             */
+  /* ------------------------------------------------------------------ */
+
+  table {
+    @apply mb-4 w-full border-collapse text-start text-sm md:text-base;
+  }
+
+  caption {
+    @apply mb-2 text-start font-semibold;
+  }
+
+  th {
+    @apply border-b-2 border-input bg-muted px-3 py-2 text-start font-semibold;
+  }
+
+  td {
+    @apply border-b border-border px-3 py-2 align-top;
+  }
+
+  tbody tr:hover {
+    @apply bg-secondary;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Views                                                              */
+  /* ------------------------------------------------------------------ */
+
+  .views-exposed-form {
+    @apply flex flex-wrap items-end gap-3;
+
+    .form-item,
+    .form-actions {
+      @apply mb-0;
+    }
+  }
+
+  .view-header {
+    @apply pb-4 md:pb-6;
+  }
+
+  .more-link {
+    @apply mt-4;
   }
 }
 
@@ -307,41 +730,66 @@
   background: inherit;
 }
 
-/* Ensure the page content does not cover the top bar when scrolling */
-.layout-container {
-  position: relative;
-  z-index: 1;
+/* core system.admin.css (attached by admin-style forms such as the user edit
+   form) sets .layout-container { margin: 0 1.5em }, which boxed the whole
+   page. Unlayered, because unlayered core CSS beats any layered rule. */
+.dialog-off-canvas-main-canvas > .layout-container {
+  margin: 0;
 }
 
 @layer utilities {
-  /* For custom utility classes with highest precedence. */
+  /* Shell display rules live in the utilities layer on purpose: Drupal prints
+     class="block" on every block, which Tailwind turns into the `block`
+     utility (display: block), and a utility beats any components-layer rule
+     regardless of specificity. */
+
+  /* Sticky header sits below Drupal's admin top bar (Drupal.displace). */
+  @variant lg {
+    .site-header {
+      top: var(--drupal-displace-offset-top, 0px);
+    }
+  }
+
+  /* Mobile navigation panel: hidden until the toggle opens it. Scoped to
+     html.js so the menu stays reachable without JavaScript. */
+  .js .site-nav:not([data-open]) {
+    @apply nav-mobile:hidden;
+  }
+
+  /* The primary menu region carries mobile-only copies of the branding and
+     the account menu (openintranet_theme placed them for its offcanvas). The
+     logo is already in the top bar. */
+  .region-primary-menu .block-system-branding-block {
+    @apply hidden;
+  }
+
+  .region-primary-menu .block-system-menu-blockaccount {
+    @apply lg:hidden;
+  }
+
+  .region-top-header-user-actions .block-system-menu-blockaccount {
+    @apply max-lg:hidden;
+  }
+
+  /* Menus: Mercury's menu.html.twig prints row utilities on every menu;
+     footer menus stack. The account menu has its own template
+     (navigation/menu--account.html.twig). */
+  .site-footer .menu {
+    @apply flex-col gap-1;
+  }
 
   /* Set the container query context for full-width elements. */
   .layout-content {
     container-type: inline-size;
   }
 
-  /* Set a fixed width on the main content container. */
-  .region-content {
-    @apply container mx-auto px-4 pb-8;
-  }
-
-  /* Add a utility class for full-width elements. */
+  /* Full-bleed element inside the content column. */
   .cq-full {
     width: 100cqw;
     margin-inline: calc(-50cqw + 50%);
   }
 
-  /* Provide basic styles for views elements */
-  .views-exposed-form {
-    @apply flex items-center gap-2;
-  }
-
-  .view-header {
-    @apply pb-4 md:pb-6;
-  }
-
-  /* Responsive text size utility */
+  /* Mercury's responsive heading utilities (used by its components). */
   .heading-responsive-8xl {
     @apply text-6xl md:text-7xl xl:text-8xl;
   }
@@ -351,7 +799,7 @@
   }
 
   .heading-responsive-6xl {
-    @apply text-4xl md:text-5xl xl:text-6xl; /* H1 */
+    @apply text-4xl md:text-5xl xl:text-6xl;
   }
 
   .heading-responsive-5xl {
@@ -359,18 +807,18 @@
   }
 
   .heading-responsive-4xl {
-    @apply text-3xl xl:text-4xl; /* H2 */
+    @apply text-3xl xl:text-4xl;
   }
 
   .heading-responsive-3xl {
-    @apply text-2xl xl:text-3xl; /* H3 */
+    @apply text-2xl xl:text-3xl;
   }
 
   .heading-responsive-2xl {
-    @apply text-xl md:text-2xl; /* H4 */
+    @apply text-xl md:text-2xl;
   }
 
   .heading-responsive-xl {
-    @apply text-lg md:text-xl; /* H5 */
+    @apply text-lg md:text-xl;
   }
 }

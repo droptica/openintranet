@@ -1,51 +1,136 @@
 /**
  * @file theme.css
- * shadcn/ui-compatible theme variables for OpenintranetMercury.
+ * Design tokens for Open Intranet Mercury (tiers 1 and 2).
  *
- * You can customize these values without rebuilding the compiled CSS.
- * Tools like https://tweakcn.com can help generate these values. Copy this
- * file to your web root, so it sits next to index.php, and clear Drupal's
- * cache. Then, any changes you make in this file should be reflected right away.
+ * Tier 1 - primitives (--oi-*): the Open Intranet brand palette, copied from
+ *   openintranet_theme/scss/variables.scss. Never used directly in markup.
+ * Tier 2 - semantic tokens (shadcn/ui slot names Mercury components expect):
+ *   mapped to Tailwind utilities in src/main.css via `@theme inline`.
+ * Tier 3 - component-local tokens live in components/<name>/<name>.tailwind.css.
+ *
+ * Every text/background pair is WCAG 2.2 AA; the ratio is noted next to it
+ * (4.5:1 normal text, 3:1 large text, UI boundaries and focus indicators).
+ * Light scheme only for now.
+ *
+ * You can customize these values without rebuilding the compiled CSS: copy
+ * this file next to index.php and clear Drupal's cache.
  */
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.13 0.043 265.132);
-  --card: oklch(0.967 0.003 264.542);
-  --card-foreground: oklch(0.21 0.032 264.665);
-  --primary: oklch(0.547 0.246 262.866);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.9219 0 0);
-  --secondary-foreground: oklch(0.28 0.041 260.329);
-  --muted: oklch(0.967 0.003 264.542);
-  --muted-foreground: oklch(0.13 0.043 265.132);
-  --accent: oklch(0.932 0.032 255.585);
-  --accent-foreground: var(--foreground);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.872 0.009 258.338);
-  --input: oklch(0.872 0.009 258.338);
-  --font-sans: "Outfit", "Helvetica Neue", Arial, Helvetica, sans-serif;
+  /* Tier 1 - primitives. */
+  --oi-white: #ffffff;
+  --oi-brand-50: #eff1fc;
+  --oi-brand-100: #dee1fc;
+  --oi-brand-400: #949ffc;
+  --oi-brand-500: #3d50fd;
+  --oi-brand-600: #313eb8;
+  --oi-navy-900: #0e1930;
+  --oi-navy-600: #4b5466;
+  --oi-navy-gray-25: #f0f1f5;
+  --oi-navy-gray-50: #e4e7ed;
+  --oi-navy-gray-100: #cacfdb;
+  --oi-navy-gray-500: #737c8f; /* darkened navy-gray-300 (2.57:1 on white) to reach 3:1 for control boundaries */
+  --oi-page: #f0f3fa;
+  --oi-red-50: #fae1e1;
+  --oi-red-500: #c20003;
+  --oi-green-50: #ddf1df;
+  --oi-green-500: #007f0d;
+  --oi-green-700: #006b0b; /* text-safe green: green-500 is only 4.38:1 on green-50 */
+  --oi-orange-50: #f8efe5;
+  --oi-orange-500: #ed8924;
+  --oi-orange-700: #9a5300; /* text-safe orange: orange-500 is only 2.56:1 on white */
+
+  /* Tier 2 - surfaces and text. */
+  --background: var(--oi-page);
+  --foreground: var(--oi-navy-900); /* 15.75:1 on background, 17.49:1 on card */
+  --card: var(--oi-white);
+  --card-foreground: var(--oi-navy-900); /* 17.49:1 */
+  --header: var(--oi-white);
+  --header-foreground: var(--oi-navy-900); /* 17.49:1 */
+
+  /* Brand action colour. Text in primary uses --primary-ink. */
+  --primary: var(--oi-brand-500);
+  --primary-foreground: var(--oi-white); /* 5.58:1 on primary */
+  --primary-hover: var(--oi-brand-600);
+  --primary-hover-foreground: var(--oi-white); /* 8.36:1 */
+  --primary-ink: var(--oi-brand-600); /* 8.36:1 on white, 7.53:1 on background, 6.48:1 on accent */
+
+  /* Soft brand surface (light buttons, selected rows). */
+  --secondary: var(--oi-brand-50);
+  --secondary-foreground: var(--oi-brand-600); /* 7.43:1 */
+
+  --muted: var(--oi-navy-gray-50);
+  --muted-foreground: var(--oi-navy-600); /* 7.61:1 on white, 6.85:1 on background, 6.14:1 on muted */
+
+  /* Hover / active surface for menus and rows. */
+  --accent: var(--oi-brand-100);
+  --accent-foreground: var(--oi-navy-900); /* 13.56:1 */
+
+  /* Links in running text. */
+  --link: var(--oi-brand-600); /* 8.36:1 on white, 7.53:1 on background */
+  --link-hover: var(--oi-navy-900); /* 17.49:1 on white */
+
+  /* Status colours: fill + foreground for solid badges/buttons, soft + ink
+     for message boxes and inline text. */
+  --destructive: var(--oi-red-500);
+  --destructive-foreground: var(--oi-white); /* 6.37:1 */
+  --destructive-soft: var(--oi-red-50);
+  --destructive-ink: var(--oi-red-500); /* 5.14:1 on soft, 6.37:1 on white, 5.74:1 on background */
+  --success: var(--oi-green-500);
+  --success-foreground: var(--oi-white); /* 5.20:1 */
+  --success-soft: var(--oi-green-50);
+  --success-ink: var(--oi-green-700); /* 5.70:1 on soft, 6.76:1 on white, 6.08:1 on background */
+  --warning: var(--oi-orange-500); /* fill only, never white text on it (2.56:1) */
+  --warning-foreground: var(--oi-navy-900); /* 6.83:1 */
+  --warning-soft: var(--oi-orange-50);
+  --warning-ink: var(--oi-orange-700); /* 5.11:1 on soft, 5.82:1 on white, 5.24:1 on background */
+  --info: var(--oi-brand-500);
+  --info-foreground: var(--oi-white); /* 5.58:1 */
+  --info-soft: var(--oi-brand-50);
+  --info-ink: var(--oi-brand-600); /* 7.43:1 on soft */
+
+  /* Lines. --border is decorative (dividers between cards); anything that
+     identifies a control uses --input (WCAG 1.4.11, 3:1). */
+  --border: var(--oi-navy-gray-50); /* decorative only, 1.24:1 */
+  --input: var(--oi-navy-gray-500); /* 4.19:1 on white, 3.77:1 on background */
+  --ring: var(--oi-brand-500); /* 5.58:1 on white, 5.02:1 on background, 3.14:1 on navy-900 */
+  --ring-inverse: var(--oi-white); /* focus ring on primary surfaces: 5.58:1 */
+  --ring-width: 2px;
+  --ring-offset: 2px;
+
+  /* Footer: brand surface with white text. */
+  --footer: var(--oi-brand-500);
+  --footer-foreground: var(--oi-white); /* 5.58:1 */
+  --footer-bottom: var(--oi-brand-600);
+  --footer-bottom-foreground: var(--oi-white); /* 8.36:1 */
+
+  /* Typography. --font-sans is the heading face, --font-body the copy. */
+  --font-sans: "Figtree", "Helvetica Neue", Arial, Helvetica, sans-serif;
+  --font-body: "Figtree", "Helvetica Neue", Arial, Helvetica, sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-mono: "Fira Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
-  --font-body: "Inter", Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, "Menlo", "Consolas", "Liberation Mono", monospace;
+
+  /* Shape and depth. */
   --radius: 0.5rem;
-  --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: oklch(0 0 0);
-  --shadow-2xs: 0 1px 3px 1px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 1px hsl(0 0% 0% / 0.05), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow-sm: 0 1px 3px 1px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
-  --shadow: 0 1px 3px 1px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
-  --shadow-md: 0 1px 3px 1px hsl(0 0% 0% / 0.1), 0 4px 6px -2px hsl(0 0% 0% / 0.1);
-  --shadow-lg: 0 1px 3px 1px hsl(0 0% 0% / 0.1), 0 8px 10px -2px hsl(0 0% 0% / 0.1);
-  --shadow-xl: 0 1px 3px 1px hsl(0 0% 0% / 0.1), 0 12px 14px -3px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0 1px 3px 1px hsl(0 0% 0% / 0.1), 0 16px 18px -3px hsl(0 0% 0% / 0.1);
+  --shadow-color: oklch(0.2 0.04 265);
+  --shadow-2xs: 0 1px 2px 0 hsl(222 55% 12% / 0.04);
+  --shadow-xs: 0 1px 2px 0 hsl(222 55% 12% / 0.06);
+  --shadow-sm: 0 1px 3px 0 hsl(222 55% 12% / 0.08), 0 1px 2px -1px hsl(222 55% 12% / 0.06);
+  --shadow: 0 1px 3px 0 hsl(222 55% 12% / 0.08), 0 2px 4px -1px hsl(222 55% 12% / 0.06);
+  --shadow-md: 0 2px 6px 0 hsl(222 55% 12% / 0.08), 0 4px 6px -2px hsl(222 55% 12% / 0.06);
+  --shadow-lg: 0 4px 12px 0 hsl(222 55% 12% / 0.1), 0 8px 10px -4px hsl(222 55% 12% / 0.06);
+  --shadow-xl: 0 8px 20px 0 hsl(222 55% 12% / 0.1), 0 12px 14px -6px hsl(222 55% 12% / 0.06);
+  --shadow-2xl: 0 16px 32px 0 hsl(222 55% 12% / 0.12);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
+
+  /* Motion. */
+  --motion-duration-fast: 150ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout. */
+  --container-max: 90rem; /* 1440px, as in openintranet_theme */
+  --control-min-height: 2.75rem; /* 44px target size (WCAG 2.5.8 asks 24px; 44px is the comfortable floor) */
 
   /* Set navbar height for hero billboard overlay */
   --navbar-height: calc(var(--spacing) * 15);
@@ -53,41 +138,4 @@
   @media (min-width: 768px) {
     --navbar-height: calc(var(--spacing) * 18);
   }
-}
-
-.dark {
-  --background: oklch(0.13 0.043 265.132);
-  --foreground: oklch(1 0 89.876);
-  --card: oklch(0.208 0.042 266.359);
-  --card-foreground: var(--foreground);
-  --primary: oklch(0.547 0.246 262.866);
-  --primary-foreground: var(--foreground);
-  --secondary: oklch(0.704 0.04 256.993);
-  --secondary-foreground: oklch(0.13 0.043 265.132);
-  --muted: oklch(0.28 0.041 260.329);
-  --muted-foreground: oklch(0.967 0.003 264.542);
-  --accent: oklch(0.932 0.032 255.585);
-  --accent-foreground: oklch(0.13 0.043 265.132);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.373 0.031 259.733);
-  --input: oklch(0.373 0.031 259.733);
-  --font-sans: "Outfit", "Helvetica Neue", Arial, Helvetica, sans-serif;
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-mono: "Fira Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
-  --radius: 0.5rem;
-  --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: oklch(0 0 0);
-  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
-  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
-  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 12px 14px -1px hsl(0 0% 0% / 0.1);
 }

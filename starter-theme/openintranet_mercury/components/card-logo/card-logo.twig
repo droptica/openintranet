@@ -40,7 +40,7 @@
       {% if url is not empty %}
         <a href="{{ url }}">
           {% if media.src is not empty %}
-            {% include 'canvas:image' ignore missing with {
+            {% include '@openintranet_mercury/includes/image.twig' with {
               src: media.src,
               alt: media.alt,
               width: media.width,
@@ -50,7 +50,7 @@
         </a>
       {% else %}
         {% if media.src is not empty %}
-          {% include 'canvas:image' ignore missing with {
+          {% include '@openintranet_mercury/includes/image.twig' with {
             src: media.src,
             alt: media.alt,
             width: media.width,

@@ -1,0 +1,151 @@
+{#
+/**
+ * @file
+ * Default node template: full view of news articles and basic pages, and the
+ * fallback for other bundles and view modes.
+ *
+ * On its own page the node prints the page <h1> (the page title block is
+ * hidden on node pages by the "Page Title" block visibility group). Embedded
+ * in another page it prints a linked <h2>.
+ *
+ * Layout of the page view: header (title, meta, tags), action bar (bookmark,
+ * mark as read), lead image, intro, body, documents, reactions, comments.
+ *
+ * Variables from ContentHooks::preprocessNode():
+ * - revision_authors: Compact renders of every revision author.
+ * - comment_count: Number of comments, or NULL when comments are hidden.
+ *
+ * @see template_preprocess_node()
+ */
+#}
+{% set is_page = page ? 'yes' : 'no' %}
+{% set reaction_field = content.field_news_article_reaction ?? content.field_basic_page_reaction %}
+{% set comments_field = content.comment_node_article ?? content.comment_node_page %}
+{% set created = node.getCreatedTime() %}
+{% set changed = node.getChangedTime() %}
+{% set show_changed = changed|format_date('custom', 'Y-m-d') != created|format_date('custom', 'Y-m-d') %}
+{% set has_tags = content.field_tags|render|striptags|trim is not empty %}
+
+{% set article_classes =
+  html_cva(
+    base: [
+      'node',
+      'node--type-' ~ node.bundle|clean_class,
+      'node--view-mode-' ~ view_mode|clean_class,
+      'oi-article'
+    ],
+    variants: {
+      page: {
+        yes: 'oi-article--page mx-auto w-full max-w-3xl',
+        no: ''
+      },
+      published: {
+        yes: '',
+        no: 'node--unpublished'
+      }
+    }
+  )
+%}
+
+<article {{ attributes.addClass(article_classes.apply({page: is_page, published: node.isPublished() ? 'yes' : 'no'})) }}>
+  <header class="oi-article__header mb-6">
+    {% if content.field_data_classification|render|striptags|trim %}
+      <div class="mb-3">{{ content.field_data_classification }}</div>
+    {% endif %}
+
+    {{ title_prefix }}
+    {% if page %}
+      <h1 {{ title_attributes.addClass('node__title', 'mb-3') }}>{{ label }}</h1>
+    {% elseif label %}
+      <h2 {{ title_attributes.addClass('node__title', 'mb-3') }}>
+        <a href="{{ url }}" rel="bookmark">{{ label }}</a>
+      </h2>
+    {% endif %}
+    {{ title_suffix }}
+
+    {% if display_submitted %}
+      <div class="oi-article__meta flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+        <span {{ author_attributes.addClass('oi-article__author') }}>{{ 'By'|t }} {{ author_name }}</span>
+        <span aria-hidden="true">&middot;</span>
+        <time datetime="{{ created|format_date('custom', 'c') }}">{{ created|format_date('event_date_long') }}</time>
+        {% if show_changed %}
+          <span aria-hidden="true">&middot;</span>
+          <span>
+            {{ 'Updated'|t }}
+            <time datetime="{{ changed|format_date('custom', 'c') }}">{{ changed|format_date('event_date_long') }}</time>
+          </span>
+        {% endif %}
+        {% if comment_count %}
+          <span aria-hidden="true">&middot;</span>
+          <a class="oi-article__comment-link text-inherit underline underline-offset-2 hover:text-link-hover" href="#comments">
+            {% set count = comment_count %}
+            {% trans %}1 comment{% plural count %}{{ count }} comments{% endtrans %}
+          </a>
+        {% endif %}
+      </div>
+      {% if revision_authors|length > 1 %}
+        <div class="oi-article__contributors mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <span>{{ 'Contributors:'|t }}</span>
+          {% for author in revision_authors %}
+            <span class="oi-article__contributor">{{ author }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endif %}
+
+    {% if has_tags %}
+      <div class="mt-4">{{ content.field_tags }}</div>
+    {% endif %}
+  </header>
+
+  {# Flag links are lazy-built placeholders: test presence, not output. #}
+  {% if content.group_inline_links is not empty %}
+    <div class="oi-article__actions mb-6">{{ content.group_inline_links }}</div>
+  {% endif %}
+
+  {% if content.field_background_image|render|trim %}
+    <figure class="oi-article__media mb-6 overflow-hidden rounded-lg bg-muted">
+      {{ content.field_background_image }}
+    </figure>
+  {% endif %}
+
+  <div {{ content_attributes.addClass('node__content') }}>
+    {% if content.field_intro|render|striptags|trim %}
+      <div class="oi-article__intro mb-6 text-lg font-medium text-foreground">{{ content.field_intro }}</div>
+    {% endif %}
+
+    {% if content.body|render|trim %}
+      <div class="oi-prose text-formatted">{{ content.body }}</div>
+    {% endif %}
+
+    {{ content|without(
+      'body',
+      'field_intro',
+      'field_tags',
+      'field_background_image',
+      'field_data_classification',
+      'field_classification',
+      'field_access',
+      'field_news_article_reaction',
+      'field_basic_page_reaction',
+      'comment_node_article',
+      'comment_node_page',
+      'group_inline_links',
+      'flag_bookmark',
+      'flag_read',
+      'links'
+    ) }}
+  </div>
+
+  {% if reaction_field|render|trim %}
+    <div class="oi-article__reactions mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-6">
+      {{ reaction_field }}
+    </div>
+  {% endif %}
+
+  {{ content.links }}
+
+  {% if comments_field|render|trim %}
+    <div class="mt-10">{{ comments_field }}</div>
+  {% endif %}
+</article>

@@ -81,4 +81,7 @@
   {% endblock %}
 </div>
 
-{{ attach_library('openintranet_mercury/motion') }}
+{# build/motion.js (~63 KB) is only needed by an animated group. #}
+{% if animation is not empty %}
+  {{ attach_library('openintranet_mercury/motion') }}
+{% endif %}

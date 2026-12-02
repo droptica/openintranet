@@ -1,0 +1,79 @@
+{#
+/**
+ * @file
+ * Event, full view.
+ *
+ * Prints the page <h1>, a details list (date, place or online link), the
+ * image, the description, the map and the bookmark / read flags.
+ *
+ * @see template_preprocess_node()
+ */
+#}
+{% set classes = [
+  'node',
+  'node--type-' ~ (node.bundle|clean_class),
+  not node.isPublished() ? 'node--unpublished',
+  'node--view-mode-full',
+  'event-article',
+] %}
+{% set is_online = node.field_event_online.0.value ?? false %}
+{% set online_text = node.field_event_online_text.0.value ?? '' %}
+{% set online_is_url = online_text matches '/^https?:\\/\\/\\S+$/' %}
+{% set hide_location = node.field_hide_location.0.value ?? false %}
+<article{{ attributes.addClass(classes) }}>
+  <header class="event-article__header mb-6">
+    <p class="mb-2 text-sm font-semibold tracking-wide text-primary-ink uppercase">{{ 'Event'|t }}</p>
+    {{ title_prefix }}
+    <h1{{ title_attributes.addClass('node__title', 'mb-0') }}>{{ label }}</h1>
+    {{ title_suffix }}
+  </header>
+
+  <dl class="event-article__details mb-6 grid gap-4 rounded-lg bg-card p-4 shadow-xs md:grid-cols-2 md:p-6">
+    {% if content.field_event_date|render|striptags|trim %}
+      <div class="min-w-0">
+        <dt class="flex items-center gap-2 font-semibold"><span class="text-primary-ink">{{ icon('phosphor', 'calendar-blank', {size: 24}) }}</span>{{ 'Date and time'|t }}</dt>
+        <dd class="ms-8">{{ content.field_event_date|merge({'#label_display': 'hidden'}) }}</dd>
+      </div>
+    {% endif %}
+    {% if is_online and online_text %}
+      <div class="min-w-0">
+        <dt class="flex items-center gap-2 font-semibold"><span class="text-primary-ink">{{ icon('phosphor', 'video-camera', {size: 24}) }}</span>{{ 'Online event'|t }}</dt>
+        <dd class="wrap-anywhere ms-8">
+            {% if online_is_url %}
+              <a href="{{ online_text }}" rel="noopener">{{ 'Join the meeting'|t }}<span class="sr-only"> ({{ online_text }})</span></a>
+            {% else %}
+              {{ online_text }}
+            {% endif %}
+          </dd>
+      </div>
+    {% elseif not hide_location and content.field_event_location|render|striptags|trim %}
+      <div class="min-w-0">
+        <dt class="flex items-center gap-2 font-semibold"><span class="text-primary-ink">{{ icon('phosphor', 'map-pin', {size: 24}) }}</span>{{ 'Location'|t }}</dt>
+        <dd class="event-article__address ms-8">{{ content.field_event_location|merge({'#label_display': 'hidden'}) }}</dd>
+      </div>
+    {% endif %}
+  </dl>
+
+  {% if content.field_background_image|render|striptags('<img>')|trim %}
+    <div class="event-article__media mb-6 overflow-hidden rounded-lg">
+      {{ content.field_background_image }}
+    </div>
+  {% endif %}
+
+  <div{{ content_attributes.addClass('node__content', 'event-article__body', 'text-formatted') }}>
+    {{ content.body|merge({'#label_display': 'hidden'}) }}
+  </div>
+
+  {% set rest = content|without('body', 'field_event_date', 'field_event_location', 'field_event_online_text', 'field_background_image', 'links', 'flag_bookmark', 'flag_read', 'group_inline_links') %}
+  {% if rest|render|striptags('<div>')|trim %}
+    <div class="event-article__fields mt-6 flex flex-col gap-4">
+      {{ rest }}
+    </div>
+  {% endif %}
+
+  {# Links and flags sit in the field group group_inline_links (view display)
+     and are lazy-built placeholders: test presence, not output. #}
+  {% if content.group_inline_links is not empty %}
+    <footer class="event-article__actions mt-6">{{ content.group_inline_links }}</footer>
+  {% endif %}
+</article>

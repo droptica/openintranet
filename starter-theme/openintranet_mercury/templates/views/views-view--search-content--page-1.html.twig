@@ -1,0 +1,50 @@
+{#
+/**
+ * @file
+ * Search results page (search_content page_1; taxonomy term pages include
+ * it too): filters, result count, results, empty state, pager.
+ *
+ * @see template_preprocess_views_view()
+ */
+#}
+{% set classes = [
+  'view',
+  'view-' ~ (id|clean_class),
+  'view-id-' ~ id,
+  'view-display-id-' ~ display_id,
+  dom_id ? 'js-view-dom-id-' ~ dom_id,
+  'search-page',
+] %}
+{% set keys = view.getExposedInput().search_api_fulltext ?? '' %}
+<div{{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  {% if exposed %}
+    <div class="view-filters search-page__filters mb-6 rounded-lg bg-card p-4 shadow-xs md:p-5">
+      {{ exposed }}
+    </div>
+  {% endif %}
+  {% if rows and header %}
+    <div class="view-header search-page__count text-sm text-muted-foreground" role="status">{{ header }}</div>
+  {% endif %}
+  {% if rows %}
+    {{ rows }}
+  {% else %}
+    <div class="view-empty search-page__empty flex flex-col items-center gap-3 rounded-lg bg-card px-6 py-10 text-center shadow-xs" role="status">
+      <span class="text-muted-foreground">{{ icon('phosphor', 'magnifying-glass', {size: 48}) }}</span>
+      {% if empty %}
+        {{ empty }}
+      {% elseif keys is not empty %}
+        <p class="mb-0 text-lg font-semibold">{{ 'No results for “@keys”.'|t({'@keys': keys}) }}</p>
+        <p class="mb-0 text-muted-foreground">{{ 'Check the spelling, try other or fewer keywords, or choose another content type.'|t }}</p>
+      {% else %}
+        <p class="mb-0 text-lg font-semibold">{{ 'Nothing to show yet.'|t }}</p>
+        <p class="mb-0 text-muted-foreground">{{ 'Enter keywords above to search news, events, pages and the knowledge base.'|t }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+  {{ pager }}
+  {% if footer %}
+    <div class="view-footer">{{ footer }}</div>
+  {% endif %}
+</div>

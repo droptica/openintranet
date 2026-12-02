@@ -1,0 +1,101 @@
+{#
+/**
+ * @file
+ * Theme override to display a book tree (Knowledge Base outline).
+ *
+ * A nested list of links. Items with children get a disclosure button
+ * (aria-expanded / aria-controls); the active trail starts open. Without
+ * JavaScript every level stays visible and the buttons are hidden (CSS in
+ * src/areas/knowledge.css, behavior in lib/book-navigation.js).
+ *
+ * book-all-books-block.html.twig wraps several books in one list: it marks
+ * the root with data-book-inline, and the root items are then printed without
+ * their own <ul>.
+ *
+ * Available variables:
+ * - items: A nested list of book items. Each book item contains:
+ *   - attributes: HTML attributes for the book item.
+ *   - below: The book item child items.
+ *   - title: The book link title.
+ *   - url: The book link URL, instance of \Drupal\Core\Url.
+ *   - is_expanded: TRUE if the link has visible children within the current
+ *     book tree.
+ *   - is_collapsed: TRUE if the link has children within the current book tree
+ *     that are not currently visible.
+ *   - in_active_trail: TRUE if the link is in the active trail.
+ *   - is_active: TRUE for the current page (custom_book_block).
+ *
+ * @see template_preprocess_book_tree()
+ */
+#}
+{% import _self as book_tree %}
+
+{% set inline = attributes.hasAttribute('data-book-inline') %}
+{{ book_tree.book_links(items, attributes|without('data-book-inline'), 0, inline) }}
+
+{% macro book_links(items, attributes, menu_level, inline) %}
+  {% import _self as book_tree %}
+  {% if items %}
+    {% if not inline %}
+      {% set list_classes = menu_level == 0 ? ['book-nav__list'] : ['book-nav__list', 'book-nav__children'] %}
+      <ul{{ attributes.addClass(list_classes) }}>
+    {% endif %}
+    {% for item in items %}
+      {% set nid = item.original_link.nid|default(loop.index) %}
+      {% set children_id = 'book-nav-children-' ~ nid %}
+      {% set is_open = item.in_active_trail or item.is_active %}
+      {% set link_variants =
+        html_cva(
+          base: [
+            'book-nav__link',
+            'flex min-h-10 flex-1 items-center rounded-md px-3 py-2',
+            'text-sm no-underline hover:bg-muted'
+          ],
+          variants: {
+            active: {
+              yes: 'bg-accent font-semibold text-accent-foreground hover:bg-accent',
+              no: 'text-foreground'
+            },
+            root: {
+              yes: 'font-semibold',
+              no: ''
+            }
+          }
+        )
+      %}
+      <li{{ item.attributes.addClass('book-nav__item').setAttribute('data-book-item', '') }}>
+        <div class="book-nav__row flex items-start gap-1">
+          <a
+            href="{{ item.url.toString() }}"
+            class="{{
+            link_variants.apply({
+              active: item.is_active ? 'yes' : 'no',
+              root: menu_level == 0 ? 'yes' : 'no'
+            })
+            }}"
+            {% if item.is_active %}aria-current="page"{% endif %}
+            data-book-link
+          >{{ item.title }}</a>
+          {% if item.below %}
+            <button
+              type="button"
+              class="book-nav__toggle inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+              aria-expanded="{{ is_open ? 'true' : 'false' }}"
+              aria-controls="{{ children_id }}"
+              data-book-toggle
+            >
+              <span class="sr-only">{{ 'Subpages of @title'|t({'@title': item.title}) }}</span>
+              {{ icon('phosphor', 'caret-down', {size: 16}) }}
+            </button>
+          {% endif %}
+        </div>
+        {% if item.below %}
+          {{ book_tree.book_links(item.below, create_attribute({'id': children_id, 'data-book-children': '', 'data-open': is_open ? 'true' : 'false'}), menu_level + 1, false) }}
+        {% endif %}
+      </li>
+    {% endfor %}
+    {% if not inline %}
+      </ul>
+    {% endif %}
+  {% endif %}
+{% endmacro %}

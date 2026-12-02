@@ -1,0 +1,51 @@
+{#
+/**
+ * @file
+ * One search result card: type, linked title (stretched over the card),
+ * date and author, excerpt, tags.
+ *
+ * The view's "no image" text is an <img> from openintranet_theme
+ * (placeholder_search.png, recipe config); it is skipped here and the card
+ * shows a content-type icon instead.
+ *
+ * @see template_preprocess_views_view_fields()
+ */
+#}
+{% set entity = row._entity %}
+{% set bundle = entity ? entity.bundle() : '' %}
+{% set type_label = entity and entity.type.entity ? entity.type.entity.label : '' %}
+{% set type_icons = {
+  article: 'newspaper',
+  event: 'calendar-blank',
+  knowledge_base_page: 'book-open',
+  book: 'book-open',
+  page: 'file-text',
+  webform: 'clipboard-text',
+} %}
+{% set image = (fields.field_background_image.content|default('')|render) ~ '' %}
+{% set has_image = image|striptags('<img>')|trim is not empty and 'placeholder_search.png' not in image %}
+<article class="search-result relative flex gap-4 rounded-lg bg-card p-4 text-card-foreground shadow-xs hover:shadow-md md:gap-5 md:p-5">
+  <div class="search-result__media flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary text-secondary-foreground md:size-24" aria-hidden="true" inert>
+    {% if has_image %}
+      {{ fields.field_background_image.content }}
+    {% else %}
+      {{ icon('phosphor', type_icons[bundle]|default('file-text'), {size: 32}) }}
+    {% endif %}
+  </div>
+  <div class="min-w-0 flex-1">
+    {% if type_label %}
+      <p class="mb-1 text-xs font-semibold tracking-wide text-primary-ink uppercase">{{ type_label }}</p>
+    {% endif %}
+    <h2 class="search-result__title mb-1 text-lg md:text-xl">{{ fields.title.content }}</h2>
+    <p class="search-result__meta mb-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+      {% if fields.created.content|render|striptags|trim %}<span>{{ fields.created.content }}</span>{% endif %}
+      {% if fields.field_name.content|render|striptags|trim %}<span>{{ fields.field_name.content }}</span>{% endif %}
+    </p>
+    {% if fields.search_api_excerpt.content|render|striptags|trim %}
+      <p class="search-result__excerpt mb-0 text-sm md:text-base">{{ fields.search_api_excerpt.content }}</p>
+    {% endif %}
+    {% if fields.field_tags.content|render|striptags|trim %}
+      <div class="search-result__tags relative z-10 mt-3 text-sm">{{ fields.field_tags.content }}</div>
+    {% endif %}
+  </div>
+</article>

@@ -7,14 +7,13 @@
  * - breadcrumb: Breadcrumb trail items.
  */
 #}
-{{ attach_library('openintranet_mercury/breadcrumb') }}
 {% if breadcrumb %}
   {% set needs_truncation = (breadcrumb|length) > 3 %}
 
   {% set item_classes = 'flex items-center text-sm md:text-md' %}
 
-  <nav aria-label="breadcrumb" class="container mx-auto my-2 w-full md:my-3 2xl:my-4">
-    <h2 id="system-breadcrumb" class="sr-only">{{ 'Breadcrumb' }}</h2>
+  <nav aria-labelledby="system-breadcrumb" class="w-full">
+    <h2 id="system-breadcrumb" class="sr-only">{{ 'Breadcrumb'|t }}</h2>
     <ol class="m-0 flex list-none flex-row items-center gap-1 p-0 font-body leading-none text-foreground md:gap-2">
       {% for item in breadcrumb %}
         {% set is_first = loop.first %}

@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * Month navigation of the events calendar.
+ *
+ * Previous / next are real links (their aria-label names the month and
+ * year); the current month is printed as text with its year.
+ *
+ * Available variables:
+ * - items: previous, current, next (and reset) render arrays.
+ */
+#}
+{% if items|length %}
+  {% set current_label = items.current['#attributes']['aria-label'] is defined ? items.current['#attributes']['aria-label'].getArguments()['@date'] : items.current %}
+  <nav{{ attributes.addClass('calendar-view-pager', 'mb-4', 'flex', 'items-center', 'justify-between', 'gap-2') }} aria-label="{{ 'Calendar months'|t }}">
+    <div class="calendar-view-pager__previous min-w-0 flex-1">
+      {% if items.previous['#url'] is defined %}
+        <a href="{{ items.previous['#url'].toString() }}" class="button button--ghost gap-1 px-3 sm:ps-2" aria-label="{{ items.previous['#attributes']['aria-label'] }}" rel="prev">
+          {{ icon('phosphor', 'caret-left', {size: 20}) }}
+          <span class="max-sm:sr-only">{{ items.previous['#title'] }}</span>
+        </a>
+      {% endif %}
+    </div>
+    <p class="calendar-view-pager__current m-0 shrink-0 text-center text-lg font-semibold sm:text-xl md:text-2xl">{{ current_label }}</p>
+    <div class="calendar-view-pager__next flex min-w-0 flex-1 justify-end">
+      {% if items.next['#url'] is defined %}
+        <a href="{{ items.next['#url'].toString() }}" class="button button--ghost gap-1 px-3 sm:pe-2" aria-label="{{ items.next['#attributes']['aria-label'] }}" rel="next">
+          <span class="max-sm:sr-only">{{ items.next['#title'] }}</span>
+          {{ icon('phosphor', 'caret-right', {size: 20}) }}
+        </a>
+      {% endif %}
+    </div>
+  </nav>
+  {% if items.reset %}
+    <div class="calendar-view-pager__reset mb-4 text-center">{{ items.reset }}</div>
+  {% endif %}
+{% endif %}

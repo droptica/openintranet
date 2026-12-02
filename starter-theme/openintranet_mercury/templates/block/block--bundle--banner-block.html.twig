@@ -1,0 +1,46 @@
+{#
+/**
+ * @file
+ * Banner block (block_content bundle banner_block) rendered by the banner SDC.
+ *
+ * banner_cta and banner_image come from ContentHooks::preprocessBlock(). The
+ * image is decorative when the banner has text; an image-only banner keeps
+ * the media alt text. Banners are placed at the top of the page (featured
+ * top), so the image is the LCP candidate: eager + high fetch priority.
+ */
+#}
+{% set classes = [
+  'block',
+  'block-' ~ (configuration.provider|clean_class),
+  'block-' ~ (plugin_id|clean_class),
+  'block--banner'
+] %}
+{% set title = content.field_banner_title.0['#context'].value ?? content.field_banner_title|render|striptags|trim %}
+{% set has_text = title is not empty or content.body.0 is defined or banner_cta %}
+<div {{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  {% set props = {
+    heading: title ?: label,
+    heading_level: 'h2',
+    priority: true,
+    cta_label: banner_cta.title ?? '',
+    cta_url: banner_cta.url ?? ''
+  } %}
+  {# No width/height for an SVG: null fails the integer schema, leave it out. #}
+  {% if banner_image %}
+    {% set props = props|merge({
+      image: {
+        src: banner_image.src,
+        alt: has_text ? '' : banner_image.alt,
+        width: banner_image.width,
+        height: banner_image.height
+      }|filter(value => value is not null),
+      image_srcset: banner_image.srcset
+    }) %}
+  {% endif %}
+  {% if content.body.0 is defined %}
+    {% set props = props|merge({content: content.body}) %}
+  {% endif %}
+  {{ include('openintranet_mercury:banner', props, with_context: false) }}
+</div>

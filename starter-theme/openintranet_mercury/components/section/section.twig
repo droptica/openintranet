@@ -156,7 +156,7 @@
   {% if background_media is not empty and background_media.src is not empty %}
     {% block background_media_block %}
       <div class="absolute inset-0 z-[-1]">
-        {% include 'canvas:image' ignore missing with {
+        {% include '@openintranet_mercury/includes/image.twig' with {
           src: background_media.src,
           alt: background_media.alt,
           class: 'object-cover w-full h-full',

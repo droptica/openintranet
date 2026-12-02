@@ -1,0 +1,19 @@
+{#
+/**
+ * @file
+ * Tags: a list of linked chips, labelled by the field label.
+ */
+#}
+{% set label_id = ('field-tags-label-' ~ element['#object'].id())|clean_unique_id %}
+<div {{ attributes.addClass('field', 'field--name-' ~ field_name|clean_class, 'oi-tags', 'flex flex-wrap items-center gap-2') }}>
+  {% if label_hidden %}
+    <span id="{{ label_id }}" class="sr-only">{{ label }}</span>
+  {% else %}
+    <span id="{{ label_id }}" class="text-sm font-semibold">{{ label }}:</span>
+  {% endif %}
+  <ul class="oi-tags__list m-0 flex list-none flex-wrap gap-2 p-0" aria-labelledby="{{ label_id }}">
+    {% for item in items %}
+      <li {{ item.attributes.addClass('oi-tags__item') }}>{{ item.content }}</li>
+    {% endfor %}
+  </ul>
+</div>

@@ -1,0 +1,40 @@
+{#
+/**
+ * @file
+ * Log-in page: a centred card without the site header, navigation or footer.
+ *
+ * Deliberately standalone, not an extension of page.html.twig.
+ *
+ * Regions used: page.top_header_logo (branding), page.highlighted
+ * (messages), page.content (the log-in form).
+ *
+ * No "Forgot your password?" link: noreqnewpass disables /user/password.
+ */
+#}
+<div class="layout-container flex min-h-screen flex-col items-center justify-center px-4 py-8 md:py-12">
+  <main id="main-content" tabindex="-1" class="w-full max-w-md">
+    <div class="login-card rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm md:p-8">
+      {% if page.top_header_logo %}
+        <div class="login__branding mb-6 flex justify-center">
+          {{ page.top_header_logo }}
+        </div>
+      {% endif %}
+      <h1 class="mb-6 text-center text-2xl">{{ 'Log in'|t }}</h1>
+      {{ page.highlighted }}
+      {{ page.content }}
+      <div class="login-card__links mt-6 border-t border-border pt-5 text-sm">
+        <p class="mb-0 text-muted-foreground">
+          {{ 'Need help or support? Visit'|t }}
+          <a class="text-link underline underline-offset-4 hover:text-link-hover" href="https://www.open-intranet.com?utm_source=open_intranet&amp;utm_medium=referral&amp;utm_campaign=login_support" target="_blank" rel="noopener noreferrer">www.open-intranet.com<span class="sr-only"> {{ '(opens in a new tab)'|t }}</span></a>
+        </p>
+      </div>
+    </div>
+  </main>
+  <aside class="mt-4 w-full max-w-md rounded-xl border border-border bg-card p-4 text-center shadow-sm" aria-label="{{ 'About Open Intranet'|t }}">
+    <p class="mb-2 text-sm text-muted-foreground">{{ 'Open Intranet is created and developed by'|t }}</p>
+    <a class="inline-block" href="https://www.droptica.com?utm_source=open_intranet&amp;utm_medium=referral&amp;utm_campaign=login_footer" target="_blank" rel="noopener noreferrer">
+      <img src="{{ base_path ~ directory }}/images/logo-droptica.svg" width="118" height="30" alt="Droptica" loading="lazy" />
+      <span class="sr-only">{{ '(opens in a new tab)'|t }}</span>
+    </a>
+  </aside>
+</div>

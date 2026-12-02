@@ -1,0 +1,52 @@
+{#
+/**
+ * @file
+ * Banner: background image under a dark overlay, heading, text, CTA.
+ *
+ * Contrast: white text over --foreground (navy-900) at >= 70% opacity stays
+ * >= 6.5:1 even over a pure white image; the gradient keeps >= 73% wherever
+ * the text column (max 36rem, left) can reach. Without an image the banner
+ * is a --primary surface (5.58:1).
+ */
+#}
+{% set has_image = image.src is not empty %}
+{% set level = heading_level in ['h2', 'h3'] ? heading_level : 'h2' %}
+{% set banner =
+  html_cva(
+    base: 'banner relative isolate flex min-h-64 items-center overflow-hidden rounded-xl text-primary-foreground md:min-h-80',
+    variants: {
+      image: {
+        yes: 'bg-foreground',
+        no: 'bg-primary'
+      }
+    }
+  )
+%}
+<section class="{{ banner.apply({image: has_image ? 'yes' : 'no'}) }}">
+  {% if has_image %}
+    <img
+      class="banner__image absolute inset-0 -z-10 size-full object-cover"
+      src="{{ image.src }}"
+      {% if image_srcset %}srcset="{{ image_srcset }}" sizes="(min-width: 90rem) 88rem, 100vw"{% endif %}
+      alt="{{ image.alt ?? '' }}"
+      {% if image.width %}width="{{ image.width }}"{% endif %}
+      {% if image.height %}height="{{ image.height }}"{% endif %}
+      {% if priority %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+      decoding="async"
+    />
+    <div class="banner__overlay absolute inset-0 -z-10 bg-foreground/75 md:bg-transparent md:bg-linear-to-r md:from-foreground/85 md:via-foreground/75 md:via-60% md:to-foreground/20" aria-hidden="true"></div>
+  {% endif %}
+  <div class="banner__body flex max-w-xl flex-col items-start gap-3 p-6 md:p-10">
+    <{{ level }} class="banner__heading m-0 text-2xl text-inherit md:text-3xl">{{ heading }}</{{ level }}>
+    {% if content is not empty %}
+      <div class="banner__text text-base md:text-lg">
+        {% block content %}
+          {{ content }}
+        {% endblock %}
+      </div>
+    {% endif %}
+    {% if cta_url and cta_label %}
+      <a class="button banner__cta mt-2" href="{{ cta_url }}">{{ cta_label }}</a>
+    {% endif %}
+  </div>
+</section>

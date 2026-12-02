@@ -1,0 +1,205 @@
+{#
+/**
+ * @file
+ * Document browser (openintranet_documents): breadcrumb, actions, search,
+ * list / grid switch, folders and documents.
+ *
+ * Plain values come from KnowledgeHooks::preprocessDocumentsBrowser():
+ * folder_items, document_items, can_add_folder, can_add_document. The list
+ * view is the default and works without JavaScript; the grid switch uses the
+ * module's Alpine component (documentBrowser) and stays hidden without it.
+ *
+ * Available variables:
+ * - current_folder: Current OiFolder entity or NULL for root.
+ * - breadcrumbs: OiFolder entities representing the path.
+ * - document_sources: Enabled sources (id, label, icon).
+ */
+#}
+{% set dialog_folder = {width: 600, title: (current_folder ? 'Add subfolder'|t : 'Add folder'|t)}|json_encode %}
+<div class="documents-browser" x-data="documentBrowser">
+  <nav class="documents-breadcrumb mb-4" aria-label="{{ 'Folder path'|t }}">
+    <ol class="m-0 flex list-none flex-wrap items-center gap-1 p-0 text-sm">
+      <li class="flex items-center gap-1">
+        {% if breadcrumbs %}
+          <a href="{{ path('openintranet_documents.browser') }}" class="inline-flex min-h-6 items-center gap-1 text-link underline-offset-2 hover:underline">
+            {{ icon('phosphor', 'folder-simple', {size: 16}) }}{{ 'Documents'|t }}
+          </a>
+        {% else %}
+          <span class="inline-flex items-center gap-1 font-semibold" aria-current="page">{{ icon('phosphor', 'folder-simple', {size: 16}) }}{{ 'Documents'|t }}</span>
+        {% endif %}
+      </li>
+      {% for folder in breadcrumbs %}
+        <li class="flex items-center gap-1">
+          <span class="text-muted-foreground">{{ icon('phosphor', 'caret-right', {size: 16}) }}</span>
+          {% if loop.last %}
+            <span class="font-semibold" aria-current="page">{{ folder.getName() }}</span>
+          {% else %}
+            <a href="{{ path('openintranet_documents.folder.view', {'oi_folder': folder.id()}) }}" class="inline-flex min-h-6 items-center text-link underline-offset-2 hover:underline">{{ folder.getName() }}</a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+
+  <div class="documents-toolbar mb-6 flex flex-col gap-3 rounded-lg bg-card p-4 shadow-xs md:flex-row md:items-end md:justify-between">
+    <div class="flex flex-wrap gap-2">
+      {% if can_add_folder %}
+        <a
+          href="{{ current_folder ? path('entity.oi_folder.add_modal_in_folder', {'parent': current_folder.id()}) : path('entity.oi_folder.add_modal') }}"
+          class="button button--secondary use-ajax"
+          data-dialog-type="modal"
+          data-dialog-options="{{ dialog_folder }}"
+        >{{ icon('phosphor', 'folder-plus', {size: 20}) }}{{ current_folder ? 'Add subfolder'|t : 'Add folder'|t }}</a>
+      {% endif %}
+      {% if can_add_document %}
+        {% for source in document_sources %}
+          <a
+            href="{{ current_folder ? path('entity.oi_document.add_modal_in_folder', {'folder': current_folder.id(), 'source_type': source.id}) : path('entity.oi_document.add_modal', {'source_type': source.id}) }}"
+            class="button use-ajax"
+            data-dialog-type="modal"
+            data-dialog-options="{{ {width: 700, title: source.label}|json_encode }}"
+          >{{ icon('phosphor', source.id == 'local_file' ? 'upload-simple' : 'link-simple', {size: 20}) }}{{ source.label }}</a>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <div class="flex flex-wrap items-end gap-2">
+      <form action="{{ path('openintranet_documents.search') }}" method="get" class="documents-search flex flex-1 items-end gap-2" role="search">
+        <div class="min-w-0 flex-1">
+          <label for="documents-search-q" class="sr-only">{{ 'Search documents'|t }}</label>
+          <input type="search" id="documents-search-q" name="q" placeholder="{{ 'Search documents'|t }}" class="md:w-64">
+        </div>
+        <button type="submit" class="button button--secondary px-3">
+          {{ icon('phosphor', 'magnifying-glass', {size: 20}) }}
+          <span class="sr-only">{{ 'Search'|t }}</span>
+        </button>
+      </form>
+      <div class="documents-view-toggle flex gap-1" role="group" aria-label="{{ 'View'|t }}" hidden x-bind:hidden="false">
+        <button type="button" class="button button--ghost px-3" x-on:click="setView('list')" x-bind:aria-pressed="isListView().toString()" aria-pressed="true">
+          {{ icon('phosphor', 'rows', {size: 20}) }}<span class="sr-only">{{ 'List view'|t }}</span>
+        </button>
+        <button type="button" class="button button--ghost px-3" x-on:click="setView('grid')" x-bind:aria-pressed="isGridView().toString()" aria-pressed="false">
+          {{ icon('phosphor', 'squares-four', {size: 20}) }}<span class="sr-only">{{ 'Grid view'|t }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {% if folder_items %}
+    <section class="documents-section mb-8" aria-labelledby="documents-folders-title">
+      <h2 id="documents-folders-title" class="text-xl">{{ 'Folders'|t }}</h2>
+      <ul class="documents-grid m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-4" x-show="isGridView()" style="display: none">
+        {% for folder in folder_items %}
+          <li class="relative flex flex-col items-center gap-2 rounded-lg bg-card p-4 text-center shadow-xs hover:shadow-md">
+            <span class="text-primary-ink">{{ icon('phosphor', 'folder', {size: 40}) }}</span>
+            <a href="{{ folder.url }}" class="font-semibold text-foreground no-underline after:absolute after:inset-0 after:rounded-lg after:content-[''] hover:underline">{{ folder.name }}</a>
+            <span class="text-sm text-muted-foreground">{{ 'Folders: @folders, documents: @documents'|t({'@folders': folder.folders, '@documents': folder.documents}) }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="table-scroll relative overflow-x-auto rounded-lg bg-card shadow-xs" x-show="isListView()" role="region" tabindex="0" aria-labelledby="documents-folders-title">
+        <table class="documents-table mb-0">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Name'|t }}</th>
+              <th scope="col">{{ 'Contents'|t }}</th>
+              <th scope="col">{{ 'Updated'|t }}</th>
+              <th scope="col"><span class="sr-only">{{ 'Actions'|t }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for folder in folder_items %}
+              <tr>
+                <td>
+                  <a href="{{ folder.url }}" class="documents-table__name inline-flex min-h-6 items-center gap-2 font-semibold">
+                    <span class="text-primary-ink">{{ icon('phosphor', 'folder', {size: 20}) }}</span>{{ folder.name }}
+                  </a>
+                </td>
+                <td class="text-muted-foreground">
+                  {% if folder.folders or folder.documents %}
+                    {{ 'Folders: @folders, documents: @documents'|t({'@folders': folder.folders, '@documents': folder.documents}) }}
+                  {% else %}
+                    {{ 'Empty'|t }}
+                  {% endif %}
+                </td>
+                <td class="whitespace-nowrap text-muted-foreground">{% if folder.changed %}<time datetime="{{ folder.changed_iso }}">{{ folder.changed }}</time>{% endif %}</td>
+                <td class="text-end">
+                  {% if folder.edit_url %}
+                    <a href="{{ folder.edit_url }}" class="button button--ghost button--small use-ajax" data-dialog-type="modal" data-dialog-options="{{ {width: 600, title: 'Edit folder'|t}|json_encode }}">
+                      {{ icon('phosphor', 'pencil-simple', {size: 16}) }}<span class="sr-only">{{ 'Edit folder @name'|t({'@name': folder.name}) }}</span>
+                    </a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if document_items %}
+    <section class="documents-section mb-8" aria-labelledby="documents-files-title">
+      <h2 id="documents-files-title" class="text-xl">{{ 'Documents'|t }}</h2>
+      <ul class="documents-grid m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3" x-show="isGridView()" style="display: none">
+        {% for document in document_items %}
+          <li class="flex items-start gap-3 rounded-lg bg-card p-4 shadow-xs">
+            <span class="text-primary-ink">{{ icon('phosphor', document.icon, {size: 32}) }}</span>
+            <div class="min-w-0 flex-1">
+              <a href="{{ document.url }}" class="font-semibold wrap-anywhere text-foreground underline-offset-2 hover:underline">{{ document.title }}</a>
+              <p class="mb-0 text-sm text-muted-foreground">{{ document.type }}{% if document.size %} · {{ document.size }}{% endif %}</p>
+            </div>
+            <a href="{{ document.download_url }}" class="button button--ghost button--small px-2">
+              {{ icon('phosphor', 'download-simple', {size: 20}) }}<span class="sr-only">{{ 'Download @title (@type@size)'|t({'@title': document.title, '@type': document.type, '@size': document.size ? ', ' ~ document.size : ''}) }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="table-scroll relative overflow-x-auto rounded-lg bg-card shadow-xs" x-show="isListView()" role="region" tabindex="0" aria-labelledby="documents-files-title">
+        <table class="documents-table mb-0">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Title'|t }}</th>
+              <th scope="col">{{ 'Type'|t }}</th>
+              <th scope="col">{{ 'Updated'|t }}</th>
+              <th scope="col"><span class="sr-only">{{ 'Actions'|t }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for document in document_items %}
+              <tr>
+                <td>
+                  <a href="{{ document.url }}" class="documents-table__name inline-flex min-h-6 items-start gap-2 font-semibold">
+                    <span class="mt-0.5 text-primary-ink">{{ icon('phosphor', document.icon, {size: 20}) }}</span><span class="wrap-anywhere">{{ document.title }}</span>
+                  </a>
+                  {% if document.filename %}
+                    <span class="block ps-7 text-sm text-muted-foreground wrap-anywhere">{{ document.filename }}</span>
+                  {% endif %}
+                </td>
+                <td class="whitespace-nowrap text-muted-foreground">{{ document.type }}{% if document.size %}<br>{{ document.size }}{% endif %}</td>
+                <td class="whitespace-nowrap text-muted-foreground">{% if document.changed %}<time datetime="{{ document.changed_iso }}">{{ document.changed }}</time>{% endif %}</td>
+                <td class="whitespace-nowrap text-end">
+                  <a href="{{ document.download_url }}" class="button button--ghost button--small px-2">
+                    {{ icon('phosphor', 'download-simple', {size: 16}) }}<span class="sr-only">{{ 'Download @title (@type@size)'|t({'@title': document.title, '@type': document.type, '@size': document.size ? ', ' ~ document.size : ''}) }}</span>
+                  </a>
+                  {% if document.edit_url %}
+                    <a href="{{ document.edit_url }}" class="button button--ghost button--small px-2 use-ajax" data-dialog-type="modal" data-dialog-options="{{ {width: 700, title: 'Edit document'|t}|json_encode }}">
+                      {{ icon('phosphor', 'pencil-simple', {size: 16}) }}<span class="sr-only">{{ 'Edit document @title'|t({'@title': document.title}) }}</span>
+                    </a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if not folder_items and not document_items %}
+    <div class="documents-empty flex flex-col items-center gap-3 rounded-lg bg-card px-6 py-10 text-center text-muted-foreground shadow-xs">
+      {{ icon('phosphor', 'folder-simple', {size: 48}) }}
+      <p class="mb-0">{{ 'No folders or documents in this location.'|t }}</p>
+    </div>
+  {% endif %}
+</div>

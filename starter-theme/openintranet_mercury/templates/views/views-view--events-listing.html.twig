@@ -1,0 +1,43 @@
+{#
+/**
+ * @file
+ * Events listing (upcoming / archived): view switcher, then the event cards.
+ *
+ * @see template_preprocess_views_view()
+ */
+#}
+{% set classes = [
+  'view',
+  'view-' ~ (id|clean_class),
+  'view-id-' ~ id,
+  'view-display-id-' ~ display_id,
+  dom_id ? 'js-view-dom-id-' ~ dom_id,
+] %}
+<div{{ attributes.addClass(classes) }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  {{ include('@openintranet_mercury/includes/events-tabs.html.twig', {active_tab: display_id == 'page_archived' ? 'archived' : 'upcoming'}, with_context: false) }}
+  {% if header %}
+    <div class="view-header">{{ header }}</div>
+  {% endif %}
+  {% if exposed %}
+    <div class="view-filters mb-4">{{ exposed }}</div>
+  {% endif %}
+  {% if rows %}
+    <div class="view-content flex flex-col gap-4">
+      {{ rows }}
+    </div>
+  {% else %}
+    <div class="view-empty rounded-lg bg-card p-6 text-muted-foreground shadow-xs">
+      {% if empty %}
+        {{ empty }}
+      {% else %}
+        <p class="mb-0">{{ display_id == 'page_archived' ? 'There are no past events.'|t : 'There are no upcoming events.'|t }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+  {{ pager }}
+  {% if footer %}
+    <div class="view-footer">{{ footer }}</div>
+  {% endif %}
+</div>

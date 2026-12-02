@@ -1,0 +1,48 @@
+{#
+/**
+ * @file
+ * Switch between the event listings (upcoming, archived, calendar).
+ *
+ * Included by views-view--events-listing.html.twig and
+ * views-view--events-calendar.html.twig with:
+ * - active_tab: 'upcoming', 'archived' or 'calendar'.
+ */
+#}
+{% set tabs = [
+  {key: 'upcoming', label: 'Upcoming'|t, route: 'view.events_listing.page_upcoming', icon: 'calendar-dots'},
+  {key: 'archived', label: 'Archived'|t, route: 'view.events_listing.page_archived', icon: 'archive'},
+  {key: 'calendar', label: 'Calendar'|t, route: 'view.events_calendar.page_1', icon: 'calendar-blank'},
+] %}
+{% set tab_link =
+  html_cva(
+    base: [
+      'flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1',
+      'sm:flex-row sm:gap-2 sm:px-4',
+      'text-sm font-semibold no-underline md:text-base'
+    ],
+    variants: {
+      current: {
+        yes: 'bg-card text-primary-ink shadow-xs',
+        no: 'text-muted-foreground hover:bg-card/60 hover:text-foreground'
+      }
+    }
+  )
+%}
+<nav class="events-tabs mb-6" aria-label="{{ 'Event views'|t }}">
+  <ul class="flex w-full gap-1 rounded-lg bg-muted p-1 sm:inline-flex sm:w-auto">
+    {% for tab in tabs %}
+      {% set is_current = tab.key == active_tab %}
+      {# Below sm the icon sits above the label: three tabs fit 320px (1.4.10). #}
+      <li class="min-w-0 flex-1 sm:flex-none">
+        <a
+          href="{{ path(tab.route) }}"
+          class="{{ tab_link.apply({current: is_current ? 'yes' : 'no'}) }}"
+          {% if is_current %}aria-current="page"{% endif %}
+        >
+          {{ icon('phosphor', tab.icon, {size: 20}) }}
+          {{ tab.label }}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>
