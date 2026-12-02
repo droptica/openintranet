@@ -340,15 +340,18 @@
 /* frontend_editing "Off / On" toggle (module css/ui_toggle.css, unlayered, so
    this rule is unlayered too and wins by specificity). The module paints white
    text on its primary colour setting (169,169,169: 1.6:1 off at 60% alpha,
-   2.4:1 on). Theme tokens instead: off = muted-foreground (white 7.61:1),
-   on = primary (primary-foreground 5.58:1). */
+   2.4:1 on). Theme tokens instead, each fill with its own text colour (a
+   light brand switches --primary-foreground to navy): off = muted-foreground
+   + on-dark (white 7.61:1), on = primary + primary-foreground (>= 4.5:1 in
+   every scheme). */
 .frontend-editing-toggle a.frontend-editing-toggle-link {
   background: var(--muted-foreground);
-  color: var(--primary-foreground);
+  color: var(--on-dark);
 }
 
 .frontend-editing-toggle a.frontend-editing-toggle-link.frontend-editing--enabled {
   background: var(--primary);
+  color: var(--primary-foreground);
 }
 
 .frontend-editing-toggle a.frontend-editing-toggle-link:focus-visible {

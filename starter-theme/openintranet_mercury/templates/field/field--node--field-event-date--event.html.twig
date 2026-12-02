@@ -16,12 +16,12 @@
   'field--type-' ~ (field_type|clean_class),
   'field--label-' ~ label_display,
 ] %}
-<div{{ attributes.addClass(classes) }}>
+<div {{ attributes.addClass(classes) }}>
   {% if not label_hidden %}
-    <div{{ title_attributes.addClass('field__label', label_display == 'visually_hidden' ? 'sr-only' : 'font-semibold') }}>{{ label }}</div>
+    <div {{ title_attributes.addClass('field__label', label_display == 'visually_hidden' ? 'sr-only' : 'font-semibold') }}>{{ label }}</div>
   {% endif %}
   {% for item in items %}
-    <div{{ item.attributes.addClass('field__item') }}>
+    <div {{ item.attributes.addClass('field__item') }}>
       {% if item.single_day %}
         <time datetime="{{ item.single_day.start_datetime }}">{{ item.single_day.date }}, {{ item.single_day.start }}</time>&ndash;<time datetime="{{ item.single_day.end_datetime }}">{{ item.single_day.end }}</time>
       {% else %}

@@ -30,3 +30,122 @@
     forced-color-adjust: none;
   }
 }
+
+/* Live preview of the colour being picked (ThemeHooks / ColorPreview). The
+   sample card is painted with the computed tokens, scoped to the card as
+   --p-* custom properties. */
+.oi-color-preview {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 0.5rem;
+  max-inline-size: 48rem;
+}
+
+.oi-color-preview__title {
+  margin-block: 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+.oi-color-preview ul.oi-color-preview__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.oi-color-preview__swatches li {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+}
+
+.oi-color-preview__swatches code {
+  font-size: 0.875em;
+}
+
+.oi-color-preview__error {
+  font-weight: 600;
+}
+
+.oi-color-preview__saved {
+  margin-block: 0.75rem 0;
+  font-size: 0.875rem;
+}
+
+.oi-preview-card {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--p-page);
+  color: #0e1930;
+}
+
+.oi-preview-card__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.oi-preview-card__button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--p-500);
+  color: var(--p-on);
+  font-weight: 600;
+}
+
+.oi-preview-card__button--hover {
+  background: var(--p-600);
+}
+
+.oi-preview-card__button--focus {
+  outline: 2px solid var(--p-ring);
+  outline-offset: 2px;
+}
+
+.oi-preview-card__surface,
+.oi-preview-card__soft,
+.oi-preview-card__highlight {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+}
+
+.oi-preview-card__surface {
+  background: #ffffff;
+}
+
+.oi-preview-card__soft {
+  background: var(--p-50);
+}
+
+.oi-preview-card__highlight {
+  background: var(--p-100);
+}
+
+.oi-preview-card__link {
+  color: var(--p-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.oi-preview-card__ink {
+  color: var(--p-ink);
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  .oi-preview-card,
+  .oi-preview-card * {
+    forced-color-adjust: none;
+  }
+}

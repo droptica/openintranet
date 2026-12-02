@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Drupal\openintranet_mercury\Hook;
 
 use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Entity\Entity\EntityViewDisplay;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -44,7 +46,11 @@ final class PeopleHooks {
    *
    * Display name, initials, picture, position and contact data as plain
    * values. Every value respects field and entity access, and the access
-   * results are added as cacheable dependencies.
+   * results are added as cacheable dependencies. Field values are given only
+   * when the field is shown in the view mode's display (Manage display), as
+   * the old theme's content-based templates did; the name is always given
+   * (it is the person's display name) and the e-mail address follows core's
+   * "view user email addresses" permission.
    */
   #[Hook('preprocess_user')]
   public function preprocessUser(array &$variables): void {
@@ -53,9 +59,14 @@ final class PeopleHooks {
       return;
     }
     $this->renderer->addCacheableDependency($variables, $account);
+    $display = EntityViewDisplay::collectRenderDisplay($account, (string) ($variables['elements']['#view_mode'] ?? 'full'));
+    $this->renderer->addCacheableDependency($variables, $display);
+    $shown = static fn (string $field_name): bool => $display->getComponent($field_name) !== NULL;
 
-    $name_parts = $this->userNameParts($account);
-    $display_name = $this->userFullName($account);
+    $name_cacheability = new CacheableMetadata();
+    $name_parts = $this->userNameParts($account, $name_cacheability);
+    $display_name = $this->userFullName($account, $name_cacheability);
+    $this->renderer->addCacheableDependency($variables, $name_cacheability);
     $variables['profile_display_name'] = $display_name;
     $initials = implode('', array_map(static fn (string $part): string => mb_substr($part, 0, 1), $name_parts));
     $variables['profile_initials'] = mb_strtoupper($initials !== '' ? $initials : mb_substr($display_name, 0, 1));
@@ -64,13 +75,13 @@ final class PeopleHooks {
     // Core's 'view user email addresses' permission, or the account owner.
     $variables['profile_email'] = $this->fieldAccess($variables, $account, 'mail') ? $account->getEmail() : NULL;
 
-    $variables['profile_picture'] = $this->picture($variables, $account);
-    $variables['profile_position'] = $this->fieldAccess($variables, $account, 'field_name')
+    $variables['profile_picture'] = $shown('user_picture') ? $this->picture($variables, $account) : NULL;
+    $variables['profile_position'] = $shown('field_name') && $this->fieldAccess($variables, $account, 'field_name')
       ? trim((string) $account->get('field_name')->value) ?: NULL
       : NULL;
 
     $variables['profile_phone'] = NULL;
-    if ($this->fieldAccess($variables, $account, 'field_phone')) {
+    if ($shown('field_phone') && $this->fieldAccess($variables, $account, 'field_phone')) {
       $phone = trim((string) $account->get('field_phone')->value);
       if ($phone !== '') {
         $variables['profile_phone'] = [
@@ -80,21 +91,23 @@ final class PeopleHooks {
       }
     }
 
-    $variables['profile_department'] = $this->referenceLabel($variables, $account, 'field_department');
-    $variables['profile_office'] = $this->referenceLabel($variables, $account, 'field_office');
+    $variables['profile_department'] = $shown('field_department') ? $this->referenceLabel($variables, $account, 'field_department') : NULL;
+    $variables['profile_office'] = $shown('field_office') ? $this->referenceLabel($variables, $account, 'field_office') : NULL;
 
     $variables['profile_manager'] = NULL;
-    if ($this->fieldAccess($variables, $account, 'field_manager')) {
+    if ($shown('field_manager') && $this->fieldAccess($variables, $account, 'field_manager')) {
       $manager = $account->get('field_manager')->entity;
       if ($manager instanceof UserInterface) {
         $access = $manager->access('view', NULL, TRUE);
         $this->renderer->addCacheableDependency($variables, $access);
         $this->renderer->addCacheableDependency($variables, $manager);
         if ($access->isAllowed()) {
+          $manager_cacheability = new CacheableMetadata();
           $variables['profile_manager'] = [
-            'name' => $this->userFullName($manager),
+            'name' => $this->userFullName($manager, $manager_cacheability),
             'url' => $manager->toUrl()->toString(),
           ];
+          $this->renderer->addCacheableDependency($variables, $manager_cacheability);
         }
       }
     }
@@ -112,11 +125,13 @@ final class PeopleHooks {
     if (!$account instanceof UserInterface || $account->isAnonymous()) {
       return;
     }
-    $parts = $this->userNameParts($account);
+    $cacheability = new CacheableMetadata();
+    $parts = $this->userNameParts($account, $cacheability);
     if ($parts) {
       $variables['name'] = implode(' ', $parts);
     }
     $this->renderer->addCacheableDependency($variables, $account);
+    $this->renderer->addCacheableDependency($variables, $cacheability);
   }
 
   /**
@@ -141,6 +156,7 @@ final class PeopleHooks {
     }
     $form['#attributes']['class'][] = 'directory-filters';
     $form['#attributes']['role'] = 'search';
+    $form['#attributes']['aria-label'] = $this->t('Filter people');
   }
 
   /**
@@ -165,14 +181,16 @@ final class PeopleHooks {
       }
       $this->renderer->addCacheableDependency($variables, $account);
       $id = (int) $account->id();
-      $position = $account->hasField('field_name') ? trim((string) $account->get('field_name')->value) : '';
+      $position = $this->fieldAccess($variables, $account, 'field_name') ? trim((string) $account->get('field_name')->value) : '';
+      $name_cacheability = new CacheableMetadata();
       $people[$id] = [
-        'name' => $this->userFullName($account),
+        'name' => $this->userFullName($account, $name_cacheability),
         'url' => $account->toUrl()->toString(),
         'position' => $position !== '' ? $position : NULL,
         'children' => [],
       ];
-      $manager_id = $account->hasField('field_manager') ? (int) $account->get('field_manager')->target_id : 0;
+      $this->renderer->addCacheableDependency($variables, $name_cacheability);
+      $manager_id = $this->fieldAccess($variables, $account, 'field_manager') ? (int) $account->get('field_manager')->target_id : 0;
       $children[$manager_id !== $id ? $manager_id : 0][] = $id;
     }
 

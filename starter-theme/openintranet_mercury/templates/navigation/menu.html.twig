@@ -66,13 +66,6 @@
         ] %}
 
         <li {{ item.attributes.addClass(item_classes) }}>
-          {#
-          A unique HTML ID should be used, but that isn't available through
-          Twig yet, so the |clean_id filter is used for now.
-          @see https://www.drupal.org/project/drupal/issues/3115445
-          #}
-          {% set aria_id = (item.title ~ '-submenu-' ~ loop.index)|clean_id %}
-
           {% if menu_item_type == 'nolink' %}
             <span class="flex flex-row items-center menu__link menu__link--nolink menu__link--level-{{ menu_level + 1 }}">{{ item.title }}</span>
           {% else %}

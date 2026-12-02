@@ -6,7 +6,7 @@
  * Set as #theme_wrappers by ShellBlockTrait::alterHeaderSearchForm().
  */
 #}
-<button{{ attributes.addClass('header-search__submit')|without('value') }}>
+<button {{ attributes.addClass('header-search__submit')|without('value') }}>
   {{ icon('phosphor', 'magnifying-glass', {size: 20}) }}
   <span class="visually-hidden">{{ attributes.value }}</span>
 </button>{{ children }}

@@ -21,8 +21,8 @@ use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\node\NodeInterface;
+use Drupal\openintranet_mercury\ColorScheme\ColorPreview;
 use Drupal\openintranet_mercury\ColorScheme\ColorTokens;
-use Drupal\openintranet_mercury\RenderCallbacks;
 use Drupal\taxonomy\TermInterface;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -39,19 +39,13 @@ final class ThemeHooks {
   use UserNameTrait;
 
   /**
-   * Built-in colour schemes: id => swatches of the settings form preview.
+   * Colour scheme ids.
    *
-   * Swatches repeat --oi-brand-500, --oi-brand-600, --oi-brand-100 and
-   * --oi-page of the scheme in src/theme.css; "custom" is computed by
-   * ColorTokens. Keep in sync with theme.css and the config schema Choice.
+   * Built-in tokens: ColorTokens::PRESETS (and src/theme.css); "custom" is
+   * computed by ColorTokens::fromHex(). Keep in sync with the config schema
+   * Choice.
    */
-  public const COLOR_SCHEMES = [
-    'openintranet' => ['#3d50fd', '#313eb8', '#dee1fc', '#f0f3fa'],
-    'teal' => ['#0f766e', '#115e59', '#cff0ea', '#eef5f4'],
-    'violet' => ['#6d28d9', '#5b21b6', '#e9e3fd', '#f4f2fa'],
-    'graphite' => ['#475569', '#334155', '#e2e8f0', '#f1f3f6'],
-    'custom' => [],
-  ];
+  public const COLOR_SCHEMES = ['openintranet', 'teal', 'violet', 'graphite', 'custom'];
 
   public const DEFAULT_COLOR_SCHEME = 'openintranet';
 
@@ -70,14 +64,6 @@ final class ThemeHooks {
     #[Autowire(param: 'app.root')]
     protected string $appRoot,
   ) {}
-
-  /**
-   * Implements hook_element_info_alter().
-   */
-  #[Hook('element_info_alter')]
-  public function alterElementInfo(array &$info): void {
-    $info['component']['#pre_render'][] = [RenderCallbacks::class, 'preRenderComponent'];
-  }
 
   /**
    * Implements hook_library_info_alter().
@@ -121,7 +107,7 @@ final class ThemeHooks {
     ];
     $this->moduleHandler->alter('openintranet_mercury_color_scheme', $scheme, $this->currentUser, $cacheability);
 
-    $id = is_string($scheme['id'] ?? NULL) && isset(self::COLOR_SCHEMES[$scheme['id']]) ? $scheme['id'] : self::DEFAULT_COLOR_SCHEME;
+    $id = is_string($scheme['id'] ?? NULL) && in_array($scheme['id'], self::COLOR_SCHEMES, TRUE) ? $scheme['id'] : self::DEFAULT_COLOR_SCHEME;
     $custom_color = ColorTokens::normalize((string) ($scheme['custom_color'] ?? '')) ?? '';
     if ($id === 'custom' && $custom_color === '') {
       $id = self::DEFAULT_COLOR_SCHEME;
@@ -131,6 +117,11 @@ final class ThemeHooks {
 
   /**
    * Implements hook_form_FORM_ID_alter() for system_theme_settings.
+   *
+   * Scheme radios, colour picker + hex field and a live preview: changing
+   * any of them asks the server (Ajax, ColorTokens) for the tokens of the
+   * colour being picked; the saved colour is shown as a note. Without
+   * JavaScript the "Preview colours" button rebuilds the form instead.
    */
   #[Hook('form_system_theme_settings_alter')]
   public function themeSettingsFormAlter(array &$form, FormStateInterface $form_state): void {
@@ -140,8 +131,11 @@ final class ThemeHooks {
     }
     $config = $this->configFactory->get('openintranet_mercury.settings');
     $current = (string) ($config->get('color_scheme') ?? self::DEFAULT_COLOR_SCHEME);
-    $custom_color = ColorTokens::normalize((string) $config->get('custom_color')) ?? self::COLOR_SCHEMES[self::DEFAULT_COLOR_SCHEME][0];
+    $current = in_array($current, self::COLOR_SCHEMES, TRUE) ? $current : self::DEFAULT_COLOR_SCHEME;
+    $saved_color = ColorTokens::normalize((string) $config->get('custom_color')) ?? '';
+    $custom_color = $saved_color ?: ColorTokens::PRESETS[self::DEFAULT_COLOR_SCHEME]['oi-brand-500'];
     $custom = ColorTokens::fromHex($custom_color);
+    $labels = self::colorSchemeLabels();
 
     $form['openintranet_mercury_colors'] = [
       '#type' => 'details',
@@ -161,25 +155,20 @@ final class ThemeHooks {
       '#type' => 'radios',
       '#title' => $this->t('Colour scheme'),
       '#description' => $this->t('Applies to the whole site for every visitor, on the next page load. Colours that change: buttons, links, focus ring, highlights, footer and the page background tint.'),
-      '#default_value' => isset(self::COLOR_SCHEMES[$current]) ? $current : self::DEFAULT_COLOR_SCHEME,
-      '#options' => [
-        'openintranet' => $this->t('Open Intranet'),
-        'teal' => $this->t('Teal'),
-        'violet' => $this->t('Violet'),
-        'graphite' => $this->t('Graphite'),
-        'custom' => $this->t('Custom colour'),
-      ],
+      '#default_value' => $current,
+      '#options' => $labels,
+      '#attributes' => ['data-oi-color-scheme' => ''],
     ];
-    $custom_swatches = [
-      $custom['tokens']['oi-brand-500'],
-      $custom['tokens']['oi-brand-600'],
-      $custom['tokens']['oi-brand-100'],
-      $custom['tokens']['oi-page'],
-    ];
-    foreach (self::COLOR_SCHEMES as $id => $swatches) {
+    foreach (self::COLOR_SCHEMES as $id) {
+      $tokens = $id === 'custom' ? $custom['tokens'] : ColorTokens::PRESETS[$id];
       $form['openintranet_mercury_colors']['color_scheme'][$id]['#description'] = [
         'text' => ['#markup' => $descriptions[$id]],
-        'swatches' => $this->colorSwatches($id === 'custom' ? $custom_swatches : $swatches),
+        'swatches' => $this->colorSwatches([
+          $tokens['oi-brand-500'],
+          $tokens['oi-brand-600'],
+          $tokens['oi-brand-100'],
+          $tokens['oi-page'],
+        ]),
       ];
     }
 
@@ -200,24 +189,48 @@ final class ThemeHooks {
     $form['openintranet_mercury_colors']['custom']['custom_color'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Brand colour (hex)'),
-      '#description' => $this->t('Six-digit hex code, e.g. #0f766e.'),
+      '#description' => $this->t('Six-digit hex code, e.g. #0f766e. The preview below follows as you type.'),
       '#default_value' => $custom_color,
       '#size' => 9,
       '#maxlength' => 7,
       '#attributes' => ['data-oi-color-hex' => '', 'spellcheck' => 'false', 'autocomplete' => 'off'],
     ];
-    $ratios = [];
-    foreach ($this->colorRatioLabels() as $key => $label) {
-      $ratios[] = $this->t('@label: @ratio:1', [
-        '@label' => $label,
-        '@ratio' => number_format($custom['ratios'][$key], 2),
-      ]);
-    }
-    $form['openintranet_mercury_colors']['custom']['custom_color_preview'] = [
-      '#type' => 'item',
-      '#title' => $this->t('Saved custom colour @hex: computed contrast', ['@hex' => $custom_color]),
-      'swatches' => $this->colorSwatches($custom_swatches),
-      'ratios' => ['#theme' => 'item_list', '#items' => $ratios],
+
+    // Preview of the submitted values (Ajax or the no-JS button), else of
+    // the saved ones.
+    $input = $form_state->getUserInput();
+    $scheme = is_string($input['color_scheme'] ?? NULL) && in_array($input['color_scheme'], self::COLOR_SCHEMES, TRUE) ? $input['color_scheme'] : $current;
+    $hex = isset($input['custom_color']) || isset($input['custom_color_picker'])
+      ? ColorPreview::submittedColor($input, $saved_color)
+      : $custom_color;
+    $saved = ['id' => $current, 'label' => $labels[$current], 'custom_color' => $saved_color];
+    $form['openintranet_mercury_colors']['preview_update'] = [
+      '#type' => 'button',
+      '#value' => $this->t('Preview colours'),
+      '#name' => 'oi_color_preview',
+      // A preview never saves and never reports form errors: an invalid hex
+      // code is explained inside the preview.
+      '#limit_validation_errors' => [],
+      '#ajax' => [
+        'callback' => [self::class, 'colorPreviewAjax'],
+        'wrapper' => ColorPreview::WRAPPER_ID,
+        'method' => 'html',
+        // Fired by lib/color-scheme-form.js (debounced input, radios,
+        // picker, Enter in the hex field); a click is the no-JS fallback.
+        'event' => 'oi-color-preview',
+        'progress' => ['type' => 'none'],
+        'disable-refocus' => TRUE,
+      ],
+      '#attributes' => ['class' => ['js-hide'], 'data-oi-color-preview-update' => ''],
+    ];
+    $form['openintranet_mercury_colors']['preview'] = [
+      '#type' => 'container',
+      '#attributes' => [
+        'id' => ColorPreview::WRAPPER_ID,
+        'class' => ['oi-color-preview'],
+        'aria-live' => 'polite',
+      ],
+      'content' => ColorPreview::build($scheme, $hex, $saved, $labels),
     ];
 
     $form['#validate'][] = [self::class, 'validateColorScheme'];
@@ -225,25 +238,68 @@ final class ThemeHooks {
   }
 
   /**
+   * Ajax callback of the colour preview: the content of the live region.
+   *
+   * Built from the raw input, so it never depends on validation or on what
+   * the rebuilt form kept.
+   */
+  public static function colorPreviewAjax(array &$form, FormStateInterface $form_state): array {
+    $config = \Drupal::config('openintranet_mercury.settings');
+    $labels = self::colorSchemeLabels();
+    $current = (string) ($config->get('color_scheme') ?? self::DEFAULT_COLOR_SCHEME);
+    $current = in_array($current, self::COLOR_SCHEMES, TRUE) ? $current : self::DEFAULT_COLOR_SCHEME;
+    $saved_color = ColorTokens::normalize((string) $config->get('custom_color')) ?? '';
+    $input = $form_state->getUserInput();
+    $scheme = is_string($input['color_scheme'] ?? NULL) && in_array($input['color_scheme'], self::COLOR_SCHEMES, TRUE) ? $input['color_scheme'] : $current;
+    return ColorPreview::build(
+      $scheme,
+      ColorPreview::submittedColor($input, $saved_color),
+      ['id' => $current, 'label' => $labels[$current], 'custom_color' => $saved_color],
+      $labels,
+    );
+  }
+
+  /**
+   * Labels of the colour schemes.
+   *
+   * @return array<string, \Drupal\Core\StringTranslation\TranslatableMarkup>
+   *   Scheme id => label.
+   */
+  protected static function colorSchemeLabels(): array {
+    return [
+      'openintranet' => new TranslatableMarkup('Open Intranet'),
+      'teal' => new TranslatableMarkup('Teal'),
+      'violet' => new TranslatableMarkup('Violet'),
+      'graphite' => new TranslatableMarkup('Graphite'),
+      'custom' => new TranslatableMarkup('Custom colour'),
+    ];
+  }
+
+  /**
    * Form validation: the custom colour must be #rrggbb.
    *
-   * The text field wins when it was changed, else the colour picker (which
-   * is the only control without JavaScript sync). The picker and preview
-   * values are never saved.
+   * Only when "Custom colour" is selected: the hex field is hidden for the
+   * other schemes, so an error there could not be fixed. Then the saved
+   * colour is kept. The text field wins when it was changed, else the colour
+   * picker (the only control without JavaScript sync). The picker and the
+   * preview controls are never saved.
    */
   public static function validateColorScheme(array &$form, FormStateInterface $form_state): void {
     $saved = (string) ($form['openintranet_mercury_colors']['custom']['custom_color']['#default_value'] ?? '');
-    $text = trim((string) $form_state->getValue('custom_color'));
-    $picker = ColorTokens::normalize((string) $form_state->getValue('custom_color_picker'));
+    $value = ColorPreview::submittedColor([
+      'custom_color' => $form_state->getValue('custom_color'),
+      'custom_color_picker' => $form_state->getValue('custom_color_picker'),
+    ], $saved);
     // Helper controls, not settings: keep them out of the saved config.
-    $form_state->unsetValue('custom_color_picker');
-    $form_state->unsetValue('custom_color_preview');
-
-    $value = $text;
-    if (($text === '' || strtolower($text) === $saved) && $picker !== NULL) {
-      $value = $picker;
+    foreach (['custom_color_picker', 'custom_color_preview', 'oi_color_preview', 'preview_update'] as $key) {
+      $form_state->unsetValue($key);
     }
+
     $normalized = ColorTokens::normalize($value);
+    if ($form_state->getValue('color_scheme') !== 'custom') {
+      $form_state->setValue('custom_color', $normalized ?? (ColorTokens::normalize($saved) ?? ''));
+      return;
+    }
     if ($normalized === NULL) {
       $form_state->setErrorByName('custom_color', new TranslatableMarkup('The brand colour must be a six-digit hex code such as #0f766e.'));
       return;
@@ -269,18 +325,7 @@ final class ThemeHooks {
       '@link' => number_format(min($result['ratios']['ink on card'], $result['ratios']['ink on background']), 2),
       '@ring' => number_format(min($result['ratios']['ring on card'], $result['ratios']['ring on background']), 2),
     ]));
-    foreach ($result['adjustments'] as $adjustment) {
-      $args = [
-        '@from' => $adjustment['from'],
-        '@to' => $adjustment['to'],
-        '@ratio' => number_format($adjustment['ratio'], 2),
-      ];
-      $message = match ($adjustment['token'] . ':' . $adjustment['reason']) {
-        'primary:darkened' => new TranslatableMarkup('Button colour darkened from @from to @to so white text reaches @ratio:1.', $args),
-        'primary:lightened' => new TranslatableMarkup('Button colour lightened from @from to @to so dark text reaches @ratio:1.', $args),
-        'ring:ink' => new TranslatableMarkup('@from is too light for a focus ring on white: the ring uses @to (@ratio:1).', $args),
-        default => new TranslatableMarkup('Link and text colour darkened from @from to @to to reach @ratio:1 on light surfaces.', $args),
-      };
+    foreach (ColorPreview::adjustmentMessages($result['adjustments']) as $message) {
       $messenger->addWarning($message);
     }
   }
@@ -311,24 +356,6 @@ final class ThemeHooks {
   }
 
   /**
-   * Labels of the contrast pairs shown for a custom colour.
-   *
-   * @return array<string, \Drupal\Core\StringTranslation\TranslatableMarkup>
-   *   ColorTokens ratio key => label.
-   */
-  protected function colorRatioLabels(): array {
-    return [
-      'primary-foreground on primary' => $this->t('Button text on the button colour'),
-      'primary-foreground on primary-hover' => $this->t('Button text on the hover colour'),
-      'ink on card' => $this->t('Links on white'),
-      'ink on background' => $this->t('Links on the page background'),
-      'ink on accent' => $this->t('Brand text on highlights'),
-      'ring on card' => $this->t('Focus ring on white'),
-      'ring on background' => $this->t('Focus ring on the page background'),
-    ];
-  }
-
-  /**
    * Implements template_preprocess_image_widget().
    */
   #[Hook('preprocess_image_widget')]
@@ -339,6 +366,21 @@ final class ThemeHooks {
     // @todo revisit in https://drupal.org/node/953034
     if (isset($data['preview']['#access']) && $data['preview']['#access'] === FALSE) {
       unset($data['preview']);
+    }
+  }
+
+  /**
+   * Implements hook_preprocess_HOOK() for field_multiple_value_form.
+   *
+   * Core labels the table of a multi-value field with an <h4>, which skips
+   * heading levels wherever the form sits (/user/{uid}/edit: h1 > h4). The
+   * <th> already names the column, so the label is a plain, bold span.
+   */
+  #[Hook('preprocess_field_multiple_value_form')]
+  public function preprocessFieldMultipleValueForm(array &$variables): void {
+    if (($variables['table']['#header'][0]['data']['#tag'] ?? NULL) === 'h4') {
+      $variables['table']['#header'][0]['data']['#tag'] = 'span';
+      $variables['table']['#header'][0]['data']['#attributes']->addClass('font-semibold');
     }
   }
 
@@ -367,14 +409,16 @@ final class ThemeHooks {
         'openintranet_mercury_color_scheme',
       ];
     }
-    $cacheability->applyTo($variables);
 
     // Profile pages: the <title> names the person, not the login name.
     $user = $this->routeMatch->getParameter('user');
     $profile_routes = ['entity.user.canonical', 'entity.user.edit_form'];
     if ($user instanceof UserInterface && in_array($this->routeMatch->getRouteName(), $profile_routes, TRUE)) {
-      $variables['head_title']['title'] = $this->userFullName($user);
+      $variables['head_title']['title'] = $this->userFullName($user, $cacheability);
     }
+    // Merge, never applyTo(): modules (e.g. frontend_editing) have already
+    // added their cache metadata to the html variables.
+    $this->renderer->addCacheableDependency($variables, $cacheability);
   }
 
   /**
@@ -383,7 +427,9 @@ final class ThemeHooks {
   #[Hook('preprocess_page')]
   public function preprocessPage(array &$variables): void {
     $variables['content_local_tasks'] = NULL;
-    $variables['account_page'] = $this->accountPage();
+    $account_page_cacheability = new CacheableMetadata();
+    $variables['account_page'] = $this->accountPage($account_page_cacheability);
+    $this->renderer->addCacheableDependency($variables, $account_page_cacheability);
 
     // The front page hides the page title block; its <h1> is the site name.
     $variables['front_heading'] = NULL;
@@ -490,7 +536,7 @@ final class ThemeHooks {
    * @return array{layout: string, variant: string, title: mixed, context: mixed}|null
    *   The shell layout, variant, heading and context line.
    */
-  protected function accountPage(): ?array {
+  protected function accountPage(CacheableMetadata $cacheability): ?array {
     $account_pages = [
       'openintranet_notifications.inbox' => [
         'layout' => 'focused',
@@ -524,7 +570,7 @@ final class ThemeHooks {
     $account_page = $account_pages[$route_name];
     $user = $this->routeMatch->getParameter('user');
     if ($route_name === 'entity.user.canonical' && $user instanceof UserInterface) {
-      $account_page['title'] = $this->userFullName($user);
+      $account_page['title'] = $this->userFullName($user, $cacheability);
     }
     return $account_page;
   }

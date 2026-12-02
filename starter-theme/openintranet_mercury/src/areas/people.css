@@ -67,10 +67,18 @@
     }
   }
 
-  /* The view's level colours (silver, green) fail white-text contrast; one
-     brand fill keeps every label at 8.36:1. CSS fill beats the SVG attribute. */
+  /* The view's level colours (silver, green) fail white-text contrast. One
+     brand fill with its paired text colour: --primary-hover-foreground is
+     >= 4.5:1 on --primary-hover in every scheme (8.36:1 default; dark text
+     on a light custom colour). CSS fill beats the SVG attribute; the label
+     colour is an inline style of Highcharts (`color: white`), hence
+     !important. */
   .views-view-organization path.highcharts-node {
     fill: var(--primary-hover);
+  }
+
+  .views-view-organization .highcharts-data-label foreignObject > div {
+    color: var(--primary-hover-foreground) !important;
   }
 
   .org-chart__name {

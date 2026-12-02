@@ -24,7 +24,17 @@
 {% set created = node.getCreatedTime() %}
 {% set changed = node.getChangedTime() %}
 {% set show_changed = changed|format_date('custom', 'Y-m-d') != created|format_date('custom', 'Y-m-d') %}
-{% set has_tags = content.field_tags|render|striptags|trim is not empty %}
+{# Each field is rendered once into a variable, tested and printed from it:
+   rendering the same element twice shifts its HTML ids (--2) and builds
+   comment forms twice. #}
+{% set tags_output = content.field_tags|render %}
+{% set has_tags = tags_output|striptags|trim is not empty %}
+{% set classification_output = content.field_data_classification|render %}
+{% set image_output = content.field_background_image|render %}
+{% set intro_output = content.field_intro|render %}
+{% set body_output = content.body|render %}
+{% set reaction_output = reaction_field|render %}
+{% set comments_output = comments_field|render %}
 
 {% set article_classes =
   html_cva(
@@ -49,8 +59,8 @@
 
 <article {{ attributes.addClass(article_classes.apply({page: is_page, published: node.isPublished() ? 'yes' : 'no'})) }}>
   <header class="oi-article__header mb-6">
-    {% if content.field_data_classification|render|striptags|trim %}
-      <div class="mb-3">{{ content.field_data_classification }}</div>
+    {% if classification_output|striptags|trim %}
+      <div class="mb-3">{{ classification_output }}</div>
     {% endif %}
 
     {{ title_prefix }}
@@ -65,15 +75,14 @@
 
     {% if display_submitted %}
       <div class="oi-article__meta flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-        <span {{ author_attributes.addClass('oi-article__author') }}>{{ 'By'|t }} {{ author_name }}</span>
+        <span {{ author_attributes.addClass('oi-article__author') }}>{% trans %}By {{ author_name }}{% endtrans %}</span>
         <span aria-hidden="true">&middot;</span>
         <time datetime="{{ created|format_date('custom', 'c') }}">{{ created|format_date('event_date_long') }}</time>
         {% if show_changed %}
           <span aria-hidden="true">&middot;</span>
-          <span>
-            {{ 'Updated'|t }}
-            <time datetime="{{ changed|format_date('custom', 'c') }}">{{ changed|format_date('event_date_long') }}</time>
-          </span>
+          {# A render array: {% trans %} escapes captured Twig markup. #}
+          {% set changed_time = {'#type': 'html_tag', '#tag': 'time', '#value': changed|format_date('event_date_long'), '#attributes': {datetime: changed|format_date('custom', 'c')}} %}
+          <span>{% trans %}Updated {{ changed_time }}{% endtrans %}</span>
         {% endif %}
         {% if comment_count %}
           <span aria-hidden="true">&middot;</span>
@@ -94,7 +103,7 @@
     {% endif %}
 
     {% if has_tags %}
-      <div class="mt-4">{{ content.field_tags }}</div>
+      <div class="mt-4">{{ tags_output }}</div>
     {% endif %}
   </header>
 
@@ -103,19 +112,19 @@
     <div class="oi-article__actions mb-6">{{ content.group_inline_links }}</div>
   {% endif %}
 
-  {% if content.field_background_image|render|trim %}
+  {% if image_output|trim %}
     <figure class="oi-article__media mb-6 overflow-hidden rounded-lg bg-muted">
-      {{ content.field_background_image }}
+      {{ image_output }}
     </figure>
   {% endif %}
 
   <div {{ content_attributes.addClass('node__content') }}>
-    {% if content.field_intro|render|striptags|trim %}
-      <div class="oi-article__intro mb-6 text-lg font-medium text-foreground">{{ content.field_intro }}</div>
+    {% if intro_output|striptags|trim %}
+      <div class="oi-article__intro mb-6 text-lg font-medium text-foreground">{{ intro_output }}</div>
     {% endif %}
 
-    {% if content.body|render|trim %}
-      <div class="oi-prose text-formatted">{{ content.body }}</div>
+    {% if body_output|trim %}
+      <div class="oi-prose text-formatted">{{ body_output }}</div>
     {% endif %}
 
     {{ content|without(
@@ -137,15 +146,15 @@
     ) }}
   </div>
 
-  {% if reaction_field|render|trim %}
+  {% if reaction_output|trim %}
     <div class="oi-article__reactions mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-6">
-      {{ reaction_field }}
+      {{ reaction_output }}
     </div>
   {% endif %}
 
   {{ content.links }}
 
-  {% if comments_field|render|trim %}
-    <div class="mt-10">{{ comments_field }}</div>
+  {% if comments_output|trim %}
+    <div class="mt-10">{{ comments_output }}</div>
   {% endif %}
 </article>

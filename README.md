@@ -114,8 +114,12 @@ Two front-end themes are installed, both copied from `starter-theme/`:
 - **`openintranet_theme`** (Bootstrap Barrio): the default theme.
 - **`openintranet_mercury`** (Mercury based: Tailwind CSS v4, single-directory
   components): the new skin, installed next to it by the recipe
-  `recipes/openintranet_mercury` (on an existing site:
-  `ddev drush recipe ../recipes/openintranet_mercury`). Work in progress.
+  `recipes/openintranet_mercury` during site install. On an existing site
+  run `ddev drush theme:install openintranet_mercury` while openintranet_theme
+  is still the default theme: it copies the block placements. Applying the
+  recipe there installs the theme without any blocks (a recipe installs
+  themes while config is syncing, and the block module skips the copy).
+  Work in progress.
 
 Switch the default theme in *Appearance* (`/admin/appearance`) or with
 `ddev drush config:set system.theme default openintranet_mercury`. The user

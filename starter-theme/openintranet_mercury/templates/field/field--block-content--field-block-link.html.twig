@@ -5,9 +5,9 @@
  */
 #}
 {% if items %}
-  <ul{{ attributes.addClass('link-list', '-mx-2 flex list-none flex-col gap-0.5 p-0') }}>
+  <ul {{ attributes.addClass('link-list', '-mx-2 flex list-none flex-col gap-0.5 p-0') }}>
     {% for item in items %}
-      <li{{ item.attributes.addClass('link-list__item') }}>{{ item.content }}</li>
+      <li {{ item.attributes.addClass('link-list__item') }}>{{ item.content }}</li>
     {% endfor %}
   </ul>
 {% endif %}

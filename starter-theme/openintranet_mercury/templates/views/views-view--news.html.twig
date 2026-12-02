@@ -18,14 +18,13 @@
   'oi-news-view'
 ] %}
 {% set has_column_heading = header.area_text_custom is defined %}
-{% set heading_id = ('news-heading-' ~ display_id)|clean_unique_id %}
 <div {{ attributes.addClass(classes) }}>
   {{ title_prefix }}
   {{ title_suffix }}
 
   {% if has_column_heading %}
     <div class="view-header oi-news-view__header mb-4 flex flex-wrap items-center justify-between gap-2 pb-0 md:pb-0">
-      <h2 id="{{ heading_id }}" class="m-0 text-2xl">{{ view.storage.label }}</h2>
+      <h2 class="m-0 text-2xl">{{ view.storage.label }}</h2>
       {{ header|without('area_text_custom') }}
     </div>
   {% elseif header %}

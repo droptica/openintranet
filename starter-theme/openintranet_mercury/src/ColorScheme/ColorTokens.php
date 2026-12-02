@@ -46,6 +46,55 @@ final class ColorTokens {
   public const UI_RATIO = 3.0;
 
   /**
+   * Tokens of the built-in schemes, as in src/theme.css.
+   *
+   * The CSS applies them; this copy feeds the settings form preview (swatches,
+   * ratios). ColorTokensTest compares both, so they cannot drift apart.
+   */
+  public const PRESETS = [
+    'openintranet' => [
+      'oi-brand-50' => '#eff1fc',
+      'oi-brand-100' => '#dee1fc',
+      'oi-brand-500' => '#3d50fd',
+      'oi-brand-600' => '#313eb8',
+      'oi-brand-ink' => '#313eb8',
+      'oi-brand-ring' => '#3d50fd',
+      'oi-on-brand' => self::WHITE,
+      'oi-page' => '#f0f3fa',
+    ],
+    'teal' => [
+      'oi-brand-50' => '#effaf8',
+      'oi-brand-100' => '#cff0ea',
+      'oi-brand-500' => '#0f766e',
+      'oi-brand-600' => '#115e59',
+      'oi-brand-ink' => '#115e59',
+      'oi-brand-ring' => '#0f766e',
+      'oi-on-brand' => self::WHITE,
+      'oi-page' => '#eef5f4',
+    ],
+    'violet' => [
+      'oi-brand-50' => '#f5f3ff',
+      'oi-brand-100' => '#e9e3fd',
+      'oi-brand-500' => '#6d28d9',
+      'oi-brand-600' => '#5b21b6',
+      'oi-brand-ink' => '#5b21b6',
+      'oi-brand-ring' => '#6d28d9',
+      'oi-on-brand' => self::WHITE,
+      'oi-page' => '#f4f2fa',
+    ],
+    'graphite' => [
+      'oi-brand-50' => '#f1f5f9',
+      'oi-brand-100' => '#e2e8f0',
+      'oi-brand-500' => '#475569',
+      'oi-brand-600' => '#334155',
+      'oi-brand-ink' => '#334155',
+      'oi-brand-ring' => '#475569',
+      'oi-on-brand' => self::WHITE,
+      'oi-page' => '#f1f3f6',
+    ],
+  ];
+
+  /**
    * Lightness / chroma of the light surfaces (calibrated on the default blue).
    */
   private const PAGE = [0.964, 0.10, 0.010];
@@ -200,6 +249,24 @@ final class ColorTokens {
       'tokens' => $tokens,
       'ratios' => self::ratios($tokens),
       'adjustments' => $adjustments,
+    ];
+  }
+
+  /**
+   * Returns a built-in scheme in the shape of fromHex(), or NULL.
+   *
+   * @return array{tokens: array<string, string>, ratios: array<string, float>, adjustments: list<array{token: string, from: string, to: string, ratio: float, reason: string}>}|null
+   *   The preset's tokens and ratios; presets need no adjustments.
+   */
+  public static function preset(string $id): ?array {
+    $tokens = self::PRESETS[$id] ?? NULL;
+    if ($tokens === NULL) {
+      return NULL;
+    }
+    return [
+      'tokens' => $tokens,
+      'ratios' => self::ratios($tokens),
+      'adjustments' => [],
     ];
   }
 

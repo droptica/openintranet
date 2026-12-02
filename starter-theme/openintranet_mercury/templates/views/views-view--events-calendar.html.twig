@@ -13,7 +13,7 @@
   'view-display-id-' ~ display_id,
   dom_id ? 'js-view-dom-id-' ~ dom_id,
 ] %}
-<div{{ attributes.addClass(classes) }}>
+<div {{ attributes.addClass(classes) }}>
   {{ title_prefix }}
   {{ title_suffix }}
   {{ include('@openintranet_mercury/includes/events-tabs.html.twig', {active_tab: 'calendar'}, with_context: false) }}

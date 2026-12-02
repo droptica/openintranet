@@ -23,14 +23,14 @@
 {% if long and tips|length %}
   <div class="filter-tips flex flex-col gap-6">
     {% for name, tip in tips %}
-      <section{{ tip.attributes.addClass('filter-type', 'filter-' ~ (name|clean_class), 'rounded-lg', 'bg-card', 'p-4', 'shadow-xs', 'md:p-6') }}>
+      <section {{ tip.attributes.addClass('filter-type', 'filter-' ~ (name|clean_class), 'rounded-lg', 'bg-card', 'p-4', 'shadow-xs', 'md:p-6') }}>
         {% if multiple %}
           <h2 class="text-xl">{{ tip.name }}</h2>
         {% endif %}
         {% if tip.list|length %}
           <ul class="tips flex flex-col gap-2">
             {% for item in tip.list %}
-              <li{{ item.attributes.addClass('filter-' ~ (item.id|replace({'/': '-'}))) }}>{{ item.tip }}</li>
+              <li {{ item.attributes.addClass('filter-' ~ (item.id|replace({'/': '-'}))) }}>{{ item.tip }}</li>
             {% endfor %}
           </ul>
         {% endif %}

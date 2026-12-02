@@ -13,10 +13,13 @@
 #}
 {% extends '@openintranet_mercury/layout/page.html.twig' %}
 
-{# Hide sidebars whose blocks render nothing, see
-   https://www.drupal.org/project/drupal/issues/953034#comment-14192130 #}
-{% set sidebar_first_exists = page.sidebar_first|render|striptags('<img><video><audio><drupal-render-placeholder>')|trim is not empty %}
-{% set sidebar_second_exists = page.sidebar_second|render|striptags('<img><video><audio><drupal-render-placeholder>')|trim is not empty %}
+{# Hide the sidebar when its blocks render nothing, see
+   https://www.drupal.org/project/drupal/issues/953034#comment-14192130
+   Rendered once and printed from the result (a second render shifts HTML
+   ids). User pages have no second sidebar column. #}
+{% set sidebar_first_output = page.sidebar_first|render %}
+{% set sidebar_first_exists = sidebar_first_output|striptags('<img><video><audio><drupal-render-placeholder>')|trim is not empty %}
+{% set page = page|merge({sidebar_first: sidebar_first_output}) %}
 
 {% block content %}
   {% if account_page %}

@@ -71,7 +71,7 @@ class Video extends ComponentInstance {
     }
 
     // Update aria-label for accessibility
-    const label = this.#isPlaying ? "Pause video" : "Play video";
+    const label = this.#isPlaying ? Drupal.t("Pause video") : Drupal.t("Play video");
     this.playPauseButton.setAttribute("aria-label", label);
   }
 

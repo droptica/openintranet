@@ -25,7 +25,7 @@
     </ol>
   </nav>
 
-  <form action="{{ path('openintranet_documents.search') }}" method="get" class="documents-search mb-6 flex items-end gap-2 rounded-lg bg-card p-4 shadow-xs" role="search">
+  <form action="{{ path('openintranet_documents.search') }}" method="get" class="documents-search mb-6 flex items-end gap-2 rounded-lg bg-card p-4 shadow-xs" role="search" aria-label="{{ 'Search documents'|t }}">
     <div class="min-w-0 flex-1 md:max-w-md">
       <label for="documents-search-page-q">{{ 'Search documents'|t }}</label>
       <input type="search" id="documents-search-page-q" name="q" value="{{ query }}">
@@ -36,7 +36,13 @@
   {% if query %}
     <p class="mb-4 text-sm text-muted-foreground" role="status">
       {% if total > 0 %}
-        {{ 'Found @total results for “@query”: @folders folders, @documents documents.'|t({'@total': total, '@query': query, '@folders': folder_count, '@documents': document_count}) }}
+        {% set count = total %}
+        {% trans %}Found 1 result for “{{ query }}”.{% plural count %}Found {{ count }} results for “{{ query }}”.{% endtrans %}
+        {% set count = folder_count %}
+        {% set folders_text %}{% trans %}1 folder{% plural count %}{{ count }} folders{% endtrans %}{% endset %}
+        {% set count = document_count %}
+        {% set documents_text %}{% trans %}1 document{% plural count %}{{ count }} documents{% endtrans %}{% endset %}
+        {{ '@folders, @documents.'|t({'@folders': folders_text, '@documents': documents_text}) }}
       {% else %}
         {{ 'No results for “@query”.'|t({'@query': query}) }}
       {% endif %}
@@ -58,7 +64,10 @@
             <p class="m-0 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
               <span>{{ item.type }}{% if item.size %} · {{ item.size }}{% endif %}</span>
               {% if item.parent %}<span>{{ 'In @folder'|t({'@folder': item.parent}) }}</span>{% endif %}
-              {% if item.changed %}<span>{{ 'Updated'|t }} <time datetime="{{ item.changed_iso }}">{{ item.changed }}</time></span>{% endif %}
+              {% if item.changed %}
+                {% set changed_time = {'#type': 'html_tag', '#tag': 'time', '#value': item.changed, '#attributes': {datetime: item.changed_iso}} %}
+                <span>{% trans %}Updated {{ changed_time }}{% endtrans %}</span>
+              {% endif %}
             </p>
           </div>
         </li>

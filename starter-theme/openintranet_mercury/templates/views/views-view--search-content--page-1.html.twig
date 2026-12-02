@@ -16,7 +16,7 @@
   'search-page',
 ] %}
 {% set keys = view.getExposedInput().search_api_fulltext ?? '' %}
-<div{{ attributes.addClass(classes) }}>
+<div {{ attributes.addClass(classes) }}>
   {{ title_prefix }}
   {{ title_suffix }}
   {% if exposed %}

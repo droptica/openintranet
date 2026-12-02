@@ -23,7 +23,7 @@
   {% if controls %}
     <div class="video-controls absolute bottom-4 right-4 flex items-center gap-2">
       <button
-        aria-label="{{ autoplay ? 'Pause video' : 'Play video' }}"
+        aria-label="{{ autoplay ? 'Pause video'|t : 'Play video'|t }}"
         class="text-white cursor-pointer"
       >
         <span class="video-icon-play{{ autoplay ? ' hidden' : '' }}">

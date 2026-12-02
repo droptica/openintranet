@@ -12,7 +12,7 @@
  */
 #}
 {% set count = rows ? rows|length : 0 %}
-<div{{ attributes.addClass('calendar-view-day', count < 1 ? 'empty') }}>
+<div {{ attributes.addClass('calendar-view-day', count < 1 ? 'empty') }}>
   <time class="calendar-view-day__number" datetime="{{ timestamp|format_date('custom', 'Y-m-d') }}">
     <span aria-hidden="true">{{ timestamp|format_date('custom', 'j') }}</span>
     <span class="sr-only">{{ timestamp|format_date('custom', 'l, j F Y') }}</span>
@@ -20,7 +20,7 @@
   {% if count > 0 %}
     <ul class="calendar-view-day__rows">
       {% for row in rows %}
-        <li{{ row.attributes.addClass(default_row_class ? 'views-row', 'calendar-view-day__row')|without('title') }}>
+        <li {{ row.attributes.addClass(default_row_class ? 'views-row', 'calendar-view-day__row')|without('title') }}>
           {{- row.content -}}
         </li>
       {% endfor %}

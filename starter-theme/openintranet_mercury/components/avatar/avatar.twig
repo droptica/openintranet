@@ -40,7 +40,7 @@
   <img
     class="{{ avatar.apply({size: avatar_size}, 'object-cover') }}"
     src="{{ image.src }}"
-    alt="{{ avatar_label }}"
+    alt="{{ avatar_label ?: image.alt|default('') }}"
     width="{{ image.width|default(150) }}"
     height="{{ image.height|default(150) }}"
     loading="{{ loading|default('lazy') }}"

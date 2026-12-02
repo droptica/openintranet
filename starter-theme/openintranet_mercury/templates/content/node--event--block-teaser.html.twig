@@ -8,7 +8,7 @@
  * ContentHooks::preprocessNode(). Titles are <h3>: the block title is <h2>.
  */
 #}
-<article{{ attributes.addClass('event-teaser', 'flex items-start gap-3') }}>
+<article {{ attributes.addClass('event-teaser', 'flex items-start gap-3') }}>
   {% if event_date %}
     <time class="event-teaser__date flex w-12 shrink-0 flex-col items-center rounded-md bg-secondary py-1 text-secondary-foreground" datetime="{{ event_date.datetime }}">
       <span class="text-xs font-semibold uppercase">{{ event_date.month }}</span>
@@ -21,7 +21,7 @@
       <p class="event-teaser__time m-0 text-sm text-muted-foreground" aria-hidden="true">{{ event_date.time }}</p>
     {% endif %}
     {{ title_prefix }}
-    <h3{{ title_attributes.addClass('event-teaser__title', 'm-0 text-base leading-snug font-semibold') }}>
+    <h3 {{ title_attributes.addClass('event-teaser__title', 'm-0 text-base leading-snug font-semibold') }}>
       <a href="{{ url }}" rel="bookmark" class="event-teaser__link">{{ label }}</a>
     </h3>
     {{ title_suffix }}

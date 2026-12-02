@@ -64,7 +64,7 @@
     </div>
 
     <div class="flex flex-wrap items-end gap-2">
-      <form action="{{ path('openintranet_documents.search') }}" method="get" class="documents-search flex flex-1 items-end gap-2" role="search">
+      <form action="{{ path('openintranet_documents.search') }}" method="get" class="documents-search flex flex-1 items-end gap-2" role="search" aria-label="{{ 'Search documents'|t }}">
         <div class="min-w-0 flex-1">
           <label for="documents-search-q" class="sr-only">{{ 'Search documents'|t }}</label>
           <input type="search" id="documents-search-q" name="q" placeholder="{{ 'Search documents'|t }}" class="md:w-64">
@@ -150,7 +150,7 @@
               <p class="mb-0 text-sm text-muted-foreground">{{ document.type }}{% if document.size %} · {{ document.size }}{% endif %}</p>
             </div>
             <a href="{{ document.download_url }}" class="button button--ghost button--small px-2">
-              {{ icon('phosphor', 'download-simple', {size: 20}) }}<span class="sr-only">{{ 'Download @title (@type@size)'|t({'@title': document.title, '@type': document.type, '@size': document.size ? ', ' ~ document.size : ''}) }}</span>
+              {{ icon('phosphor', 'download-simple', {size: 20}) }}<span class="sr-only">{{ document.size ? 'Download @title (@type, @size)'|t({'@title': document.title, '@type': document.type, '@size': document.size}) : 'Download @title (@type)'|t({'@title': document.title, '@type': document.type}) }}</span>
             </a>
           </li>
         {% endfor %}
@@ -180,7 +180,7 @@
                 <td class="whitespace-nowrap text-muted-foreground">{% if document.changed %}<time datetime="{{ document.changed_iso }}">{{ document.changed }}</time>{% endif %}</td>
                 <td class="whitespace-nowrap text-end">
                   <a href="{{ document.download_url }}" class="button button--ghost button--small px-2">
-                    {{ icon('phosphor', 'download-simple', {size: 16}) }}<span class="sr-only">{{ 'Download @title (@type@size)'|t({'@title': document.title, '@type': document.type, '@size': document.size ? ', ' ~ document.size : ''}) }}</span>
+                    {{ icon('phosphor', 'download-simple', {size: 16}) }}<span class="sr-only">{{ document.size ? 'Download @title (@type, @size)'|t({'@title': document.title, '@type': document.type, '@size': document.size}) : 'Download @title (@type)'|t({'@title': document.title, '@type': document.type}) }}</span>
                   </a>
                   {% if document.edit_url %}
                     <a href="{{ document.edit_url }}" class="button button--ghost button--small px-2 use-ajax" data-dialog-type="modal" data-dialog-options="{{ {width: 700, title: 'Edit document'|t}|json_encode }}">

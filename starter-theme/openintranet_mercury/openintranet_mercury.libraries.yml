@@ -59,4 +59,5 @@ color-scheme-form:
     lib/color-scheme-form.js: {}
   dependencies:
     - core/drupal
+    - core/drupal.ajax
     - core/once

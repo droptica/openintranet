@@ -23,8 +23,8 @@ trait ShellBlockTrait {
   /**
    * Adds the avatar URL and initials of the current user for the account menu.
    */
-  protected function addAccountMenuAvatar(array &$variables, UserInterface $account): void {
-    $parts = $this->userNameParts($account);
+  protected function addAccountMenuAvatar(array &$variables, UserInterface $account, CacheableMetadata $cacheability): void {
+    $parts = $this->userNameParts($account, $cacheability);
     $initials = implode('', array_map(static fn (string $part): string => mb_substr($part, 0, 1), $parts));
     $variables['current_user_initials'] = mb_strtoupper($initials !== '' ? $initials : mb_substr((string) $account->getDisplayName(), 0, 1));
     $variables['current_user_avatar'] = NULL;
@@ -46,6 +46,8 @@ trait ShellBlockTrait {
     }
     $form['#attributes']['class'][] = 'header-search';
     $form['#attributes']['role'] = 'search';
+    // Pages with their own search form have two search landmarks.
+    $form['#attributes']['aria-label'] = $this->t('Site search');
     $form['search_api_fulltext']['#type'] = 'search';
     $form['search_api_fulltext']['#title'] = $this->t('Search');
     $form['search_api_fulltext']['#title_display'] = 'invisible';

@@ -8,6 +8,21 @@
  * @see \Drupal\openintranet_mercury\Hook\PeopleHooks::preprocessUser()
  */
 #}
+{# Display components the card does not map to props (e.g. the Masquerade
+   link, fields added later in Manage display) go to the extra slot. Rendered
+   once and printed only when it has output. #}
+{% set extra = content|without(
+  'user_picture',
+  'field_first_name',
+  'field_last_name',
+  'field_name',
+  'field_phone',
+  'field_department',
+  'field_office',
+  'field_manager',
+  'member_for'
+)|render %}
+
 {% set card_props = {
   name: profile_display_name,
   url: profile_url,
@@ -27,6 +42,10 @@
    object and '' for a format (email). #}
 {% if profile_picture %}
   {% set card_props = card_props|merge({image: profile_picture}) %}
+{% endif %}
+
+{% if extra|striptags('<a><button><input>')|trim is not empty %}
+  {% set card_props = card_props|merge({extra: extra}) %}
 {% endif %}
 
 {{ include('openintranet_mercury:person-card', card_props, with_context: false) }}

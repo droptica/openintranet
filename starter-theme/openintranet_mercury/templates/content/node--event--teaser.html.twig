@@ -19,7 +19,7 @@
   not node.isPublished() ? 'node--unpublished',
   'event-card',
 ] %}
-<article{{ attributes.addClass(classes, 'relative', 'flex', 'gap-4', 'rounded-lg', 'bg-card', 'p-4', 'text-card-foreground', 'shadow-xs', 'hover:shadow-md', 'md:gap-6', 'md:p-5') }}>
+<article {{ attributes.addClass(classes, 'relative', 'flex', 'gap-4', 'rounded-lg', 'bg-card', 'p-4', 'text-card-foreground', 'shadow-xs', 'hover:shadow-md', 'md:gap-6', 'md:p-5') }}>
   {% if event_date %}
     <div class="event-card__badge flex w-16 shrink-0 flex-col items-center justify-center self-start rounded-md bg-secondary px-2 py-2 text-secondary-foreground" aria-hidden="true">
       <span class="text-xs font-semibold uppercase">{{ event_date.month }}</span>
@@ -28,18 +28,20 @@
   {% endif %}
   <div class="min-w-0 flex-1">
     {{ title_prefix }}
-    <h2{{ title_attributes.addClass('event-card__title', 'mb-2', 'text-lg', 'md:text-xl') }}>
+    <h2 {{ title_attributes.addClass('event-card__title', 'mb-2', 'text-lg', 'md:text-xl') }}>
       <a href="{{ url }}" rel="bookmark" class="text-foreground no-underline after:absolute after:inset-0 after:rounded-lg after:content-[''] hover:text-primary-ink hover:underline">{{ label }}</a>
     </h2>
     {{ title_suffix }}
     <div class="event-card__meta flex flex-col gap-1 text-sm text-muted-foreground md:text-base">
-      {% if content.field_event_date|render|striptags|trim %}
+      {# Rendered once: a second render of the element shifts its HTML ids. #}
+      {% set event_date_output = content.field_event_date|render %}
+      {% if event_date_output|striptags|trim %}
         <div class="flex items-start gap-2">
           <span class="mt-0.5 shrink-0">{{ icon('phosphor', 'clock', {size: 16}) }}</span>
-          {{ content.field_event_date }}
+          {{ event_date_output }}
         </div>
       {% endif %}
-      {% if node.field_event_online.0.value ?? false %}
+      {% if event_is_online %}
         <p class="m-0 flex items-start gap-2">
           <span class="mt-0.5 shrink-0">{{ icon('phosphor', 'video-camera', {size: 16}) }}</span>
           <span>{{ 'Online event'|t }}</span>

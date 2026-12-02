@@ -15,10 +15,11 @@
 {% set month = attributes['data-calendar-view-month']|default('') %}
 {% set caption_id = 'events-calendar-caption-' ~ year ~ month %}
 {% set month_label = year and month ? (year ~ '-' ~ month ~ '-01')|date('U')|format_date('custom', 'F Y') : '' %}
+{% set caption_output = caption|render %}
 <div class="calendar-scroll relative -mx-1 overflow-x-auto px-1 pb-1 max-md:hidden" role="region" aria-labelledby="{{ caption_id }}" tabindex="0">
-  <table{{ attributes.addClass('calendar-table', 'mb-0') }}>
+  <table {{ attributes.addClass('calendar-table', 'mb-0') }}>
     <caption id="{{ caption_id }}" class="sr-only">
-      {% if caption|render|striptags|trim %}{{ caption }}{% else %}{{ 'Events calendar'|t }}{% endif %}{% if month_label %}, {{ month_label }}{% endif %}
+      {% if caption_output|striptags|trim %}{{ caption_output }}{% else %}{{ 'Events calendar'|t }}{% endif %}{% if month_label %}, {{ month_label }}{% endif %}
     </caption>
     {% if header %}
       <thead>
@@ -32,7 +33,7 @@
     {% if rows %}
       <tbody>
         {% for row in rows %}
-          <tr{{ row.attributes }}>
+          <tr {{ row.attributes }}>
             {% for cell in row.cells %}
               <{{ cell.tag }}{{ cell.attributes }}>{{- cell.content -}}</{{ cell.tag }}>
             {% endfor %}

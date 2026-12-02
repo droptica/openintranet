@@ -23,9 +23,9 @@
   'field_office',
   'field_manager',
   'member_for'
-) %}
-{# Printed only when a remaining field renders something. #}
-{% set has_extra = extra|render|striptags|trim is not empty %}
+)|render %}
+{# Rendered once; printed only when a remaining field renders something. #}
+{% set has_extra = extra|striptags('<a><button><input>')|trim is not empty %}
 
 {% set card_props = {
   name: profile_display_name,

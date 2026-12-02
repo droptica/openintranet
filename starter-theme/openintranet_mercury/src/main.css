@@ -5,7 +5,6 @@
 @source not "../*.md";
 
 /* Component CSS (tier 3 tokens live in these files). */
-@import "../components/hero-blog/hero-blog.tailwind.css";
 @import "../components/navbar/navbar.tailwind.css";
 @import "../components/anchor/anchor.tailwind.css";
 @import "../components/person-card/person-card.tailwind.css";
@@ -563,7 +562,9 @@
   input[type="checkbox"],
   input[type="radio"] {
     @apply size-5 shrink-0 cursor-pointer;
-    accent-color: var(--primary);
+    /* --ring: >= 3:1 on light surfaces in every scheme (--primary can be a
+       light custom colour, e.g. #ffe600 is 1.2:1 on white). */
+    accent-color: var(--ring);
   }
 
   /* Checkbox and radio rows: label next to the control, 44px tall target. */
@@ -630,6 +631,8 @@
       &::before {
         @apply inline-block transition-transform;
         content: "\25B8";
+        /* Decorative: empty alt text keeps the arrow out of the name. */
+        content: "\25B8" / "";
       }
 
       &:hover {

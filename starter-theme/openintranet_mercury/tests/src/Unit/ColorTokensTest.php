@@ -115,6 +115,35 @@ final class ColorTokensTest extends TestCase {
   }
 
   /**
+   * The built-in schemes pass every pair and match src/theme.css.
+   */
+  public function testPresets(): void {
+    $css = (string) file_get_contents(dirname(__DIR__, 3) . '/src/theme.css');
+    foreach (ColorTokens::PRESETS as $id => $tokens) {
+      $result = ColorTokens::preset($id);
+      $this->assertNotNull($result);
+      foreach ($result['ratios'] as $pair => $ratio) {
+        $minimum = str_starts_with($pair, 'ring ') || $pair === 'input on background' ? ColorTokens::UI_RATIO : ColorTokens::TEXT_RATIO;
+        $this->assertGreaterThanOrEqual($minimum, $ratio, "$id: $pair");
+      }
+
+      // The scheme block in theme.css: the :root primitives for the
+      // default, a :root[data-color-scheme] block for the others.
+      $selector = $id === 'openintranet' ? ':root {' : ':root[data-color-scheme="' . $id . '"] {';
+      $start = strpos($css, $selector);
+      $this->assertNotFalse($start, "$id: block in theme.css");
+      $block = substr($css, $start, strpos($css, '}', $start) - $start);
+      foreach (['oi-brand-50', 'oi-brand-100', 'oi-brand-500', 'oi-brand-600', 'oi-page'] as $name) {
+        $this->assertMatchesRegularExpression('/--' . $name . ':\s*' . preg_quote($tokens[$name], '/') . ';/', $block, "$id: --$name");
+      }
+      // Built-in light schemes keep the default roles (ink 600, ring 500).
+      $this->assertSame($tokens['oi-brand-600'], $tokens['oi-brand-ink']);
+      $this->assertSame($tokens['oi-brand-500'], $tokens['oi-brand-ring']);
+    }
+    $this->assertNull(ColorTokens::preset('custom'));
+  }
+
+  /**
    * WCAG reference values.
    */
   public function testContrastReference(): void {

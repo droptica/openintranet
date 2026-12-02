@@ -16,10 +16,9 @@
 #}
 {% if items is empty %}
   {% set summary_text = 'Updates from across your intranet will appear here.'|t %}
-{% elseif new_count == 1 %}
-  {% set summary_text = 'You are caught up on 1 new notification.'|t %}
-{% elseif new_count > 1 %}
-  {% set summary_text = 'You are caught up on @count new notifications.'|t({'@count': new_count}) %}
+{% elseif new_count > 0 %}
+  {% set count = new_count %}
+  {% set summary_text %}{% trans %}You are caught up on 1 new notification.{% plural count %}You are caught up on {{ count }} new notifications.{% endtrans %}{% endset %}
 {% else %}
   {% set summary_text = 'You are all caught up.'|t %}
 {% endif %}

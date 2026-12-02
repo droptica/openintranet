@@ -19,10 +19,14 @@ page; both themes stay installed during the port.
 
 - **Install**: recipe `recipes/openintranet_mercury` (installs the theme, does
   not change the default theme). The installer applies it as a batch task
-  after the demo content (`openintranet_apply_theme_recipe()` in the profile),
-  so the theme gets copies of openintranet_theme's block placements. Existing
-  site: `ddev drush recipe ../recipes/openintranet_mercury` while
-  openintranet_theme is still the default theme.
+  after the demo content (`openintranet_apply_theme_recipe()` in the profile)
+  and then copies openintranet_theme's block placements
+  (`openintranet_initialize_theme_blocks()`). **Existing site:**
+  `ddev drush theme:install openintranet_mercury` while openintranet_theme is
+  still the default theme: it copies every block placement. Do not use
+  `drush recipe ../recipes/openintranet_mercury` there: a recipe installs
+  themes while config is syncing and the block module skips the copy, so the
+  theme gets no blocks (no header, menu or page title).
 - **Switch (manual setup, per environment)**: `/admin/appearance` -> "Set as
   default" on Open Intranet Mercury (or
   `ddev drush config:set system.theme default openintranet_mercury`), then
@@ -122,18 +126,42 @@ changed wins). `src/ColorScheme/ColorTokens.php` (plain PHP, unit test
 checks WCAG ratios on the final hex values: text on the brand is white or
 navy-900, whichever reaches 4.5:1, else primary moves to the nearest lightness
 that does; ink >= 4.5:1 on card, background, secondary and accent; ring
->= 3:1 on card, background and secondary (else the ink). The form shows
-swatches and the ratios of the saved colour; saving reports them and every
-correction (messenger). Front end: one inline `<style>` in `<head>` (built
-from the computed `#rrggbb` values only, never from input).
+>= 3:1 on card, background and secondary (else the ink). Saving reports the
+ratios and every correction (messenger). Front end: one inline `<style>` in
+`<head>` (built from the computed `#rrggbb` values only, never from input).
+Only "Custom colour" validates the hex field; with a built-in scheme an
+invalid hex is ignored and the saved custom colour kept.
+
+**Live preview (settings form):** the region under the fields
+(`aria-live="polite"`, `ColorPreview::WRAPPER_ID`) shows the colour being
+picked, not the saved one: heading "Preview: #rrggbb" (or the preset name),
+swatches with their role and hex, the contrast ratios as text with the
+minimum, the corrections ColorTokens made ("Link and text colour darkened
+from ... to #716500") and a sample card (button, hover, focus ring, link on
+white and on the soft background, highlight) painted with the computed
+tokens as `--p-*` properties scoped to the card; the saved scheme is a note
+below. The server computes it: `lib/color-scheme-form.js` fires the
+`oi-color-preview` event (debounced typing in the hex field, the picker,
+the scheme radios, Enter in the hex field) on the hidden "Preview colours"
+button, whose `#ajax` callback (`ThemeHooks::colorPreviewAjax()`) returns
+`ColorPreview::build()` from the raw input (`method: html`, so the live
+region stays and is announced). The callback is a `#type button` with
+`#limit_validation_errors: []`: it never saves and never sets a form error;
+an invalid hex is explained inside the preview. Without JavaScript the
+button is visible and rebuilds the form with the preview of the submitted
+values. Presets read `ColorTokens::PRESETS` (copy of theme.css, checked by
+the unit test).
 
 **Add a scheme:** pick 500 / 600 / 50 / 100 / page, compute every pair below
 (4.5:1 text, 3:1 UI and focus), write the ratios in the comment above the new
 block in `src/theme.css`, add the id + swatches to
-`ThemeHooks::COLOR_SCHEMES` (and a label / description in
-`themeSettingsFormAlter()`), add the id to the `Choice` list in
+`ThemeHooks::COLOR_SCHEMES` (and a label in `colorSchemeLabels()`, a
+description in `themeSettingsFormAlter()`), its eight tokens to
+`ColorTokens::PRESETS` (ColorTokensTest fails when they differ from
+theme.css or miss a ratio), add the id to the `Choice` list in
 `config/schema/openintranet_mercury.schema.yml`, rebuild, run axe on `/`,
-`/node/5`, `/events`, `/employee-directory`, `/user/login`. Pairs: on-brand on
+`/node/5`, `/events`, `/employee-directory`, `/organization-chart`,
+`/user/login`. Pairs: on-brand on
 500 and 600; ink on white, background, 50, 100; ring on white, background,
 50; navy-900 on 100; muted-foreground (`#4b5466`) and input (`#737c8f`) on
 the page tint; status inks on the page tint.
@@ -221,12 +249,48 @@ a flash of the site colours before JS runs).
 - Measure contrast after transitions settle; never select CSS by copy
   (`aria-label`, `title`), use a class or `data-*`.
 
+## Privacy, access and security notes
+
+- **Field and display access.** Theme code that reads field values directly
+  (preprocess, not `content`) checks `$items->access('view', NULL, TRUE)`
+  and bubbles the result's cacheability: person data (`PeopleHooks`), the
+  name parts (`UserNameTrait`, also org chart and account menu), event online
+  text and address (`ContentHooks::eventPrivacy()` / `eventCard()`). User
+  props follow Manage display too: a field hidden in a view mode's display
+  is not shown in that view mode (e.g. `field_phone` is hidden in
+  `user_profile_teaser`, so the directory cards show no phone; the profile
+  shows it). The e-mail address follows core's "view user email addresses"
+  permission (granted to authenticated users by the distribution).
+- **Contributors** (news / page full view): the revision authors are listed
+  only to users with node revision access (`view all revisions` operation:
+  "view all revisions", "view BUNDLE revisions" or "administer nodes"), and
+  only revisions up to the shown one (forward drafts never). Cache: the
+  access result (`user.permissions`, node tag).
+- **"Hide location" on events** hides the address, the online event text /
+  meeting link and the map (the map field is not rendered, so its
+  coordinates never reach drupalSettings) on the full view, the teasers,
+  the front page events block and the events calendar
+  (`ContentHooks::preprocessViewsViewField()` keeps only the date of the
+  calendar's rewritten field). The listing still says "Online event".
+- **Org chart and "Hide in directory"** (not changed, config decision): the
+  `organization_chart` view has no `field_hide_in_directory` filter, so a
+  hidden person stays in `/organization-chart` (the contrib Highcharts data
+  and the theme's text list). To hide them there too, add the same filter
+  as `employee_directory_view` to `views.view.organization_chart` (config,
+  not theme).
+- **CSP (future):** `html.html.twig` prints an inline `<script>` (sets
+  `html.js` early, against CLS) and `ThemeHooks::preprocessHtml()` an inline
+  `<style>` (custom colour tokens). No CSP module is installed, so nothing
+  breaks today. A strict CSP needs a nonce or hash for both (e.g. the csp
+  module's nonce API) or moving them to attached files (the colour tokens
+  could be a generated CSS file per colour).
+
 ## Port status
 
 | Area | Status | Notes |
 |---|---|---|
 | Tokens, fonts, build, DDEV command | Done | |
-| Colour schemes (INTRNTST-191) | Done | Setting `color_scheme`: openintranet (default), teal, violet, graphite, custom (`ColorTokens`, OKLCH + WCAG check). See "Colour schemes". axe clean (wcag2a/aa, 21aa, 22aa) on `/`, `/node/5`, `/events`, `/employee-directory` (emma), `/user/login` (anonymous) for every preset and for custom `#ffe600`, `#e4572e`, `#1b4332`. Banner over an image now uses `--on-dark` text and focus ring (was `--primary-foreground`, white in the default scheme) |
+| Colour schemes (INTRNTST-191) | Done | Setting `color_scheme`: openintranet (default), teal, violet, graphite, custom (`ColorTokens`, OKLCH + WCAG check). See "Colour schemes". axe clean (wcag2a/aa, 21aa, 22aa) on `/`, `/node/5`, `/events`, `/employee-directory` (emma), `/user/login` (anonymous) for every preset and for custom `#ffe600`, `#e4572e`, `#1b4332`; fix round 2: also `/organization-chart`, default + `#ffe600` + `#4dff00`, 1280 and 390. Pairs axe cannot see, measured with light custom colours: org chart labels use `--primary-hover-foreground` on `--primary-hover` (`#ffe600` 10.38:1, `#4dff00` 9.56:1, `#e4572e` 6.82:1), frontend_editing toggle off white on muted-foreground 7.61:1 / on primary-foreground on primary (13.80:1 / 4.75:1), checkbox `accent-color: --ring`, `primary-inverted` button hover keeps the on-brand pair + underline. Live preview in the settings form (see "Colour schemes"). Banner over an image now uses `--on-dark` text and focus ring (was `--primary-foreground`, white in the default scheme) |
 | Page shell, regions, header, mobile nav, footer | Done | Navigation mode follows the header width (container query, `@custom-variant nav-desktop` / `nav-mobile` at 62rem in `src/main.css`, `.site-header` is the container): with the core Navigation sidebar expanded a 1280px window leaves ~1000px and the menu still fits one row; below 62rem (e.g. 1100px + sidebar, 1024px + sidebar) the header shows the Menu drawer. `lib/site-header.js` reads the mode from the toggle's display (no `matchMedia`), Escape that closes the drawer stops propagation (core Navigation collapsed its sidebar on the same key). Top-bar account / language copies stay on `lg`. Fallback `<h1>` (`ThemeHooks::fallbackHeading()`): the profile's `page_title` block visibility group hides the title on `/node/*`, `/user/*/edit`...: node sub-pages (`/node/5/votes`, revision view) print the route title, 403/404 on such paths print "Access denied" / "Page not found", a signed-in user gets a hint on a 403. Rebuilt local tasks only where core Navigation hides the placed block (`navigationHidesLocalTasks()`, content entity routes), so `/node/5/votes` no longer prints the tabs twice |
 | Login page, account page shell, user pages | Done | Login: visible `<h1>`, support link; no password link (`noreqnewpass` disables `/user/password`). Shell: `<main>` starts above the `<h1>`, profile summary first in source. `theme_switcher.rule.user_edit` (recipe) still points `/user/*/*` and `/users/*` at openintranet_theme: manual setup step, see "Install, switch, Canvas" |
 | Status messages, local tasks, forms, tables, details | Done (base) | |
@@ -240,7 +304,7 @@ a flash of the site colours before JS runs).
 | Content: news card, news listing, article / basic page full view | Done | SDC `news-card` (props + `media`/`actions` slots, no canvas `$ref`: see below); `NewsCardTrait` (srcset from `all_news_teaser` 437w + `news_teaser` 680w, plain-text summary, bookmark via `flag.link_builder` lazy builder) called from `ContentHooks::preprocessNode()`; `node--{article,page}--{teaser,block-teaser}` include `includes/node-news-card.html.twig`; `views-view--news` (front column heading h2 instead of the config `<h3>`, pager heading h2, empty fallback), `views-view-grid-responsive--news` (`<ul>` grid). `node.html.twig` = generic full view: one `<h1>`, meta (author, `<time>` created/updated, comment count link), tags, classification, action bar, lead image, intro, `oi-prose` body, documents, reactions, comments. Fields: tags chips, classification badge, `field--field-oi-document-ref` (labelled list, was a collapsed accordion; `--full` suggestions of the old theme never matched). CSS `src/areas/content.css` |
 | Comments, flags, reactions | Done | `comment.html.twig`, `field--comment.html.twig` (`#comments`, h2 + form h2), `misc/filter-guidelines.html.twig` (no `<h4>`). `flag.html.twig` (all flags; icon-only + title in teasers), `reaction/votingapi-reaction-item.html.twig` (theme icon instead of the openintranet_theme image). `lib/content-actions.js` restores focus after the AJAX swap and gives the checked reaction a keyboard way to un-react. `libraries-override` drops `votingapi_reaction.css` (radio `display:none`) and `flag-link.css` (`border:none`) |
 | Bookmarks, editorial calendar | Done | `/bookmarks` table on cards (content.css). `/editorial-calendar` reuses the events calendar templates (`calendar-view-*--editorial-calendar--page-1`, `views-view-calendar--editorial-calendar`, own `table--editorial-calendar--page-1` wording) |
-| Canvas compatibility (optional module) | Done | No SDC depends on Canvas: the 13 image props and the video prop use an inline copy of the Canvas image / video shape. Checked with Canvas 1.13 enabled: `/admin/appearance/component/status` lists only `hero-blog` (Mercury `status: obsolete`, on purpose); every `canvas.component.sdc.openintranet_mercury.*` kept its version hash and its media library widget (the inline shape standardizes to the same `$ref`); a Canvas page with banner, person-card and card images from the media library renders. Checked without Canvas (`zend.assertions=1`): the example props of all 29 SDCs validate, pages render. `badge`, `card-icon`, `icon`: `icon` uses `maxLength: 64` instead of `pattern` (Canvas 1.13 has no widget for a pattern string). Own SDCs (`avatar`, `banner`, `news-card`, `person-card`) have title + description + examples on every prop; Mercury's own components still lack many descriptions and `meta:enum` (labels = values), left as upstream. Canvas 1.13 blockers (private file URIs, Page Manager `page_variant`): `recipes/openintranet_canvas/README.txt` |
+| Canvas compatibility (optional module) | Done | No SDC depends on Canvas: the 13 image props and the video prop use an inline copy of the Canvas image / video shape. Checked with Canvas 1.13 enabled: `/admin/appearance/component/status` listed only `hero-blog` (Mercury `status: obsolete`); it was unused and is removed (component, its CSS import and the date pre-render callback); every `canvas.component.sdc.openintranet_mercury.*` kept its version hash and its media library widget (the inline shape standardizes to the same `$ref`); a Canvas page with banner, person-card and card images from the media library renders. Checked without Canvas (`zend.assertions=1`): the example props of all SDCs validate (28 since hero-blog was removed), pages render. `badge`, `card-icon`, `icon`: `icon` uses `maxLength: 64` instead of `pattern` (Canvas 1.13 has no widget for a pattern string). Own SDCs (`avatar`, `banner`, `news-card`, `person-card`) have title + description on every prop and examples on every prop except banner `image_srcset` (no example on purpose: Canvas prefilled a 404ing srcset, see Gates); Mercury's own components still lack many descriptions and `meta:enum` (labels = values), left as upstream. Canvas 1.13 blockers (private file URIs, Page Manager `page_variant`): `recipes/openintranet_canvas/README.txt` |
 | Knowledge base book navigation | Done | `block--openintranet-mercury-knowledge-base-book` (the `<nav>` landmark, named by its h2), `navigation/book-all-books-block` (one list for all books + filter field), `navigation/book-tree` (nested list, current page `aria-current`, sections = disclosure buttons, active trail open; without JS all open). `lib/book-navigation.js` (library `book-navigation`, vanilla + `once`): toggles, filter with live count, Escape clears |
 | Documents (openintranet_documents) | Done | Theme overrides `documents/oi-documents-browser`, `oi-document-view`, `oi-documents-search` (no Bootstrap markup, Phosphor icons, file type + size, download links named "Download <title> (PDF, 18 KB)", edit links only with update access, h1 from the page title). Plain values from `KnowledgeHooks` (preprocess_oi_documents_browser / _search / oi_document_view). List view works without JS; grid switch uses the module's Alpine component. The module library (`oi-documents.css`, Bootstrap Icons) is still attached by its controllers (dialogs and forms use it) |
 | Error pages, webforms, filter tips | Done | `layout/page--4xx.html.twig` (card, home + search links). Webforms: card, rating scale wraps with 40px targets (unlayered override of contrib CSS in knowledge.css), file input button. Webform `novalidate` is on (module setting): validation is server-side; not submitted. `content-edit/filter-tips.html.twig` (tips only on /filter/tips, as the old theme) |
@@ -248,3 +312,4 @@ a flash of the site colours before JS runs).
 | Polish pass (a11y, LCP, leaks) | Done | axe (wcag2a/aa, 21aa, 22aa) clean at 1280 and 390 on `/`, `/news`, `/node/5`, `/node/39`, `/events/calendar`, `/knowledge/strategy`, `/documents`, `/employee-directory`, `/users/*`, `/user/1/edit` (admin + 403 as emma), search, webform, `/user/login`. Fixed: search result media `inert` (linked image inside `aria-hidden`), frontend_editing Off/On toggle colours from theme tokens (unlayered override in shell.css; module default 1.6:1). News LCP: `NewsCardTrait::newsListEagerImages()` (from `ContentHooks::preprocessViewsViewGridResponsive()`) wraps the first row of the `news` view in a `#post_render` (`RenderCallbacks::eagerFirstImage()`): `/news` first 3 cards eager, first one `fetchpriority=high` (LCP at 390 and 1280); front column first card eager without fetchpriority (top 624px, inside the fold at 390x844 and 1280x800; banner stays the LCP). Bookmarks: content.css rules scoped to `.view-display-id-page_1`, shell.css override removed. Event URL locations wrap (`wrap-anywhere`, already in shell.css; measured no overflow 390-1440 on `/`, `/events`, `/node/45`, `/node/66`). Known, not theme: core Navigation top bar (admin) overflows at 390 on long node titles |
 | Gates (Lighthouse, assets, SEO head, Canvas UI) | Done | Lighthouse median of 5 (aggregation on, warm caches, signed-in employee): Performance 99-100, Accessibility 99 (only `heading-order`: demo content `<h4>&nbsp;</h4>` in the footer block, recipe `block_content/ca6d1e3d-...yml`), Best Practices 100, SEO 92 (no meta description; no metatag module). Fixed: mobile CLS 0.864 on most pages (`html.js` came from core/drupal.js in the footer, so the mobile nav panel showed until then; now set inline in `<head>`, `html.html.twig`); Knowledge Base CLS 0.07 (book filter shown by CSS under `.js`, no `hidden` toggle); pager heading `<h4>` -> `<h2>` (`includes/pager.twig`); events tabs overflow at 320px (icon above label below `sm`); bell icon invisible in forced colours (`main.css`); theme logo `width`/`height`; `<title>` whitespace. `build/motion.js` is attached only by an animated `group` (none on the site). Canvas: the editor works only with `page_manager` uninstalled; banner `image_srcset` has no example any more (Canvas prefilled a 404ing relative srcset), `news-card` detects an empty Canvas slot by rendered output (blank grey box before), Canvas pages stack components with `gap-6` (content.css). CSS gzip ~34 KB vs ~65-73 KB in openintranet_theme |
 | Review / audit fix round | Done | Skip link clears the core Navigation sidebar and top bar (`--drupal-displace-offset-*`). `/user/*/edit` reflows at 320px / 200% zoom / text spacing (multi-value table as a grid below md, hidden field_group tab list 1px). Profile "Latest comments": link to the commented content above each comment (`views-view-unformatted--latest-user-comments`, `ContentHooks::commentTargets()`; no per-view comment template, it would share the comment's render cache entry). `/events`: first card image eager (desktop LCP). person-card / banner get no empty optional props. Cache metadata (local tasks, term title as plain text, news card media access, documents timezone + parent folder), translatable file type labels and search count, dead code removed (`rendered_by_canvas`, redundant views suggestions, unused account menu vars). Event / KB full view print the inline links group in the footer. Tailwind skips `build/` and `*.md` when scanning |
+| Fix round 2 (review 2 + security audit) | Done | Docs: existing sites install with `drush theme:install` (M1). Light custom colours: org chart, frontend_editing toggle, `primary-inverted` hover, checkbox accent (M2). Directory card prints display components it does not map (Masquerade link) in the `extra` slot (M3); KB "Author:" is the rendered username (M4). `preprocessHtml()` merges its cache metadata (L1); colour validation only for "Custom colour" (L2); decorative `<summary>` marker (L3); plurals / whole sentences in `{% trans %}` (L4); labelled search landmarks "Site search" / "Search content" / "Filter people" / "Search documents" (L5); fields rendered once into variables, no `--2` ids (L7); `/user/*/edit` multi-value label is a `<span>`, not `<h4>` (L8); README (L9); messages close keeps focus (L10); flag focus request expires (L11); animated `group` visible without JS / with reduced motion (L12); `button` SDC uses the base focus outline (L13); accordion / video / component.js teardown and `Drupal.t` (L14). Security: Contributors gated by revision access (D1), "Hide location" everywhere (D2), npm dev deps without advisories (L1, build byte-identical), directory follows Manage display (D3), field access with cacheability (T2), D4 / CSP documented above. Live colour preview (Ajax, `ColorPreview`). `hero-blog` removed (unused). Details: `openintranet-INTRNTST-190-notes.md` "Fix round 2" |

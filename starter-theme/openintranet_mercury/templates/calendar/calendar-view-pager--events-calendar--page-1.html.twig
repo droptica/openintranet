@@ -12,7 +12,7 @@
 #}
 {% if items|length %}
   {% set current_label = items.current['#attributes']['aria-label'] is defined ? items.current['#attributes']['aria-label'].getArguments()['@date'] : items.current %}
-  <nav{{ attributes.addClass('calendar-view-pager', 'mb-4', 'flex', 'items-center', 'justify-between', 'gap-2') }} aria-label="{{ 'Calendar months'|t }}">
+  <nav {{ attributes.addClass('calendar-view-pager', 'mb-4', 'flex', 'items-center', 'justify-between', 'gap-2') }} aria-label="{{ 'Calendar months'|t }}">
     <div class="calendar-view-pager__previous min-w-0 flex-1">
       {% if items.previous['#url'] is defined %}
         <a href="{{ items.previous['#url'].toString() }}" class="button button--ghost gap-1 px-3 sm:ps-2" aria-label="{{ items.previous['#attributes']['aria-label'] }}" rel="prev">

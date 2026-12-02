@@ -9,27 +9,9 @@ use Drupal\Core\Render\Markup;
 use Drupal\Core\Security\TrustedCallbackInterface;
 
 /**
- * Implements internal callbacks to help with rendering certain SDCs.
+ * Render callbacks of the theme (trusted callbacks for #post_render).
  */
 final class RenderCallbacks implements TrustedCallbackInterface {
-
-  /**
-   * Pre-render callback for SDC elements.
-   *
-   * @param array $element
-   *   The element being rendered.
-   *
-   * @return array
-   *   The modified element.
-   */
-  public static function preRenderComponent(array $element): array {
-    // In the hero-blog component, convert a UNIX timestamp into a string that
-    // can be passed to strtotime() by Twig's date filter.
-    if ($element['#component'] === 'openintranet_mercury:hero-blog' && isset($element['#props']['date']) && is_int($element['#props']['date'])) {
-      $element['#props']['date'] = date('Y-m-d', $element['#props']['date']);
-    }
-    return $element;
-  }
 
   /**
    * Post-render callback: the first lazy image of the markup loads eagerly.
@@ -55,7 +37,7 @@ final class RenderCallbacks implements TrustedCallbackInterface {
    * {@inheritdoc}
    */
   public static function trustedCallbacks(): array {
-    return ['preRenderComponent', 'eagerFirstImage'];
+    return ['eagerFirstImage'];
   }
 
 }

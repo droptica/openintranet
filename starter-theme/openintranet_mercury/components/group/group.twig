@@ -42,10 +42,10 @@
         accent: 'bg-accent'
       },
       animation: {
-        fade_up: 'opacity-0',
-        fade_down: 'opacity-0',
-        fade_left: 'opacity-0',
-        fade_right: 'opacity-0'
+        fade_up: 'motion-safe:[.js_&]:opacity-0',
+        fade_down: 'motion-safe:[.js_&]:opacity-0',
+        fade_left: 'motion-safe:[.js_&]:opacity-0',
+        fade_right: 'motion-safe:[.js_&]:opacity-0'
       }
     }
   )
@@ -81,7 +81,9 @@
   {% endblock %}
 </div>
 
-{# build/motion.js (~63 KB) is only needed by an animated group. #}
+{# build/motion.js (~63 KB) is only needed by an animated group. The group
+   starts hidden only with JavaScript and without reduced motion (src/motion.js
+   reveals it), so the content never stays invisible. #}
 {% if animation is not empty %}
   {{ attach_library('openintranet_mercury/motion') }}
 {% endif %}

@@ -39,8 +39,11 @@ export class ComponentType {
         attach: (context) => {
           this.initComponent(context);
         },
-        detach: (context) => {
-          this.removeComponent(context);
+        // Only when the markup is removed (not on "serialize" / "move").
+        detach: (context, settings, trigger) => {
+          if (trigger === "unload") {
+            this.removeComponent(context);
+          }
         },
       };
     } else {
@@ -106,6 +109,14 @@ export class ComponentType {
 
     if (typeof instancesToDelete[0].remove !== "undefined") {
       instancesToDelete.forEach((instance) => instance.remove());
+    }
+
+    // Markup put back later (e.g. by AJAX) is initialised again.
+    if (typeof once === "function" && typeof once.remove === "function") {
+      once.remove(
+        this.id,
+        instancesToDelete.map((instance) => instance.el),
+      );
     }
 
     this.instances = this.instances.filter((oldInstance) => instancesToDelete.indexOf(oldInstance) === -1);

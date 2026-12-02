@@ -72,5 +72,8 @@ props:
       type: boolean
 
 libraryOverrides:
+  # Drupal.t() for the play / pause button name.
+  dependencies:
+    - core/drupal
   js:
     video.js: { attributes: { type: module } }

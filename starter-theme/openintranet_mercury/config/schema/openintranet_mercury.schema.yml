@@ -18,5 +18,6 @@ openintranet_mercury.settings:
       label: 'Custom brand colour'
       constraints:
         Regex:
-          pattern: '/^#[0-9a-f]{6}$/'
+          # \z: $ would also accept a trailing newline.
+          pattern: '/^#[0-9a-f]{6}\z/'
           message: 'The custom colour must be a #rrggbb hex colour.'

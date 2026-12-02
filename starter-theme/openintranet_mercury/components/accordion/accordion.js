@@ -51,14 +51,15 @@ class Accordion extends ComponentInstance {
     // Remeasure the height on every (debounced) resize event.
     let timeout = 0;
 
-    window.addEventListener("resize", (e) => {
+    this.onResize = () => {
       this.el.classList.add("accordion--resizing");
       window.clearTimeout(timeout);
       timeout = window.setTimeout(() => {
         this.measureNaturalHeight();
         this.el.classList.remove("accordion--resizing");
       }, 350);
-    });
+    };
+    window.addEventListener("resize", this.onResize);
 
     // Make the button work.
     this.button.addEventListener("click", () => {
@@ -122,6 +123,13 @@ class Accordion extends ComponentInstance {
 
   // Measure how tall the content should be when open so we can smoothly animate
   // to it using CSS.
+  /**
+   * Called by ComponentType when the accordion is removed from the page.
+   */
+  remove() {
+    window.removeEventListener("resize", this.onResize);
+  }
+
   measureNaturalHeight() {
     // What we do here should not be seen by ancestor accordions.
     this.shouldDispatchEvents = false;

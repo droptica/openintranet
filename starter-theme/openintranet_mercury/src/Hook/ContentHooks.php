@@ -8,6 +8,7 @@ use Drupal\address\AddressInterface;
 use Drupal\block_content\BlockContentInterface;
 use Drupal\comment\CommentInterface;
 use Drupal\comment\CommentingStatus;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
@@ -22,6 +23,8 @@ use Drupal\link\LinkItemInterface;
 use Drupal\node\NodeInterface;
 use Drupal\openintranet_mercury\RenderCallbacks;
 use Drupal\user\UserInterface;
+use Drupal\views\Plugin\views\field\FieldPluginBase;
+use Drupal\views\Render\ViewsRenderPipelineMarkup;
 use Drupal\views\ViewExecutable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -115,6 +118,25 @@ final class ContentHooks {
   }
 
   /**
+   * Implements hook_preprocess_HOOK() for views_view_field.
+   *
+   * The events calendar prints "date + place or online text" in one rewritten
+   * field (views.view.events_calendar, "nothing"); an event that hides its
+   * location keeps only the date part.
+   */
+  #[Hook('preprocess_views_view_field')]
+  public function preprocessViewsViewField(array &$variables): void {
+    $field = $variables['field'] ?? NULL;
+    if (!$field instanceof FieldPluginBase || $field->view->id() !== 'events_calendar' || ($field->options['id'] ?? NULL) !== 'nothing') {
+      return;
+    }
+    if ($this->eventLocationHidden($field->getEntity($variables['row']))) {
+      // Already rendered and sanitised by Views (token of the date field).
+      $variables['output'] = ViewsRenderPipelineMarkup::create((string) ($field->last_tokens['{{ field_event_date_1 }}'] ?? ''));
+    }
+  }
+
+  /**
    * The first event card's image (desktop LCP) loads eagerly.
    *
    * One card per row; the image is hidden below md, where the eager request
@@ -180,8 +202,10 @@ final class ContentHooks {
         $this->renderer->addCacheableDependency($variables, $account);
         // Plain strings: on the user edit page the shared user object's field
         // values are not usable from Twig while the form is built.
-        $variables['current_user_display_name'] = $this->userFullName($account);
-        $this->addAccountMenuAvatar($variables, $account);
+        $name_cacheability = new CacheableMetadata();
+        $variables['current_user_display_name'] = $this->userFullName($account, $name_cacheability);
+        $this->addAccountMenuAvatar($variables, $account, $name_cacheability);
+        $this->renderer->addCacheableDependency($variables, $name_cacheability);
       }
     }
 
@@ -222,16 +246,25 @@ final class ContentHooks {
     }
 
     // Revision authors are listed with the submitted information of the full
-    // view only (node.html.twig); teasers would pay a query per card.
+    // view only (node.html.twig); teasers would pay a query per card. Who
+    // edited a node is revision history: only users who may open the
+    // revisions see it, and forward drafts (newer than the shown revision)
+    // are never listed.
     if (!empty($variables['display_submitted']) && $variables['view_mode'] === 'full') {
-      $uids = $this->database->select('node_revision', 'nr')
-        ->fields('nr', ['revision_uid'])
-        ->condition('nr.nid', $node->id())
-        ->distinct()
-        ->execute()
-        ->fetchCol();
-      // Render arrays keep the authors' cache metadata.
       $variables['revision_authors'] = [];
+      $revision_access = $node->access('view all revisions', NULL, TRUE);
+      $this->renderer->addCacheableDependency($variables, $revision_access);
+      $uids = [];
+      if ($revision_access->isAllowed()) {
+        $uids = $this->database->select('node_revision', 'nr')
+          ->fields('nr', ['revision_uid'])
+          ->condition('nr.nid', $node->id())
+          ->condition('nr.vid', (int) $node->getRevisionId(), '<=')
+          ->distinct()
+          ->execute()
+          ->fetchCol();
+      }
+      // Render arrays keep the authors' cache metadata.
       if ($uids) {
         $view_builder = $this->entityTypeManager->getViewBuilder('user');
         foreach ($this->entityTypeManager->getStorage('user')->loadMultiple($uids) as $user) {
@@ -260,8 +293,11 @@ final class ContentHooks {
       break;
     }
 
-    if ($node->bundle() === 'event' && in_array($variables['view_mode'], ['teaser', 'block_teaser'], TRUE)) {
-      $this->eventCard($variables, $node);
+    if ($node->bundle() === 'event') {
+      $this->eventPrivacy($variables, $node);
+      if (in_array($variables['view_mode'], ['teaser', 'block_teaser'], TRUE)) {
+        $this->eventCard($variables, $node);
+      }
     }
     $this->newsCard($variables, $node);
 
@@ -304,6 +340,44 @@ final class ContentHooks {
   }
 
   /**
+   * Honours the event's "Hide location" flag in every view mode.
+   *
+   * Sets event_is_online, event_hide_location and event_online_text (NULL
+   * when hidden or not viewable). A hidden location also hides the address,
+   * the online event text and the map: the map field puts the coordinates
+   * into drupalSettings, so it must not render at all.
+   */
+  protected function eventPrivacy(array &$variables, NodeInterface $node): void {
+    $variables['event_is_online'] = $node->hasField('field_event_online') && (bool) $node->get('field_event_online')->value;
+    $variables['event_hide_location'] = $this->eventLocationHidden($node);
+    $variables['event_online_text'] = NULL;
+    if ($variables['event_hide_location']) {
+      foreach (['field_event_location', 'field_event_online_text', 'field_map_location'] as $field_name) {
+        if (isset($variables['content'][$field_name])) {
+          $variables['content'][$field_name]['#access'] = FALSE;
+        }
+      }
+      return;
+    }
+    if ($variables['event_is_online'] && $node->hasField('field_event_online_text') && !$node->get('field_event_online_text')->isEmpty()) {
+      $access = $node->get('field_event_online_text')->access('view', NULL, TRUE);
+      $this->renderer->addCacheableDependency($variables, $access);
+      if ($access->isAllowed()) {
+        $variables['event_online_text'] = trim((string) $node->get('field_event_online_text')->value) ?: NULL;
+      }
+    }
+  }
+
+  /**
+   * Whether an event hides its location (address, online text, map).
+   */
+  protected function eventLocationHidden(?EntityInterface $entity): bool {
+    return $entity instanceof NodeInterface
+      && $entity->hasField('field_hide_location')
+      && (bool) $entity->get('field_hide_location')->value;
+  }
+
+  /**
    * Prepares the event card variables (month, day, time, location).
    */
   protected function eventCard(array &$variables, NodeInterface $node): void {
@@ -329,24 +403,19 @@ final class ContentHooks {
       ];
     }
 
-    // The location field also covers the online event text.
-    if (!$display->getComponent('field_event_location')) {
+    // The location field also covers the online event text, which
+    // eventPrivacy() has already checked (hide flag, field access).
+    if (!$display->getComponent('field_event_location') || $variables['event_hide_location']) {
       return;
     }
-    if ($node->hasField('field_event_online') && $node->get('field_event_online')->value) {
-      if ($node->hasField('field_event_online_text')) {
-        $online_text = $node->get('field_event_online_text');
-        if (!$online_text->isEmpty() && $online_text->access('view')) {
-          $variables['event_location'] = $online_text->value;
-        }
-      }
+    if ($variables['event_is_online']) {
+      $variables['event_location'] = $variables['event_online_text'];
       return;
     }
-    if ($node->hasField('field_hide_location') && $node->get('field_hide_location')->value) {
-      return;
-    }
+    $access = $node->get('field_event_location')->access('view', NULL, TRUE);
+    $this->renderer->addCacheableDependency($variables, $access);
     $address = $node->get('field_event_location')->first();
-    if (!$address instanceof AddressInterface || !$node->get('field_event_location')->access('view')) {
+    if (!$address instanceof AddressInterface || !$access->isAllowed()) {
       return;
     }
     // The address module is optional for the theme: a typed constructor

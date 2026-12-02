@@ -20,6 +20,8 @@ props:
       title: Profile link
       description: "Link of the name to the profile page."
       format: uri-reference
+      examples:
+        - /users/jane-doe
     image:
       # Inline copy of the Canvas `json-schema-definitions://canvas.module/image`
       # shape: the component works without the canvas module, and Canvas still
@@ -63,37 +65,53 @@ props:
       type: string
       title: Job title
       description: "Job title shown under the name."
+      examples:
+        - Office manager
     department:
       type: string
       title: Department
       description: "Team or department."
+      examples:
+        - Administration
     office:
       type: string
       title: Office
       description: "Office or location."
+      examples:
+        - Warsaw
     manager_name:
       type: string
       title: Manager
       description: "Name of the direct manager."
+      examples:
+        - John Smith
     manager_url:
       type: string
       title: Manager profile link
       description: "Link to the manager profile."
       format: uri-reference
+      examples:
+        - /users/john-smith
     email:
       type: string
       title: E-mail address
       format: email
       description: "Shown as a mailto link."
+      examples:
+        - jane.doe@example.com
     phone:
       type: string
       title: Phone number
       description: As it should be read, e.g. "+48 22 123 45 67".
+      examples:
+        - +48 22 123 45 67
     phone_url:
       type: string
       title: Phone link
       description: A tel link, e.g. "tel:+48221234567".
       format: uri-reference
+      examples:
+        - tel:+48221234567
     layout:
       type: string
       title: Layout

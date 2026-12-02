@@ -144,7 +144,9 @@
   /* Set navbar height for hero billboard overlay */
   --navbar-height: calc(var(--spacing) * 15);
 
-  @media (min-width: 768px) {
+  /* theme.css is not compiled by Tailwind (no md: variant here); 48rem
+     is the md breakpoint. */
+  @media (min-width: 48rem) {
     --navbar-height: calc(var(--spacing) * 18);
   }
 }

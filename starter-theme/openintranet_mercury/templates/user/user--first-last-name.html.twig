@@ -8,8 +8,9 @@
  * @see \Drupal\openintranet_mercury\Hook\PeopleHooks::preprocessUser()
  */
 #}
-{% set additional_fields = content|without('field_first_name', 'field_last_name') %}
-{% set has_additional_fields = additional_fields|render|striptags|trim is not empty %}
+{# Rendered once: a second render of the same element shifts its HTML ids. #}
+{% set additional_fields = content|without('field_first_name', 'field_last_name')|render %}
+{% set has_additional_fields = additional_fields|striptags|trim is not empty %}
 
 <span {{ attributes.addClass('user', 'user--first-last-name') }}>
   {% if profile_url %}

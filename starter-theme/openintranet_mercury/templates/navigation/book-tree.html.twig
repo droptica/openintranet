@@ -38,7 +38,7 @@
   {% if items %}
     {% if not inline %}
       {% set list_classes = menu_level == 0 ? ['book-nav__list'] : ['book-nav__list', 'book-nav__children'] %}
-      <ul{{ attributes.addClass(list_classes) }}>
+      <ul {{ attributes.addClass(list_classes) }}>
     {% endif %}
     {% for item in items %}
       {% set nid = item.original_link.nid|default(loop.index) %}
@@ -63,7 +63,7 @@
           }
         )
       %}
-      <li{{ item.attributes.addClass('book-nav__item').setAttribute('data-book-item', '') }}>
+      <li {{ item.attributes.addClass('book-nav__item').setAttribute('data-book-item', '') }}>
         <div class="book-nav__row flex items-start gap-1">
           <a
             href="{{ item.url.toString() }}"

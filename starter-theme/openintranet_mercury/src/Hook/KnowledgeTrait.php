@@ -26,6 +26,7 @@ trait KnowledgeTrait {
     }
     $form['#attributes']['class'][] = 'search-page-form';
     $form['#attributes']['role'] = 'search';
+    $form['#attributes']['aria-label'] = $this->t('Search content');
     if (isset($form['search_api_fulltext'])) {
       $form['search_api_fulltext']['#type'] = 'search';
       $form['search_api_fulltext']['#title'] = $this->t('Search for');

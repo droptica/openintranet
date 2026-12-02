@@ -13,7 +13,7 @@
 {% if options.display_rows %}
   <div class="view-results">
     {% for row in rows %}
-      <div{{ row.attributes.addClass(default_row_class ? 'views-row') }}>{{- row.content -}}</div>
+      <div {{ row.attributes.addClass(default_row_class ? 'views-row') }}>{{- row.content -}}</div>
     {% endfor %}
   </div>
 {% endif %}
