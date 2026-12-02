@@ -123,15 +123,27 @@
   <div class="site-body flex-1 py-6 lg:py-8">
     {#
       The front page has no page title block (hidden on <front>); its <h1>
-      names the site, before the banner and the content.
+      names the site, before the banner and the content. Both sit above the
+      main/sidebar grid, so they get their own named region landmark: content
+      outside any landmark is easy to miss with landmark navigation (axe
+      best-practice "region").
     #}
-    {% if is_front and front_heading %}
-      <h1 class="visually-hidden">{{ front_heading }}</h1>
-    {% endif %}
-    {% if page.featured_top %}
-      <div class="featured-top container mx-auto mb-6 px-4">
-        {{ page.featured_top }}
-      </div>
+    {% set has_front_heading = is_front and front_heading %}
+    {% if has_front_heading or page.featured_top %}
+      {% set intro_attributes = has_front_heading
+        ? create_attribute({'aria-labelledby': 'page-intro-heading'})
+        : create_attribute({'aria-label': 'Featured'|t})
+      %}
+      <section class="page-intro" {{ intro_attributes }}>
+        {% if has_front_heading %}
+          <h1 id="page-intro-heading" class="visually-hidden">{{ front_heading }}</h1>
+        {% endif %}
+        {% if page.featured_top %}
+          <div class="featured-top container mx-auto mb-6 px-4">
+            {{ page.featured_top }}
+          </div>
+        {% endif %}
+      </section>
     {% endif %}
 
     {% block content %}
