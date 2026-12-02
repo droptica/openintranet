@@ -1,11 +1,11 @@
 {% set classes = classes|default([])|merge(['hero-blog', 'py-8', 'md:py-12'])|filter(v => v is not empty) %}
 
-{% set date_formatted = date|date('m.d.Y') %}
+{% set timestamp = date|date('U') %}
 
 <section class="{{ classes|join(' ') }} cq-full">
   <div class="hero-blog--content container mx-auto flex flex-col gap-8 px-6 md:w-full md:gap-12 lg:w-10/12 xl:w-8/12">
     <p>
-      <time datetime="{{ date_formatted }}">{{ date_formatted }}</time>
+      <time datetime="{{ timestamp|format_date('custom', 'Y-m-d') }}">{{ timestamp|format_date('medium') }}</time>
     </p>
 
     {{

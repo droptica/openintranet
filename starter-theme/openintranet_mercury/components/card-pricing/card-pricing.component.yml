@@ -43,8 +43,7 @@ props:
         after: After
       examples:
         - before
-      default:
-        - before
+      default: before
     text:
       title: Text
       type: string

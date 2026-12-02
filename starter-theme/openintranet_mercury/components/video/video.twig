@@ -18,7 +18,7 @@
     src="{{ media.src }}"
     class="h-auto w-full rounded-lg aspect-video object-cover"
   >
-    Your browser does not support the video tag.
+    {{ 'Your browser does not support the video tag.'|t }}
   </video>
   {% if controls %}
     <div class="video-controls absolute bottom-4 right-4 flex items-center gap-2">

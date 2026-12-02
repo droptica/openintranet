@@ -130,8 +130,7 @@ props:
         150: Fast
         300: Standard
         600: Slow
-      default:
-        - Standard
+      default: "300"
     animation_delay:
       type: string
       title: Animation delay

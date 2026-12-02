@@ -10,7 +10,6 @@ props:
     text:
       type: string
       title: Quote text
-      pattern: "(.|\\r?\\n)*"
       examples:
         - "My career’s guidance was crucial in helping me understand the tech industry landscape and ultimately secure my role."
     cite_name:

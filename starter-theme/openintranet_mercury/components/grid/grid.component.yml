@@ -41,8 +41,7 @@ props:
         - "3 columns 25%-25%-50%"
       examples:
         - "2 columns"
-      default:
-        - "2 columns"
+      default: "2 columns"
     mobile_columns:
       type: string
       title: Columns on mobile

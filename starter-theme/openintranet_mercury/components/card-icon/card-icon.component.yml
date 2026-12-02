@@ -49,6 +49,7 @@ props:
         - medium
     icon:
       type: string
+      pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
       title: Icon name
       description: 'The ID of an icon from the <a href="https://phosphoricons.com/" target="_blank">Phosphor Icons</a> library.'
       default: "rocket"

@@ -42,8 +42,7 @@ props:
         - "25-25-25-25"
       examples:
         - "50-50"
-      default:
-        - "50-50"
+      default: "50-50"
     views_columns:
       type: string
       title: Views grid
@@ -131,15 +130,13 @@ props:
       title: Show header region
       examples:
         - true
-      default:
-        - true
+      default: true
     section_footer:
       type: boolean
       title: Show footer region
       examples:
         - true
-      default:
-        - true
+      default: true
 
 slots:
   header_slot:
