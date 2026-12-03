@@ -105,7 +105,7 @@ cd openintranet
 **Step 4**: Complete the installation:
 
 - Browser: `ddev launch`
-- CLI: `ddev drush site-install openintranet`
+- CLI: `ddev drush site-install openintranet --site-name="Open Intranet"`
 
 ## Themes
 
@@ -129,9 +129,9 @@ theme and admin theme at the same theme
 builds: `ddev theme` (openintranet_theme) and `ddev theme mercury build|watch`
 (see `starter-theme/openintranet_mercury/OPENINTRANET.md`).
 
-**Canvas** (visual page builder) is optional and not installed:
-`recipes/openintranet_canvas` adds it. Read its `README.txt` first: Canvas
-1.13 rejects private file uploads and conflicts with Page Manager.
+**Canvas** (visual page builder, proof of concept) is installed by the
+installer as its last step (`recipes/openintranet_canvas`). Known issue:
+Canvas 1.13 rejects private file uploads, see its `README.txt`.
 
 ## Open Intranet is a starter — you own the code
 

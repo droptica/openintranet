@@ -1,6 +1,6 @@
 name: '[Open Intranet] Mercury theme'
 type: 'Themes'
-description: 'Installs openintranet_mercury (Mercury based, Tailwind CSS, single-directory components) next to the default theme. It does not change the default theme: switch it on in Appearance. Block placements are copied by the installer, not by this recipe (see the comment below). Canvas is optional: see recipes/openintranet_canvas.'
+description: 'Installs openintranet_mercury (Mercury based, Tailwind CSS, single-directory components) next to the default theme. It does not change the default theme: switch it on in Appearance. Block placements are copied by the installer, not by this recipe (see the comment below). Canvas: see recipes/openintranet_canvas.'
 # The installer applies this recipe after the demo content recipe
 # (openintranet_apply_theme_recipe() in the install profile) and then copies
 # the default theme's block placements (a recipe installs themes while config

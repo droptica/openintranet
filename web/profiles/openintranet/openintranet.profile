@@ -94,6 +94,14 @@ function openintranet_install_tasks(&$install_state): array {
     'function' => 'openintranet_apply_theme_recipe',
   ];
 
+  // Canvas last: its file URI override rejects demo file names with spaces.
+  $tasks['openintranet_apply_canvas_recipe'] = [
+    'display_name' => t('Install Canvas'),
+    'type' => 'batch',
+    'run' => INSTALL_TASK_RUN_IF_NOT_COMPLETED,
+    'function' => 'openintranet_apply_canvas_recipe',
+  ];
+
   $tasks['openintranet_install_finished'] = [
     'display_name' => t('Finishing up'),
     'type' => 'batch',
@@ -223,6 +231,24 @@ function openintranet_apply_theme_recipe(array &$install_state): array {
     'title' => t('Installing the Mercury theme'),
     'progress_message' => t('Installing the Mercury theme... @current out of @total steps.'),
     'error_message' => t('Mercury theme installation failed.'),
+    'finished' => 'openintranet_recipe_finished',
+  ];
+}
+
+/**
+ * Applies the Canvas recipe (openintranet_canvas).
+ */
+function openintranet_apply_canvas_recipe(array &$install_state): array {
+  $recipe_dir = DRUPAL_ROOT . '/../recipes/openintranet_canvas';
+  if (!is_dir($recipe_dir)) {
+    throw new \RuntimeException("Open Intranet Canvas recipe directory not found at: $recipe_dir");
+  }
+
+  return [
+    'operations' => RecipeRunner::toBatchOperations(Recipe::createFromDirectory($recipe_dir)),
+    'title' => t('Installing Canvas'),
+    'progress_message' => t('Installing Canvas... @current out of @total steps.'),
+    'error_message' => t('Canvas installation failed.'),
     'finished' => 'openintranet_recipe_finished',
   ];
 }

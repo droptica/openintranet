@@ -1,17 +1,18 @@
-Open Intranet: Canvas (opt-in, experimental)
-============================================
+Open Intranet: Canvas (proof of concept)
+=======================================
 
 Canvas (drupal/canvas) is a visual page builder. The openintranet_mercury
 theme's single-directory components (banner, person-card, card, ...) are
-Canvas compatible, so Canvas can place them on pages. Canvas is NOT installed
-by the Open Intranet installer and the theme works without it.
+Canvas compatible, so Canvas can place them on pages. The Open Intranet
+installer applies this recipe as its last step, after the demo content (see
+3 below); the theme works without Canvas.
 
-Apply (on a site with openintranet_mercury installed):
+Apply on an existing site (with openintranet_mercury installed):
 
   ddev drush recipe ../recipes/openintranet_canvas
   ddev drush cr
 
-Known blockers (Canvas 1.13), check them before using it on a real intranet:
+Known issues (Canvas 1.13), check them before using it on a real intranet:
 
 1. Private files. Canvas replaces the field class of every file entity's
    `uri` (FileUriItemOverride) with one that allows only the public://
@@ -32,8 +33,8 @@ Known blockers (Canvas 1.13), check them before using it on a real intranet:
    pages of its own.
 
 3. Demo content. Demo file names contain spaces, so importing the demo
-   content with Canvas enabled fails (see 1). Apply this recipe after the
-   demo content, never before.
+   content with Canvas enabled fails (see 1). The installer therefore
+   applies this recipe after the demo content; never apply it before.
 
 Remove again (Canvas also installs its canvas_stark theme):
 

@@ -12,7 +12,7 @@ project to update it from.
 - Mercury's customising notes (fonts, colours, components, JavaScript):
   [CUSTOMIZING.md](CUSTOMIZING.md).
 
-Canvas (the visual page builder) is optional: the theme works without it.
-Read `recipes/openintranet_canvas/README.txt` before enabling it.
+Canvas (the visual page builder) is installed by the installer, but the
+theme works without it. Known issues: `recipes/openintranet_canvas/README.txt`.
 
 Issues: the Open Intranet project (https://github.com/droptica/openintranet).
