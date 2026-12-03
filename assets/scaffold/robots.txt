@@ -1,0 +1,5 @@
+#
+# Open Intranet is a private site: keep every crawler out.
+#
+User-agent: *
+Disallow: /

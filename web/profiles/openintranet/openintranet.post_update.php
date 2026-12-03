@@ -51,3 +51,10 @@ function openintranet_post_update_fix_must_read_report_relationship(): void {
   }
   $view->save();
 }
+
+/**
+ * Installs Inline Form Errors (errors next to the fields, not only on top).
+ */
+function openintranet_post_update_install_inline_form_errors(): void {
+  \Drupal::service('module_installer')->install(['inline_form_errors']);
+}

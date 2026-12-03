@@ -79,6 +79,7 @@ install:
   - imagemagick
   - imce
   - inline_entity_form
+  - inline_form_errors
   - key
   - language
   - layout_builder_styles

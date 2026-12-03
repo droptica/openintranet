@@ -151,7 +151,8 @@
                 "web-root": "web/"
             },
             "file-mapping": {
-                "[project-root]/.gitattributes": false
+                "[project-root]/.gitattributes": false,
+                "[web-root]/robots.txt": "assets/scaffold/robots.txt"
             }
         },
         "installer-paths": {
