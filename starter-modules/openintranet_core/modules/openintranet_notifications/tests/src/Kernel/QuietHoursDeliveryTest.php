@@ -92,9 +92,8 @@ final class QuietHoursDeliveryTest extends KernelTestBase {
       'quiet_hours_tz' => 'UTC',
     ])->save();
 
-    // Compute the expected end timestamp for the assertion (today's end at or
-    // after now).
-    $endDt = (new \DateTime('@' . $now))->setTimezone($tz);
+    // The end falls on the next day when now is within an hour of midnight.
+    $endDt = (new \DateTime('@' . ($now + 3600)))->setTimezone($tz);
     [$h, $m] = \array_map('intval', \explode(':', $end));
     $endDt->setTime($h, $m, 0);
     return $endDt->getTimestamp();
