@@ -13,6 +13,8 @@ use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\user\UserInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -20,9 +22,9 @@ use Symfony\Component\Routing\Route;
 
 /**
  * Tests that views by users who may edit a node are not counted.
- *
- * @group openintranet_core
  */
+#[Group('openintranet_core')]
+#[RunTestsInSeparateProcesses]
 class StatisticsEditorViewsTest extends KernelTestBase {
 
   use UserCreationTrait;
