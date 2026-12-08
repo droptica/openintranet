@@ -6,6 +6,8 @@ namespace Drupal\Tests\openintranet_notifications\Kernel\Channel;
 
 use Drupal\openintranet_notifications\Dto\NotificationRecipient;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Channel contract conformance for the email_core channel.
@@ -13,9 +15,9 @@ use Drupal\user\Entity\User;
  * The channel addresses a user with a mail and rejects an email-type recipient
  * with no value; it always classifies its outcome, so it declares no failing
  * scenario (the base happy-path leg covers the no-throw invariant).
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class EmailCoreChannelContractTest extends ChannelContractTestBase {
 
   /**

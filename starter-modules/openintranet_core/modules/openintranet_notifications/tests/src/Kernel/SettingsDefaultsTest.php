@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_notifications\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the global settings shipped in config/install.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class SettingsDefaultsTest extends KernelTestBase {
 
   /**

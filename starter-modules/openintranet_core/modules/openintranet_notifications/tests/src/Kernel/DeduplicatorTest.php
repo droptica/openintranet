@@ -7,12 +7,14 @@ namespace Drupal\Tests\openintranet_notifications\Kernel;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Service\Deduplicator;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the notification-level deduplicator service.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class DeduplicatorTest extends KernelTestBase {
 
   /**

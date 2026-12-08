@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_notifications\Kernel\Condition;
 
 use Drupal\openintranet_notifications\Entity\UserNotificationSettings;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the user_channel_enabled ECA condition.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class UserChannelEnabledConditionTest extends NotificationConditionKernelTestBase {
 
   /**

@@ -8,6 +8,8 @@ use Drupal\Component\Serialization\Yaml;
 use Drupal\Core\Config\FileStorage;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\SchemaCheckTestTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the shipped notification bell block placement (§14, Chunk 5B; Fix #1).
@@ -17,9 +19,9 @@ use Drupal\Tests\SchemaCheckTestTrait;
  * template suggestion still matches and the bell renders via {{ content }}. It
  * is not auto-installed (the recipe is applied separately), so the test loads
  * the YAML directly and validates it against the block.block config schema.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationBellBlockPlacementTest extends KernelTestBase {
 
   use SchemaCheckTestTrait;

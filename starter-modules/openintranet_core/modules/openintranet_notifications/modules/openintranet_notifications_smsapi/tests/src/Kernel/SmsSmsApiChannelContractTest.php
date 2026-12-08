@@ -8,6 +8,8 @@ use Drupal\Tests\openintranet_notifications\Kernel\Channel\ChannelContractTestBa
 use Drupal\openintranet_notifications\Dto\NotificationMessage;
 use Drupal\openintranet_notifications\Dto\NotificationRecipient;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Channel contract conformance for the sms_smsapi channel.
@@ -15,9 +17,9 @@ use Drupal\user\Entity\User;
  * Addresses a phone-type recipient by its value and rejects a user with no
  * phone field; the failing scenario drives the smsapi double to return NULL so
  * send() reports a (non-throwing) failure.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class SmsSmsApiChannelContractTest extends ChannelContractTestBase {
 
   /**

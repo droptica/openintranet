@@ -26,7 +26,8 @@
 {{ attach_library('openintranet_forum/forum.post-meta') }}
 {{ attach_library('openintranet_forum/forum.gallery') }}
 {{ attach_library('openintranet_forum/forum.reaction-label') }}
-<article{{ attributes.addClass('forum-post', 'forum-post--full') }}>
+{# The node--view-mode-full class opts this block out of the theme's sidebar-block styling (background, padding, ul reset). #}
+<article{{ attributes.addClass('node', 'node--type-' ~ node.bundle|clean_class, 'node--view-mode-full', 'forum-post', 'forum-post--full') }}>
   {% block post_media %}
     {% if forum_post_has_image %}
       <div class="forum-post__media forum-post__media--full">

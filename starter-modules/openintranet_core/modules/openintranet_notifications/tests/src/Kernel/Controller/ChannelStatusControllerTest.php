@@ -6,14 +6,16 @@ namespace Drupal\Tests\openintranet_notifications\Kernel\Controller;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Controller\ChannelStatusController;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the read-only channel-status admin page (§13 "UI statusu kanałów").
- *
- * @group openintranet_notifications
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\Controller\ChannelStatusController
  */
+#[CoversClass(ChannelStatusController::class)]
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class ChannelStatusControllerTest extends KernelTestBase {
 
   /**
@@ -46,8 +48,8 @@ final class ChannelStatusControllerTest extends KernelTestBase {
   /**
    * The overview is a table with a row per discovered channel.
    *
-   * @covers ::overview
-   * @covers ::create
+   * @legacy-covers ::overview
+   * @legacy-covers ::create
    */
   public function testOverviewListsChannels(): void {
     $build = $this->controller()->overview();
@@ -64,7 +66,7 @@ final class ChannelStatusControllerTest extends KernelTestBase {
   /**
    * The enabled column reflects settings.enabled_channels (inbox + log_only).
    *
-   * @covers ::overview
+   * @legacy-covers ::overview
    */
   public function testEnabledColumnReflectsSettings(): void {
     $rows = $this->rowsByChannelId($this->controller()->overview());
@@ -80,7 +82,7 @@ final class ChannelStatusControllerTest extends KernelTestBase {
    * The webhook channel is unavailable out of the box (no URL configured); the
    * no-op channels are available.
    *
-   * @covers ::overview
+   * @legacy-covers ::overview
    */
   public function testAvailabilityColumn(): void {
     $rows = $this->rowsByChannelId($this->controller()->overview());
@@ -93,7 +95,7 @@ final class ChannelStatusControllerTest extends KernelTestBase {
   /**
    * A configured kill switch flips the kill-switch cell to "Killed".
    *
-   * @covers ::overview
+   * @legacy-covers ::overview
    */
   public function testKillSwitchColumnReflectsConfig(): void {
     $this->config('openintranet_notifications.settings')

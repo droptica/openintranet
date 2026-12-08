@@ -9,6 +9,8 @@ use Drupal\openintranet_notifications\Entity\NotificationDeliveryInterface;
 use Drupal\openintranet_notifications\Service\NotificationDispatcher;
 use Drupal\openintranet_notifications\Service\NotificationFactory;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Regression guard: a clean install delivers the real types out of the box.
@@ -17,9 +19,9 @@ use Drupal\user\Entity\User;
  * default_user_preferences rows as installed — so it proves a default user (no
  * saved preferences) actually receives a new_comment notification on inbox and
  * email_core, instead of the dispatcher cancelling it for an empty channel set.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class OutOfBoxDeliveryTest extends KernelTestBase {
 
   /**

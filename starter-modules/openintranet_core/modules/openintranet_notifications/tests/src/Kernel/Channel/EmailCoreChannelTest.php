@@ -10,15 +10,17 @@ use Drupal\openintranet_notifications\Channel\NotificationChannelInterface;
 use Drupal\openintranet_notifications\Dto\NotificationMessage;
 use Drupal\openintranet_notifications\Dto\NotificationRecipient;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the email_core channel send path and core-mail capture.
  *
  * KernelTestBase forces the test_mail_collector mail backend, so a successful
  * send is captured in the system.test_mail_collector state and asserted here.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class EmailCoreChannelTest extends KernelTestBase {
 
   /**

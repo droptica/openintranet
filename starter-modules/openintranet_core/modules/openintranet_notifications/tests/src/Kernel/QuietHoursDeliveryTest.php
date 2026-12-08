@@ -11,12 +11,14 @@ use Drupal\openintranet_notifications\Entity\UserNotificationSettings;
 use Drupal\openintranet_notifications\Plugin\QueueWorker\NotificationDeliveryWorker;
 use Drupal\openintranet_notifications_test\Plugin\NotificationChannel\CountingChannel;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests quiet-hours deferral in the NotificationDeliveryWorker.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class QuietHoursDeliveryTest extends KernelTestBase {
 
   /**
@@ -90,9 +92,8 @@ final class QuietHoursDeliveryTest extends KernelTestBase {
       'quiet_hours_tz' => 'UTC',
     ])->save();
 
-    // Compute the expected end timestamp for the assertion (today's end at or
-    // after now).
-    $endDt = (new \DateTime('@' . $now))->setTimezone($tz);
+    // The end falls on the next day when now is within an hour of midnight.
+    $endDt = (new \DateTime('@' . ($now + 3600)))->setTimezone($tz);
     [$h, $m] = \array_map('intval', \explode(':', $end));
     $endDt->setTime($h, $m, 0);
     return $endDt->getTimestamp();

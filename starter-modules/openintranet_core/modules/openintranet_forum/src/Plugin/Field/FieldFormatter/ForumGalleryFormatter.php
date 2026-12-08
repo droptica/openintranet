@@ -14,6 +14,8 @@ use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\image\ImageDerivativeUtilities;
+use Drupal\image\Plugin\Field\FieldType\ImageItem;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -55,8 +57,9 @@ final class ForumGalleryFormatter extends FormatterBase implements ContainerFact
     string $label,
     string $view_mode,
     array $third_party_settings,
-    private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly FileUrlGeneratorInterface $fileUrlGenerator,
+    protected readonly EntityTypeManagerInterface $entityTypeManager,
+    protected readonly FileUrlGeneratorInterface $fileUrlGenerator,
+    protected readonly ImageDerivativeUtilities $imageDerivativeUtilities,
   ) {
     parent::__construct($plugin_id, $plugin_definition, $field_definition, $settings, $label, $view_mode, $third_party_settings);
   }
@@ -94,7 +97,7 @@ final class ForumGalleryFormatter extends FormatterBase implements ContainerFact
    */
   public function settingsForm(array $form, FormStateInterface $form_state): array {
     $element = parent::settingsForm($form, $form_state);
-    $image_styles = image_style_options(FALSE);
+    $image_styles = $this->imageDerivativeUtilities->styleOptions(FALSE);
 
     $element['layout'] = [
       '#title' => $this->t('Layout'),
@@ -136,7 +139,7 @@ final class ForumGalleryFormatter extends FormatterBase implements ContainerFact
    */
   public function settingsSummary(): array {
     $summary = [];
-    $image_styles = image_style_options(FALSE);
+    $image_styles = $this->imageDerivativeUtilities->styleOptions(FALSE);
     unset($image_styles['']);
 
     $layout = $this->getSetting('layout');
@@ -178,8 +181,7 @@ final class ForumGalleryFormatter extends FormatterBase implements ContainerFact
     $image_render_items = [];
     $urls = [];
     foreach ($items as $delta => $item) {
-      /** @var \Drupal\image\Plugin\Field\FieldType\ImageItem $item */
-      if ($item->isEmpty() || $item->entity === NULL) {
+      if (FALSE === $item instanceof ImageItem || $item->isEmpty() || NULL === $item->entity) {
         continue;
       }
       $uri = (string) $item->entity->getFileUri();

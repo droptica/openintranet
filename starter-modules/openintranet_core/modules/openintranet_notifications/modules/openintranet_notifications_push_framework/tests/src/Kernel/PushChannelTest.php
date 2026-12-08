@@ -15,12 +15,14 @@ use Drupal\openintranet_notifications\Dto\NotificationRecipient;
 use Drupal\push_framework\ChannelPluginInterface;
 use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Behaviour of the push channel adapter delegating to Push Framework.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class PushChannelTest extends KernelTestBase {
 
   /**

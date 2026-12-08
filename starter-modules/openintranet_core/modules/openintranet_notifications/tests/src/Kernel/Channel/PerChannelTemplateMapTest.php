@@ -14,6 +14,8 @@ use Drupal\openintranet_notifications\Entity\NotificationType;
 use Drupal\openintranet_notifications\Service\DeliverySender;
 use Drupal\openintranet_notifications_test\Plugin\NotificationChannel\BodyRecordingChannel;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that template_map renders a channel-specific body at send time (§4.1).
@@ -21,9 +23,9 @@ use Drupal\user\Entity\User;
  * The notification stores the channel-agnostic body. When the type maps a
  * channel to its own template, the delivery on that channel must render the
  * mapped template; a channel with no map entry sends the stored default.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class PerChannelTemplateMapTest extends KernelTestBase {
 
   /**

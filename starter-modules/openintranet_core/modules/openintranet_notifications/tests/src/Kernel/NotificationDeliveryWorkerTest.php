@@ -12,12 +12,14 @@ use Drupal\openintranet_notifications\Event\NotificationEvents;
 use Drupal\openintranet_notifications\Plugin\QueueWorker\NotificationDeliveryWorker;
 use Drupal\openintranet_notifications_test\Plugin\NotificationChannel\CountingChannel;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the idempotent NotificationDeliveryWorker (retry + backoff + claim).
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationDeliveryWorkerTest extends KernelTestBase {
 
   /**

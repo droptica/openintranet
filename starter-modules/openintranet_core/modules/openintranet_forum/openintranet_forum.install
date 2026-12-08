@@ -107,7 +107,7 @@ function _openintranet_forum_grant_baseline_permissions(): void {
 function _openintranet_forum_create_base_categories(): void {
   $categories = [
     [
-      'uuid' => 'forumcat-0000-0000-0000-000000000001',
+      'uuid' => '02f86ac2-3c96-4f0c-98bc-6d7ff4ea2c51',
       'name' => 'General Discussion',
       'description' => 'Everyday conversations and topics that don\'t fit elsewhere.',
       'weight' => 0,
@@ -115,7 +115,7 @@ function _openintranet_forum_create_base_categories(): void {
       'alias' => '/forum/category/general-discussion',
     ],
     [
-      'uuid' => 'forumcat-0000-0000-0000-000000000002',
+      'uuid' => '2accc3d1-c0fb-4a9f-881d-ec26f23fb207',
       'name' => 'Help & Support',
       'description' => 'Ask the community for help with tools, access, or processes.',
       'weight' => 1,
@@ -123,7 +123,7 @@ function _openintranet_forum_create_base_categories(): void {
       'alias' => '/forum/category/help-support',
     ],
     [
-      'uuid' => 'forumcat-0000-0000-0000-000000000003',
+      'uuid' => '0b4ebf4e-fbe6-4ae7-93a2-096bc8f75cfe',
       'name' => 'Announcements',
       'description' => 'Official announcements and updates from the company.',
       'weight' => 2,
@@ -131,7 +131,7 @@ function _openintranet_forum_create_base_categories(): void {
       'alias' => '/forum/category/announcements',
     ],
     [
-      'uuid' => 'forumcat-0000-0000-0000-000000000004',
+      'uuid' => 'e8f6c0bd-29d6-4cd7-ad3c-959d397726ce',
       'name' => 'Ideas & Feedback',
       'description' => 'Share ideas, product feedback, and suggestions.',
       'weight' => 3,
@@ -139,7 +139,7 @@ function _openintranet_forum_create_base_categories(): void {
       'alias' => '/forum/category/ideas-feedback',
     ],
     [
-      'uuid' => 'forumcat-0000-0000-0000-000000000005',
+      'uuid' => '94678214-7c5e-4491-97a1-c6ff05348562',
       'name' => 'Off-Topic',
       'description' => 'Casual conversations unrelated to work.',
       'weight' => 4,

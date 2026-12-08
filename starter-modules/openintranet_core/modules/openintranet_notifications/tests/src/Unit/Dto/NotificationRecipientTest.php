@@ -6,12 +6,15 @@ namespace Drupal\Tests\openintranet_notifications\Unit\Dto;
 
 use Drupal\Core\Session\AccountInterface;
 use Drupal\openintranet_notifications\Dto\NotificationRecipient;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversDefaultClass \Drupal\openintranet_notifications\Dto\NotificationRecipient
- * @group openintranet_notifications
+ * Tests the NotificationRecipient DTO.
  */
+#[CoversClass(NotificationRecipient::class)]
+#[Group('openintranet_notifications')]
 final class NotificationRecipientTest extends TestCase {
 
   /**
@@ -38,7 +41,7 @@ final class NotificationRecipientTest extends TestCase {
   /**
    * The forUser() factory takes identity + langcode from the loaded account.
    *
-   * @covers ::forUser
+   * @legacy-covers ::forUser
    */
   public function testForUserBuildsFromAccount(): void {
     $account = $this->createMock(AccountInterface::class);
@@ -57,7 +60,7 @@ final class NotificationRecipientTest extends TestCase {
   /**
    * The forUserId() factory uses the account langcode when present.
    *
-   * @covers ::forUserId
+   * @legacy-covers ::forUserId
    */
   public function testForUserIdUsesAccountLangcode(): void {
     $account = $this->createMock(AccountInterface::class);
@@ -73,7 +76,7 @@ final class NotificationRecipientTest extends TestCase {
   /**
    * The forUserId() factory falls back to English without a loaded account.
    *
-   * @covers ::forUserId
+   * @legacy-covers ::forUserId
    */
   public function testForUserIdFallsBackToEnglishWithoutAccount(): void {
     $r = NotificationRecipient::forUserId(9);

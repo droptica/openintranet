@@ -12,6 +12,7 @@ use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\node\NodeInterface;
+use Drupal\votingapi\VoteStorageInterface;
 
 /**
  * Service for forum statistics operations.
@@ -116,6 +117,10 @@ final class ForumStatistics implements ForumStatisticsInterface {
     }
 
     $vote_storage = $this->entityTypeManager->getStorage('vote');
+    if (FALSE === $vote_storage instanceof VoteStorageInterface) {
+      return NULL;
+    }
+
     $existing_ids = $vote_storage->getUserVotes(
       (int) $this->currentUser->id(),
       'vote',

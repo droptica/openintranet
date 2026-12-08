@@ -6,13 +6,17 @@ namespace Drupal\Tests\openintranet_access\Kernel;
 
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
+use Drupal\openintranet_access\Service\OiAccessManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the OiAccessManager service.
- *
- * @coversDefaultClass \Drupal\openintranet_access\Service\OiAccessManager
- * @group openintranet_access
  */
+#[CoversClass(OiAccessManager::class)]
+#[Group('openintranet_access')]
+#[RunTestsInSeparateProcesses]
 class OiAccessManagerTest extends OiAccessKernelTestBase {
 
   /**
@@ -48,7 +52,7 @@ class OiAccessManagerTest extends OiAccessKernelTestBase {
   /**
    * Tests setting access groups.
    *
-   * @covers ::setAccessGroups
+   * @legacy-covers ::setAccessGroups
    */
   public function testSetAccessGroups(): void {
     $group1 = $this->createOiGroup(['name' => 'Group 1']);
@@ -63,7 +67,7 @@ class OiAccessManagerTest extends OiAccessKernelTestBase {
   /**
    * Tests that setAccessGroups replaces existing groups.
    *
-   * @covers ::setAccessGroups
+   * @legacy-covers ::setAccessGroups
    */
   public function testSetAccessGroupsReplaces(): void {
     $group1 = $this->createOiGroup(['name' => 'Group 1']);
@@ -89,7 +93,7 @@ class OiAccessManagerTest extends OiAccessKernelTestBase {
   /**
    * Tests adding a single access group.
    *
-   * @covers ::addAccessGroup
+   * @legacy-covers ::addAccessGroup
    */
   public function testAddAccessGroup(): void {
     $group1 = $this->createOiGroup(['name' => 'Group 1']);
@@ -105,7 +109,7 @@ class OiAccessManagerTest extends OiAccessKernelTestBase {
   /**
    * Tests removing an access group.
    *
-   * @covers ::removeAccessGroup
+   * @legacy-covers ::removeAccessGroup
    */
   public function testRemoveAccessGroup(): void {
     $group1 = $this->createOiGroup(['name' => 'Group 1']);
@@ -127,7 +131,7 @@ class OiAccessManagerTest extends OiAccessKernelTestBase {
   /**
    * Tests setting access users.
    *
-   * @covers ::setAccessUsers
+   * @legacy-covers ::setAccessUsers
    */
   public function testSetAccessUsers(): void {
     $user1 = $this->createUser();
@@ -147,7 +151,7 @@ class OiAccessManagerTest extends OiAccessKernelTestBase {
   /**
    * Tests adding a single access user.
    *
-   * @covers ::addAccessUser
+   * @legacy-covers ::addAccessUser
    */
   public function testAddAccessUser(): void {
     $user1 = $this->createUser();
@@ -163,7 +167,7 @@ class OiAccessManagerTest extends OiAccessKernelTestBase {
   /**
    * Tests removing an access user.
    *
-   * @covers ::removeAccessUser
+   * @legacy-covers ::removeAccessUser
    */
   public function testRemoveAccessUser(): void {
     $user1 = $this->createUser();
@@ -185,7 +189,7 @@ class OiAccessManagerTest extends OiAccessKernelTestBase {
   /**
    * Tests clearing all access restrictions.
    *
-   * @covers ::clearAccessRestrictions
+   * @legacy-covers ::clearAccessRestrictions
    */
   public function testClearAccessRestrictions(): void {
     $group = $this->createOiGroup(['name' => 'Test Group']);
@@ -206,7 +210,7 @@ class OiAccessManagerTest extends OiAccessKernelTestBase {
   /**
    * Tests copying access settings between entities.
    *
-   * @covers ::copyAccessSettings
+   * @legacy-covers ::copyAccessSettings
    */
   public function testCopyAccessSettings(): void {
     $group = $this->createOiGroup(['name' => 'Test Group']);
@@ -242,7 +246,7 @@ class OiAccessManagerTest extends OiAccessKernelTestBase {
   /**
    * Tests that adding same group twice doesn't create duplicates.
    *
-   * @covers ::addAccessGroup
+   * @legacy-covers ::addAccessGroup
    */
   public function testAddAccessGroupTwice(): void {
     $group = $this->createOiGroup(['name' => 'Test Group']);
@@ -257,7 +261,7 @@ class OiAccessManagerTest extends OiAccessKernelTestBase {
   /**
    * Tests that adding same user twice doesn't create duplicates.
    *
-   * @covers ::addAccessUser
+   * @legacy-covers ::addAccessUser
    */
   public function testAddAccessUserTwice(): void {
     $user = $this->createUser();

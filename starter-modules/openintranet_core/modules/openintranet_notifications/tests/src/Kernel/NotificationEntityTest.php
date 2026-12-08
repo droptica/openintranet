@@ -7,12 +7,14 @@ namespace Drupal\Tests\openintranet_notifications\Kernel;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Entity\Notification;
 use Drupal\openintranet_notifications\Entity\NotificationInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests CRUD and helpers of the openintranet_notification content entity.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationEntityTest extends KernelTestBase {
 
   /**

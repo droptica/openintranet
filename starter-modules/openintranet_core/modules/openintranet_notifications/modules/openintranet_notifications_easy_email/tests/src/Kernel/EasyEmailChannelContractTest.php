@@ -9,6 +9,8 @@ use Drupal\easy_email\Entity\EasyEmailType;
 use Drupal\openintranet_notifications\Channel\NotificationChannelInterface;
 use Drupal\openintranet_notifications\Dto\NotificationMessage;
 use Drupal\openintranet_notifications\Dto\NotificationRecipient;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Channel contract conformance for the Easy Email channel.
@@ -17,9 +19,9 @@ use Drupal\openintranet_notifications\Dto\NotificationRecipient;
  * unaddressable. The failing scenario sends to that unaddressable recipient so
  * send() must classify NO_ADDRESS without throwing. The channel is instantiated
  * with a real email_type so isAvailable() and canSendTo() actually bite.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class EasyEmailChannelContractTest extends ChannelContractTestBase {
 
   /**

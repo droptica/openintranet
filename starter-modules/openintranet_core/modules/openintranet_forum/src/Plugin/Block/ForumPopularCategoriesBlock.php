@@ -50,7 +50,7 @@ final class ForumPopularCategoriesBlock extends ForumCategorySidebarBlockBase {
     mixed $plugin_definition,
     RequestStack $requestStack,
     ForumCategoryTreeServiceInterface $categoryTreeService,
-    private readonly TimeInterface $time,
+    protected readonly TimeInterface $time,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition, $requestStack, $categoryTreeService);
   }

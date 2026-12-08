@@ -6,13 +6,17 @@ namespace Drupal\Tests\openintranet_access\Kernel;
 
 use Drupal\Core\Session\AccountInterface;
 use Drupal\openintranet_access\Entity\OiGroupInterface;
+use Drupal\openintranet_access\Service\OiGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests group membership functionality.
- *
- * @coversDefaultClass \Drupal\openintranet_access\Service\OiGroupManager
- * @group openintranet_access
  */
+#[CoversClass(OiGroupManager::class)]
+#[Group('openintranet_access')]
+#[RunTestsInSeparateProcesses]
 class OiGroupMembershipTest extends OiAccessKernelTestBase {
 
   /**
@@ -42,8 +46,8 @@ class OiGroupMembershipTest extends OiAccessKernelTestBase {
   /**
    * Tests adding a member to a group.
    *
-   * @covers ::addMember
-   * @covers ::isMember
+   * @legacy-covers ::addMember
+   * @legacy-covers ::isMember
    */
   public function testAddMember(): void {
     $this->assertFalse($this->groupManager->isMember($this->group, $this->testUser));
@@ -56,7 +60,7 @@ class OiGroupMembershipTest extends OiAccessKernelTestBase {
   /**
    * Tests removing a member from a group.
    *
-   * @covers ::removeMember
+   * @legacy-covers ::removeMember
    */
   public function testRemoveMember(): void {
     $this->groupManager->addMember($this->group, $this->testUser);
@@ -70,7 +74,7 @@ class OiGroupMembershipTest extends OiAccessKernelTestBase {
   /**
    * Tests getting group members.
    *
-   * @covers ::getGroupMembers
+   * @legacy-covers ::getGroupMembers
    */
   public function testGetGroupMembers(): void {
     $user1 = $this->createUser();
@@ -93,7 +97,7 @@ class OiGroupMembershipTest extends OiAccessKernelTestBase {
   /**
    * Tests getting user groups.
    *
-   * @covers ::getUserGroups
+   * @legacy-covers ::getUserGroups
    */
   public function testGetUserGroups(): void {
     $group1 = $this->createOiGroup(['name' => 'Group 1']);
@@ -116,7 +120,7 @@ class OiGroupMembershipTest extends OiAccessKernelTestBase {
   /**
    * Tests user in multiple groups.
    *
-   * @covers ::getUserGroups
+   * @legacy-covers ::getUserGroups
    */
   public function testUserInMultipleGroups(): void {
     $group1 = $this->createOiGroup(['name' => 'Group 1']);
@@ -135,7 +139,7 @@ class OiGroupMembershipTest extends OiAccessKernelTestBase {
   /**
    * Tests that adding same member twice doesn't create duplicates.
    *
-   * @covers ::addMember
+   * @legacy-covers ::addMember
    */
   public function testAddMemberTwice(): void {
     $this->groupManager->addMember($this->group, $this->testUser);
@@ -148,7 +152,7 @@ class OiGroupMembershipTest extends OiAccessKernelTestBase {
   /**
    * Tests membership with subgroups (include_subgroup_members).
    *
-   * @covers ::getGroupMembers
+   * @legacy-covers ::getGroupMembers
    */
   public function testGetMembersWithSubgroups(): void {
     $parentGroup = $this->createOiGroup(['name' => 'Parent']);

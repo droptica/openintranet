@@ -11,6 +11,8 @@ use Drupal\node\Entity\NodeType;
 use Drupal\openintranet_notifications\Entity\NotificationType;
 use Drupal\openintranet_notifications\Service\NotificationFactory;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the json_payload and render_array renderers through the real factory.
@@ -20,9 +22,9 @@ use Drupal\user\Entity\User;
  * NotificationFactory::create() builds the token data — so they catch the case
  * where the factory fails to expose the source entity / payload to the renderer
  * (the empty-render blocker, FIX 2).
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationFactoryRenderTest extends KernelTestBase {
 
   /**

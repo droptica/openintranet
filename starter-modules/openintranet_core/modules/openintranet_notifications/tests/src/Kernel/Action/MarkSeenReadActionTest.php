@@ -6,12 +6,14 @@ namespace Drupal\Tests\openintranet_notifications\Kernel\Action;
 
 use Drupal\openintranet_notifications\Event\NotificationEvents;
 use Drupal\openintranet_notifications\Event\NotificationSeenEvent;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the mark_seen_read ECA action.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class MarkSeenReadActionTest extends NotificationActionKernelTestBase {
 
   /**

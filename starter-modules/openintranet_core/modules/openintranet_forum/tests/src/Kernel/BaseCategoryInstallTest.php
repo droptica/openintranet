@@ -46,7 +46,8 @@ final class BaseCategoryInstallTest extends KernelTestBase {
       'name' => 'Forum Category',
     ])->save();
 
-    require_once DRUPAL_ROOT . '/modules/openintranet_custom_modules/openintranet_core/modules/openintranet_forum/openintranet_forum.install';
+    $module_path = $this->container->get('extension.list.module')->getPath('openintranet_forum');
+    require_once $this->root . '/' . $module_path . '/openintranet_forum.install';
   }
 
   /**
@@ -67,11 +68,11 @@ final class BaseCategoryInstallTest extends KernelTestBase {
     );
     sort($uuids);
     self::assertSame([
-      'forumcat-0000-0000-0000-000000000001',
-      'forumcat-0000-0000-0000-000000000002',
-      'forumcat-0000-0000-0000-000000000003',
-      'forumcat-0000-0000-0000-000000000004',
-      'forumcat-0000-0000-0000-000000000005',
+      '02f86ac2-3c96-4f0c-98bc-6d7ff4ea2c51',
+      '0b4ebf4e-fbe6-4ae7-93a2-096bc8f75cfe',
+      '2accc3d1-c0fb-4a9f-881d-ec26f23fb207',
+      '94678214-7c5e-4491-97a1-c6ff05348562',
+      'e8f6c0bd-29d6-4cd7-ad3c-959d397726ce',
     ], $uuids);
   }
 

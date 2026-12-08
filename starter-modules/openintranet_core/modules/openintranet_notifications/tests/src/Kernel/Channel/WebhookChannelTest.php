@@ -16,6 +16,8 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the webhook channel send path: HMAC signing and error classification.
@@ -23,9 +25,9 @@ use GuzzleHttp\Psr7\Response;
  * The Guzzle http_client is replaced with a Client built on a MockHandler queue
  * so no real network call is made; a history middleware captures the outgoing
  * request to assert the HMAC signature header.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class WebhookChannelTest extends KernelTestBase {
 
   /**
