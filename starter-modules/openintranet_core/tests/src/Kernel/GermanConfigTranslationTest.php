@@ -7,12 +7,14 @@ namespace Drupal\Tests\openintranet_core\Kernel;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\language\ConfigurableLanguageManagerInterface;
 use Drupal\language\Entity\ConfigurableLanguage;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that the shipped German config translations get installed.
- *
- * @group openintranet_core
  */
+#[Group('openintranet_core')]
+#[RunTestsInSeparateProcesses]
 class GermanConfigTranslationTest extends KernelTestBase {
 
   /**

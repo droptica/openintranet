@@ -8,12 +8,14 @@ use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests which operations the access list of a node grants.
- *
- * @group openintranet_access
  */
+#[Group('openintranet_access')]
+#[RunTestsInSeparateProcesses]
 class OiAccessListOperationsTest extends OiAccessKernelTestBase {
 
   /**
