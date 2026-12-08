@@ -6,13 +6,17 @@ namespace Drupal\Tests\openintranet_access\Kernel;
 
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
+use Drupal\openintranet_access\Service\OiAccessChecker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the OiAccessChecker service.
- *
- * @coversDefaultClass \Drupal\openintranet_access\Service\OiAccessChecker
- * @group openintranet_access
  */
+#[CoversClass(OiAccessChecker::class)]
+#[Group('openintranet_access')]
+#[RunTestsInSeparateProcesses]
 class OiAccessCheckerTest extends OiAccessKernelTestBase {
 
   /**
@@ -48,8 +52,8 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   /**
    * Tests that entities without restrictions return NULL (allow default).
    *
-   * @covers ::checkEntityAccess
-   * @covers ::hasRestrictions
+   * @legacy-covers ::checkEntityAccess
+   * @legacy-covers ::hasRestrictions
    */
   public function testNoRestrictions(): void {
     $user = $this->createUser();
@@ -64,7 +68,7 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   /**
    * Tests that group member has access to restricted content.
    *
-   * @covers ::checkEntityAccess
+   * @legacy-covers ::checkEntityAccess
    */
   public function testGroupMemberHasAccess(): void {
     $group = $this->createOiGroup(['name' => 'Test Group']);
@@ -84,7 +88,7 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   /**
    * Tests that non-member does not have access to restricted content.
    *
-   * @covers ::checkEntityAccess
+   * @legacy-covers ::checkEntityAccess
    */
   public function testNonMemberNoAccess(): void {
     $group = $this->createOiGroup(['name' => 'Test Group']);
@@ -101,7 +105,7 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   /**
    * Tests direct user access (individual user grant).
    *
-   * @covers ::checkEntityAccess
+   * @legacy-covers ::checkEntityAccess
    */
   public function testDirectUserAccess(): void {
     $allowedUser = $this->createUser();
@@ -122,7 +126,7 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   /**
    * Tests access via subgroup (hierarchy inheritance).
    *
-   * @covers ::checkEntityAccess
+   * @legacy-covers ::checkEntityAccess
    */
   public function testSubgroupInheritance(): void {
     // Create parent and child groups.
@@ -147,7 +151,7 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   /**
    * Tests combined group and user access.
    *
-   * @covers ::checkEntityAccess
+   * @legacy-covers ::checkEntityAccess
    */
   public function testCombinedGroupAndUserAccess(): void {
     $group = $this->createOiGroup(['name' => 'Test Group']);
@@ -180,7 +184,7 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   /**
    * Tests multiple groups access.
    *
-   * @covers ::checkEntityAccess
+   * @legacy-covers ::checkEntityAccess
    */
   public function testMultipleGroupsAccess(): void {
     $group1 = $this->createOiGroup(['name' => 'Group 1']);
@@ -219,7 +223,7 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   /**
    * Tests getting access groups for an entity.
    *
-   * @covers ::getAccessGroups
+   * @legacy-covers ::getAccessGroups
    */
   public function testGetAccessGroups(): void {
     $group1 = $this->createOiGroup(['name' => 'Group 1']);
@@ -242,7 +246,7 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   /**
    * Tests getting access user IDs for an entity.
    *
-   * @covers ::getAccessUserIds
+   * @legacy-covers ::getAccessUserIds
    */
   public function testGetAccessUserIds(): void {
     $user1 = $this->createUser();
@@ -266,7 +270,7 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   /**
    * Tests that the owner of restricted content keeps access when configured.
    *
-   * @covers ::checkEntityAccess
+   * @legacy-covers ::checkEntityAccess
    */
   public function testOwnerAlwaysHasAccess(): void {
     $group = $this->createOiGroup(['name' => 'Test Group']);
@@ -290,7 +294,7 @@ class OiAccessCheckerTest extends OiAccessKernelTestBase {
   /**
    * Tests getting all allowed user IDs (groups + direct).
    *
-   * @covers ::getAllAllowedUserIds
+   * @legacy-covers ::getAllAllowedUserIds
    */
   public function testGetAllAllowedUserIds(): void {
     $group = $this->createOiGroup(['name' => 'Test Group']);

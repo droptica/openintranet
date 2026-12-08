@@ -9,12 +9,14 @@ use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests node grants for published and unpublished translations.
- *
- * @group openintranet_access
  */
+#[Group('openintranet_access')]
+#[RunTestsInSeparateProcesses]
 class OiNodeGrantsTest extends OiAccessKernelTestBase {
 
   /**
