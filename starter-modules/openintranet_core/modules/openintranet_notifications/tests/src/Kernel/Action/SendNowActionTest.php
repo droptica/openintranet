@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_notifications\Kernel\Action;
 
 use Drupal\openintranet_notifications_test\Plugin\NotificationChannel\CountingChannel;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the send_now ECA action.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class SendNowActionTest extends NotificationActionKernelTestBase {
 
   /**

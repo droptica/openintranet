@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_notifications\Unit\Service;
 
 use Drupal\openintranet_notifications\Service\AuditLogger;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Tests PII masking in the audit logger.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
 final class AuditLoggerMaskTest extends TestCase {
 
   /**

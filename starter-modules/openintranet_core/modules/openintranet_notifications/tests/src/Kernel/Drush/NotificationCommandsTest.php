@@ -10,12 +10,14 @@ use Drupal\openintranet_notifications\Drush\Commands\NotificationCommands;
 use Drupal\openintranet_notifications\Entity\NotificationDeliveryInterface;
 use Drush\Drush;
 use Drush\Log\DrushLoggerManager;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the NotificationCommands drush command status/limit logic.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationCommandsTest extends KernelTestBase {
 
   /**

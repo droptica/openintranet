@@ -9,6 +9,7 @@ use Drupal\openintranet_notifications\Channel\NotificationChannelInterface;
 use Drupal\openintranet_notifications\Dto\DeliveryResult;
 use Drupal\openintranet_notifications\Dto\NotificationMessage;
 use Drupal\openintranet_notifications\Dto\NotificationRecipient;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Universal contract every notification channel must satisfy.
@@ -23,9 +24,8 @@ use Drupal\openintranet_notifications\Dto\NotificationRecipient;
  *   recipient, so that leg is skipped);
  * - send() never throws on a transport error — it classifies the outcome as a
  *   DeliveryResult so the worker decides whether to retry.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
 abstract class ChannelContractTestBase extends KernelTestBase {
 
   /**

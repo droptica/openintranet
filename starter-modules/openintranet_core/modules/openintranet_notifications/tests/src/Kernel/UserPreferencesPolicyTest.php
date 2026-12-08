@@ -10,12 +10,14 @@ use Drupal\openintranet_notifications\Entity\NotificationType;
 use Drupal\openintranet_notifications\Entity\UserNotificationSettingsInterface;
 use Drupal\openintranet_notifications\Policy\NotificationDeliveryPolicyInterface;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the user_preferences delivery policy (channel-set arithmetic).
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class UserPreferencesPolicyTest extends KernelTestBase {
 
   /**

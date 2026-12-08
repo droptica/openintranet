@@ -7,12 +7,14 @@ namespace Drupal\Tests\openintranet_notifications\Kernel;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Entity\UserNotificationSettings;
 use Drupal\openintranet_notifications\Service\PreferenceResolverInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the preference_resolver service and user_notification_settings entity.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class PreferenceResolverTest extends KernelTestBase {
 
   /**

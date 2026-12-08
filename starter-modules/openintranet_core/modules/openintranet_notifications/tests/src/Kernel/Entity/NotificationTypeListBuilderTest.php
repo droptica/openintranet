@@ -7,14 +7,16 @@ namespace Drupal\Tests\openintranet_notifications\Kernel\Entity;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Entity\Handler\NotificationTypeListBuilder;
 use Drupal\openintranet_notifications\Entity\NotificationType;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the notification_type list builder (Chunk 4A).
- *
- * @group openintranet_notifications
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\Entity\Handler\NotificationTypeListBuilder
  */
+#[CoversClass(NotificationTypeListBuilder::class)]
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationTypeListBuilderTest extends KernelTestBase {
 
   /**
@@ -38,8 +40,8 @@ final class NotificationTypeListBuilderTest extends KernelTestBase {
   /**
    * The list builder builds a header and a row per notification type.
    *
-   * @covers ::buildHeader
-   * @covers ::buildRow
+   * @legacy-covers ::buildHeader
+   * @legacy-covers ::buildRow
    */
   public function testListBuilderRendersRows(): void {
     NotificationType::create([

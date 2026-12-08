@@ -11,6 +11,8 @@ use Drupal\openintranet_notifications\Service\NotificationDispatcher;
 use Drupal\openintranet_notifications\Service\NotificationFactory;
 use Drupal\openintranet_notifications\Service\RateLimiter;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the per-(user, type) rate limit enforced at dispatch time (§8).
@@ -20,9 +22,9 @@ use Drupal\user\Entity\User;
  * that type within the window. A limit of 0 means unlimited, so shipped types
  * (which never set rate_limit) are unaffected. The cap is per user per type per
  * window — distinct users and distinct types each have an independent counter.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class RateLimitDispatchTest extends KernelTestBase {
 
   /**

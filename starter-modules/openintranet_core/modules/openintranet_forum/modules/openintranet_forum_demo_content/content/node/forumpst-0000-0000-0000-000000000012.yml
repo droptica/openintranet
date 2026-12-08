@@ -6,7 +6,7 @@ _meta:
   default_langcode: en
   depends:
     forumusr-0000-0000-0000-000000000003: user
-    forumcat-0000-0000-0000-000000000004: taxonomy_term
+    e8f6c0bd-29d6-4cd7-ad3c-959d397726ce: taxonomy_term
     forumtag-0000-0000-0000-000000000003: taxonomy_term
 default:
   revision_uid:
@@ -50,7 +50,7 @@ default:
       comment_count: 0
   field_forum_category:
     -
-      entity: forumcat-0000-0000-0000-000000000004
+      entity: e8f6c0bd-29d6-4cd7-ad3c-959d397726ce
   field_forum_tags:
     -
       entity: forumtag-0000-0000-0000-000000000003

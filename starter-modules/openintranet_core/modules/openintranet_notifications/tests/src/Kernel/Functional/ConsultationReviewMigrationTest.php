@@ -13,6 +13,8 @@ use Drupal\node\Entity\NodeType;
 use Drupal\openintranet_notifications\Entity\Notification;
 use Drupal\openintranet_notifications\Entity\NotificationType;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -23,9 +25,9 @@ use Symfony\Component\Yaml\Yaml;
  * action_send_email_action): inserting a review references its parent
  * consultation (still loaded into the [consultation] token for the deadline
  * template) and queues a notification for the review's author, with no mail.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class ConsultationReviewMigrationTest extends KernelTestBase {
 
   /**

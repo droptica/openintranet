@@ -33,7 +33,7 @@ final class ForumActivityFeedBlock extends BlockBase implements ContainerFactory
     array $configuration,
     string $plugin_id,
     mixed $plugin_definition,
-    private readonly ForumActivityFeedInterface $activityFeed,
+    protected readonly ForumActivityFeedInterface $activityFeed,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }

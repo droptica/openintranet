@@ -7,6 +7,8 @@ namespace Drupal\Tests\openintranet_notifications\Kernel\Action;
 use Drupal\openintranet_notifications\Entity\NotificationType;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the "notify all active users" gate on broadcast dispatches (§8).
@@ -16,9 +18,9 @@ use Drupal\user\Entity\User;
  * — it fans out to a whole role/all-active set. Such a dispatch is allowed only
  * when the acting account holds 'notify all active users'. A normal per-author
  * or explicit-recipient dispatch is never gated.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class BroadcastPermissionGateTest extends NotificationActionKernelTestBase {
 
   /**

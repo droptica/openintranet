@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_notifications\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests channel plugin discovery via the channel plugin manager.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class ChannelPluginManagerTest extends KernelTestBase {
 
   /**

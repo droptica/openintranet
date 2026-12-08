@@ -1,7 +1,7 @@
 _meta:
   version: '1.0'
   entity_type: taxonomy_term
-  uuid: forumcat-0000-0000-0000-000000000003
+  uuid: 2accc3d1-c0fb-4a9f-881d-ec26f23fb207
   bundle: forum_category
   default_langcode: en
 default:
@@ -10,14 +10,14 @@ default:
       value: true
   name:
     -
-      value: Announcements
+      value: 'Help & Support'
   description:
     -
-      value: '<p>Official announcements and updates from the company.</p>'
+      value: '<p>Ask the community for help with tools, access, or processes.</p>'
       format: full_html
   weight:
     -
-      value: 2
+      value: 1
   parent:
     -
       target_id: 0
@@ -26,12 +26,12 @@ default:
       value: true
   path:
     -
-      alias: /forum/category/announcements
+      alias: /forum/category/help-support
       langcode: en
       pathauto: 1
   field_category_icon:
     -
-      value: 'mdi:bullhorn'
+      value: 'mdi:help-circle'
       classes: ''
       decorative: true
       arialabel: ''
