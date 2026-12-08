@@ -10,12 +10,14 @@ use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\Tests\user\Traits\UserCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that embedded nodes fall back from unpublished translations.
- *
- * @group openintranet_core
  */
+#[Group('openintranet_core')]
+#[RunTestsInSeparateProcesses]
 class TranslationFallbackTest extends KernelTestBase {
 
   use UserCreationTrait;
