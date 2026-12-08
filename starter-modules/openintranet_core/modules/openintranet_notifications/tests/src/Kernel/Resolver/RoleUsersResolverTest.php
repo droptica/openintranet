@@ -9,12 +9,14 @@ use Drupal\openintranet_notifications\Dto\NotificationRecipient;
 use Drupal\openintranet_notifications\Resolver\RecipientResolverManager;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the role_users recipient resolver.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class RoleUsersResolverTest extends KernelTestBase {
 
   /**

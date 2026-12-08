@@ -12,6 +12,8 @@ use Drupal\openintranet_notifications\Dto\NotificationMessage;
 use Drupal\openintranet_notifications\Dto\NotificationRecipient;
 use Drupal\push_framework\ChannelPluginInterface;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Channel contract conformance for the push channel.
@@ -19,9 +21,9 @@ use Drupal\user\Entity\User;
  * The channel addresses only Drupal users (push targets a user account); a
  * non-user recipient is unaddressable. Its failing scenario drives the
  * "no applicable push channel" branch by deactivating the test pf channel.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class PushChannelContractTest extends ChannelContractTestBase {
 
   /**

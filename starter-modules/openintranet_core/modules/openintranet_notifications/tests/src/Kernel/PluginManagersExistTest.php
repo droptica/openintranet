@@ -6,15 +6,17 @@ namespace Drupal\Tests\openintranet_notifications\Kernel;
 
 use Drupal\Core\Plugin\DefaultPluginManager;
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that the resolver/policy/renderer plugin managers are wired services.
  *
  * Stage 1 ships only the contracts; the managers must exist and return valid
  * (possibly empty) definition arrays before any concrete plugin lands.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class PluginManagersExistTest extends KernelTestBase {
 
   /**

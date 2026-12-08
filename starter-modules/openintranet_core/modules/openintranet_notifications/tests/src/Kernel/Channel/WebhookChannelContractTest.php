@@ -10,6 +10,8 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Channel contract conformance for the webhook channel.
@@ -17,9 +19,9 @@ use GuzzleHttp\Psr7\Response;
  * The channel addresses any endpoint recipient once a url is configured, so it
  * declares no unaddressable recipient. The failing scenario drives a mocked 4xx
  * response so send() must classify it as a failure without throwing.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class WebhookChannelContractTest extends ChannelContractTestBase {
 
   /**

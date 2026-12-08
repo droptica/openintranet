@@ -11,12 +11,14 @@ use Drupal\openintranet_notifications\Entity\UserNotificationSettings;
 use Drupal\openintranet_notifications\Plugin\QueueWorker\NotificationDeliveryWorker;
 use Drupal\openintranet_notifications_test\Plugin\NotificationChannel\CountingChannel;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests quiet-hours deferral in the NotificationDeliveryWorker.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class QuietHoursDeliveryTest extends KernelTestBase {
 
   /**

@@ -13,6 +13,8 @@ use Drupal\node\Entity\NodeType;
 use Drupal\openintranet_notifications\Entity\Notification;
 use Drupal\openintranet_notifications\Entity\NotificationType;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -23,9 +25,9 @@ use Symfony\Component\Yaml\Yaml;
  * action_send_email_action): saving an article with the notify flag set queues
  * a new_article notification for every user the view returns, resets the flag
  * to 0, and sends no mail.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class ArticleNotifyMigrationTest extends KernelTestBase {
 
   /**

@@ -7,14 +7,17 @@ namespace Drupal\Tests\openintranet_notifications\Kernel\Form;
 use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Entity\NotificationType;
+use Drupal\openintranet_notifications\Form\NotificationTypeForm;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the notification_type add form saves a config entity (§4.1, Chunk 4A).
- *
- * @group openintranet_notifications
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\Form\NotificationTypeForm
  */
+#[CoversClass(NotificationTypeForm::class)]
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationTypeFormTest extends KernelTestBase {
 
   /**
@@ -46,9 +49,9 @@ final class NotificationTypeFormTest extends KernelTestBase {
   /**
    * Submitting the add form saves a notification type with the chosen values.
    *
-   * @covers ::form
-   * @covers ::save
-   * @covers ::create
+   * @legacy-covers ::form
+   * @legacy-covers ::save
+   * @legacy-covers ::create
    */
   public function testAddFormSavesType(): void {
     $form_object = $this->container->get('entity_type.manager')
@@ -118,7 +121,7 @@ final class NotificationTypeFormTest extends KernelTestBase {
   /**
    * Invalid YAML in the recipient_resolvers textarea is rejected.
    *
-   * @covers ::validateForm
+   * @legacy-covers ::validateForm
    */
   public function testInvalidResolverYamlIsRejected(): void {
     $form_object = $this->container->get('entity_type.manager')

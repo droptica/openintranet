@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_notifications\Kernel\Channel;
 
 use Drupal\openintranet_notifications\Dto\NotificationRecipient;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Channel contract conformance for the null channel.
  *
  * The null channel addresses every recipient and always succeeds, so it
  * declares no unaddressable recipient and no failing scenario (defaults).
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NullChannelContractTest extends ChannelContractTestBase {
 
   /**

@@ -13,6 +13,9 @@ use Drupal\openintranet_notifications\Entity\Notification;
 use Drupal\openintranet_notifications\Entity\NotificationInterface;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
@@ -20,11 +23,10 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
  *
  * Covers own-only isolation, mark-seen on inbox render, mark-read on view and
  * the own-only access checker (§14 security: deny other users + anonymous).
- *
- * @group openintranet_notifications
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\Controller\NotificationInboxController
  */
+#[CoversClass(NotificationInboxController::class)]
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationInboxControllerTest extends KernelTestBase {
 
   /**
@@ -70,8 +72,8 @@ final class NotificationInboxControllerTest extends KernelTestBase {
   /**
    * The inbox lists only the current user's notifications and marks them seen.
    *
-   * @covers ::inbox
-   * @covers ::create
+   * @legacy-covers ::inbox
+   * @legacy-covers ::create
    */
   public function testInboxListsOwnOnlyAndMarksSeen(): void {
     $userA = $this->makeUser('a');
@@ -123,7 +125,7 @@ final class NotificationInboxControllerTest extends KernelTestBase {
   /**
    * The inbox links to preferences only when the user can access them.
    *
-   * @covers ::inbox
+   * @legacy-covers ::inbox
    */
   public function testInboxProvidesAccessiblePreferencesUrl(): void {
     $user = $this->makeUser('preferences', [
@@ -149,7 +151,7 @@ final class NotificationInboxControllerTest extends KernelTestBase {
    * Read implies seen, an already-read one is not re-stamped, and another
    * user's notifications are untouched (own-only).
    *
-   * @covers ::inbox
+   * @legacy-covers ::inbox
    */
   public function testInboxMarksListedNotificationsRead(): void {
     $userA = $this->makeUser('a');
@@ -194,7 +196,7 @@ final class NotificationInboxControllerTest extends KernelTestBase {
    * Creating more than one page proves the query is paged and that only the
    * listed (most recent) notifications are marked seen.
    *
-   * @covers ::inbox
+   * @legacy-covers ::inbox
    */
   public function testInboxListingIsBounded(): void {
     $user = $this->makeUser('a');
@@ -228,7 +230,7 @@ final class NotificationInboxControllerTest extends KernelTestBase {
   /**
    * Visiting a single notification marks it read.
    *
-   * @covers ::view
+   * @legacy-covers ::view
    */
   public function testViewMarksRead(): void {
     $userA = $this->makeUser('a');
@@ -244,7 +246,7 @@ final class NotificationInboxControllerTest extends KernelTestBase {
   /**
    * Viewing an already-read notification does not re-save it.
    *
-   * @covers ::view
+   * @legacy-covers ::view
    */
   public function testViewIsIdempotentForReadNotification(): void {
     $userA = $this->makeUser('a');
@@ -268,7 +270,7 @@ final class NotificationInboxControllerTest extends KernelTestBase {
   /**
    * A notification carrying an internal target redirects there on view.
    *
-   * @covers ::view
+   * @legacy-covers ::view
    */
   public function testViewRedirectsToInternalTargetUrl(): void {
     $userA = $this->makeUser('a');
@@ -286,7 +288,7 @@ final class NotificationInboxControllerTest extends KernelTestBase {
   /**
    * A same-site absolute target remains an allowed redirect.
    *
-   * @covers ::view
+   * @legacy-covers ::view
    */
   public function testViewRedirectsToSameSiteAbsoluteTargetUrl(): void {
     $userA = $this->makeUser('a');
@@ -304,7 +306,7 @@ final class NotificationInboxControllerTest extends KernelTestBase {
   /**
    * A stored external target falls back to the notification inbox.
    *
-   * @covers ::view
+   * @legacy-covers ::view
    */
   public function testViewRejectsExternalTargetUrl(): void {
     $userA = $this->makeUser('a');
@@ -330,7 +332,7 @@ final class NotificationInboxControllerTest extends KernelTestBase {
    * The canonical route guards with _entity_access 'view', so this asserts the
    * entity access handler the route now relies on.
    *
-   * @covers \Drupal\openintranet_notifications\Entity\Handler\NotificationAccessControlHandler::checkAccess
+   * @legacy-covers \Drupal\openintranet_notifications\Entity\Handler\NotificationAccessControlHandler::checkAccess
    */
   public function testViewAccessIsOwnOnly(): void {
     $userA = $this->makeUser('a');

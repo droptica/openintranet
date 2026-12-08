@@ -7,15 +7,18 @@ namespace Drupal\Tests\openintranet_notifications\Kernel\Block;
 use Drupal\Core\Url;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Entity\Notification;
+use Drupal\openintranet_notifications\Plugin\Block\NotificationBellBlock;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the notification bell block (§14, Chunk 5B).
- *
- * @group openintranet_notifications
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\Plugin\Block\NotificationBellBlock
  */
+#[CoversClass(NotificationBellBlock::class)]
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationBellBlockTest extends KernelTestBase {
 
   /**
@@ -99,7 +102,7 @@ final class NotificationBellBlockTest extends KernelTestBase {
   /**
    * The badge counts only the current user's unread notifications.
    *
-   * @covers ::build
+   * @legacy-covers ::build
    */
   public function testCountIsOwnUnreadOnly(): void {
     $this->container->get('current_user')->setAccount($this->account);
@@ -114,7 +117,7 @@ final class NotificationBellBlockTest extends KernelTestBase {
   /**
    * The dropdown lists only the current user's recent notifications.
    *
-   * @covers ::build
+   * @legacy-covers ::build
    */
   public function testItemsAreOwnRecentOnly(): void {
     $this->container->get('current_user')->setAccount($this->account);
@@ -139,7 +142,7 @@ final class NotificationBellBlockTest extends KernelTestBase {
   /**
    * The render array is cached per user and tagged for list invalidation.
    *
-   * @covers ::build
+   * @legacy-covers ::build
    */
   public function testCacheMetadata(): void {
     $this->container->get('current_user')->setAccount($this->account);
@@ -153,7 +156,7 @@ final class NotificationBellBlockTest extends KernelTestBase {
   /**
    * An anonymous user gets an empty render with no notification data.
    *
-   * @covers ::build
+   * @legacy-covers ::build
    */
   public function testAnonymousGetsEmptyRender(): void {
     // The kernel test bootstraps with the anonymous user by default.
@@ -169,7 +172,7 @@ final class NotificationBellBlockTest extends KernelTestBase {
   /**
    * The dropdown is capped at RECENT_LIMIT and ordered newest first.
    *
-   * @covers ::build
+   * @legacy-covers ::build
    */
   public function testItemsAreCappedAndNewestFirst(): void {
     $capped = User::create(['name' => 'capped', 'status' => 1]);
@@ -198,7 +201,7 @@ final class NotificationBellBlockTest extends KernelTestBase {
    * file, so a hook-name vs template-filename mismatch only surfaces on a real
    * render (it crashed the live site with a Twig LoaderError). This guards it.
    *
-   * @covers ::build
+   * @legacy-covers ::build
    */
   public function testRendersThroughTwig(): void {
     $this->container->get('current_user')->setAccount($this->account);
