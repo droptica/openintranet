@@ -33,6 +33,10 @@
 <html {{ html_attributes }}>
   <head>
     <head-placeholder token="{{ placeholder_token }}">
+    {# Sidebar look: restore the folded sidebar before the first paint, so
+       it does not unfold and fold again on every page (lib/site-header.js
+       keeps the same key). #}
+    <script>try{if(localStorage.getItem('openintranetMercury.sidebarCollapsed')==='1'){document.documentElement.setAttribute('data-sidebar-collapsed','')}}catch(e){}</script>
     <title>{{ head_title|safe_join(' | ') }}</title>
     {#
       core/drupal.js adds html.js from the footer, after the first paint: the

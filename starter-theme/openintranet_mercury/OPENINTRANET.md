@@ -195,6 +195,44 @@ for signed-in users. Cheaper alternative if that matters: keep the html shared
 and switch the scheme client-side from a cookie (no per-user render cache, but
 a flash of the site colours before JS runs).
 
+## Looks
+
+**Pick (site builder, per environment):** the same settings form, "Look":
+Classic (default, the two-row header), Sidebar, Floating bar or Compact bar.
+The three new looks are proposals under review ("Work in progress" in the
+form); Classic is what ships. Site-wide, for every visitor. For testing:
+`ddev drush cset openintranet_mercury.settings layout_style floating -y`.
+Config: `openintranet_mercury.settings` (`layout_style`, schema `Choice`).
+
+**Preview without saving:** add `?look=classic`, `?look=sidebar`,
+`?look=floating` or `?look=compact` to any address. For a signed-in user
+`lib/site-header.js` keeps the choice in the `oi_look` cookie while they
+browse; `?look=reset` removes it. Anonymous pages are cached by URL alone,
+so only the query argument applies to them.
+
+**How it works:** `ThemeHooks::layoutStyle()` resolves the look (query
+argument, cookie, setting) with its cache contexts, and `preprocessHtml()`
+prints `data-layout-style="<id>"` on `<html>`. All per-look CSS is in
+`src/areas/header.css` (header and main menu, front page banner, footer,
+events pages), keyed by that attribute; shared rules for the new looks sit
+under `html:where(...)` so a look's own rule wins. Markup that only some
+looks show (menu icons, the mega menu intro, events page parts) is printed
+for all and hidden by default there.
+
+**Main menu in the new looks** (`ThemeHooks::preprocessMenu()`): a parent
+item is one button that only opens its panel, the panel's "Go to" link leads
+to the parent's page, and a child with its parent's address is not printed.
+Classic keeps the link plus caret button.
+
+**Events pages in the new looks:** `ContentHooks::eventListGroups()` adds
+month and day groups, `lib/events-listing.js` fills countdowns and the month
+overview. Sidebar: an agenda in one panel; Floating: a page hero, the month
+overview beside a timeline; Compact: a page hero and a card grid.
+
+**Temporary:** `images/look-preview/` holds a banner photo per look so the
+looks can be told apart while they are compared (see its README). Remove
+the folder and its rules in `src/areas/header.css` once a look is chosen.
+
 ## Conventions for the port
 
 - **Shell**: `templates/layout/page.html.twig` (header, main, sidebars,

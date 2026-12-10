@@ -1,0 +1,3633 @@
+/**
+ * @file
+ * Header per look. Imported by src/main.css.
+ *
+ * The look is printed as data-layout-style on <html> by
+ * ThemeHooks::preprocessHtml() (theme setting, ?look= preview):
+ * - classic: calm, two rows on white, underlined active item.
+ * - sidebar: app-like; from `lg` the header is a sticky sidebar on the
+ *   left with the main menu as an accordion (work in progress).
+ * - floating: the header is a rounded card floating over the page; from
+ *   `xl` one pill-shaped row (work in progress).
+ * - compact: one brand-blue bar; from `xl` everything in a single row
+ *   (work in progress).
+ * In every new look the main menu's sections open as the same card (next
+ * to the sidebar, or under their item in the top bars).
+ * Every look but classic shares the dropdown cards below.
+ *
+ * Markup: templates/layout/page.html.twig (.site-header__top,
+ * .site-header__bar, .site-nav) and templates/navigation/menu--main.html.twig.
+ * Sizes, colours and corners of the menu live here, not in Twig utilities:
+ * a utility would beat any rule in this layer. Tokens only, no raw colours.
+ */
+
+@layer components {
+  /* ------------------------------------------------------------------ */
+  /* Shared by both looks                                               */
+  /* ------------------------------------------------------------------ */
+
+  .site-header {
+    @apply border-b border-border;
+  }
+
+  .main-menu__link,
+  .main-menu__toggle {
+    @apply rounded-md text-foreground;
+  }
+
+  /* Account button colours here, not in Twig, so each look can repaint
+     them. */
+  .account-menu__toggle {
+    @apply text-foreground hover:bg-muted;
+  }
+
+  /* Active main menu item in the mobile navigation panel. */
+  .main-menu__link--active {
+    @apply bg-secondary text-secondary-foreground;
+  }
+
+  .main-menu__link:hover,
+  .main-menu__toggle:hover {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  /* Extras that only some looks show: menu icons, mega menu intro and link
+     arrows, the account dropdown's identity row, the notifications
+     heading, the sidebar's fold button, the front page welcome, footer
+     and events page parts. */
+  .site-header__collapse,
+  .main-menu__icon,
+  .main-menu__subicon,
+  .main-menu__subdesc,
+  .main-menu__panel-intro,
+  .main-menu__arrow,
+  .account-menu__identity,
+  .notification-bell__heading,
+  .page-intro__welcome,
+  .banner__eyebrow,
+  .site-footer__brand,
+  .site-footer__help,
+  .site-footer__cta,
+  .main-menu__panel-desc,
+  .event-card__weekday,
+  .event-card__when,
+  .event-card__next,
+  .event-card__cta,
+  .event-card__placeholder,
+  .event-card__place,
+  .events-intro,
+  .events-group,
+  .events-more,
+  .events-minical {
+    @apply hidden;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Classic                                                            */
+  /* ------------------------------------------------------------------ */
+
+  [data-layout-style="classic"] {
+    .site-header__top {
+      @apply border-b border-border;
+    }
+
+    /* Search: a quiet pill on the page tint, no heavy outline. */
+    .site-header .header-search input[type="search"] {
+      @apply rounded-full border-transparent bg-background ps-5 hover:border-input focus:border-input focus:bg-card;
+    }
+
+    .site-header .header-search__submit {
+      @apply rounded-e-full;
+    }
+
+    @variant nav-desktop {
+      .main-menu {
+        @apply gap-x-1 2xl:gap-x-3;
+      }
+
+      /* Top level: text links, the active one underlined in brand colour. */
+      .main-menu__link,
+      .main-menu__toggle {
+        @apply min-h-12 rounded-none bg-transparent;
+      }
+
+      .main-menu__link {
+        @apply px-1.5 text-sm 2xl:px-3 2xl:text-base;
+      }
+
+      .main-menu__row > .main-menu__toggle {
+        @apply w-7;
+      }
+
+      .main-menu__link:hover,
+      .main-menu__toggle:hover,
+      .main-menu__toggle[aria-expanded="true"] {
+        @apply bg-transparent text-primary-ink;
+      }
+
+      .main-menu__link--active {
+        @apply bg-transparent text-primary-ink;
+        box-shadow: inset 0 -2px 0 var(--primary);
+      }
+
+      /* Link + caret read as one item. */
+      .main-menu__row:hover > :is(a, button) {
+        @apply text-primary-ink;
+      }
+
+      /* Mega menu hangs from the navigation row. */
+      .main-menu__panel {
+        @apply mt-px rounded-t-none;
+      }
+
+      /* Help and requests: the one filled button in the header. */
+      .region-header-form .button.button--secondary {
+        @apply bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground;
+        min-height: auto;
+        @apply py-1.5 text-sm;
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Every look but classic: header dropdowns as cards                   */
+  /* ------------------------------------------------------------------ */
+
+  [data-layout-style]:not([data-layout-style="classic"]) {
+    .site-header__actions .header-dropdown {
+      @apply rounded-xl p-2 shadow-xl;
+    }
+
+    .site-header__actions :is(.header-dropdown[data-open], .is-open > .header-dropdown) {
+      @apply motion-safe:transition-[opacity,translate] motion-safe:duration-150;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 -0.25rem;
+      }
+    }
+
+    /* Log out sits apart from the account links. */
+    .site-header__actions .menu--account li:has(> [data-drupal-link-system-path="user/logout"]) {
+      @apply mt-1 border-t border-border pt-1;
+    }
+
+    .site-header__actions .menu--account [data-drupal-link-system-path="user/logout"] {
+      @apply text-muted-foreground hover:text-foreground;
+    }
+
+    .site-header__actions .notification-bell__dropdown {
+      @apply w-96;
+    }
+
+    .notification-bell__heading {
+      @apply m-0 block px-2.5 pt-1.5 pb-2 text-sm font-semibold text-foreground;
+    }
+
+    /* Unread: a brand dot, not bold text everywhere; read: quieter. */
+    .site-header__actions .notification-bell__link {
+      @apply relative rounded-lg p-2.5 pe-8 hover:bg-background;
+    }
+
+    .site-header__actions .notification-bell__text {
+      @apply line-clamp-2;
+    }
+
+    .site-header__actions .notification-bell__item--unread .notification-bell__text {
+      @apply font-normal;
+    }
+
+    .site-header__actions .notification-bell__item--unread .notification-bell__link::after {
+      @apply absolute end-3 top-4 size-2 rounded-full bg-primary content-[''];
+    }
+
+    .site-header__actions .notification-bell__item:not(.notification-bell__item--unread) .notification-bell__text {
+      @apply text-muted-foreground;
+    }
+
+    .site-header__actions .notification-bell__avatar {
+      @apply size-9 bg-accent text-primary-ink;
+    }
+
+    .site-header__actions .notification-bell__see-all {
+      @apply mt-1 rounded-lg border-0 bg-background hover:bg-accent;
+    }
+
+    /* Banner (hero, components/banner): the photo in full colour, the text
+       on a white card in its lower left corner (layout in the utilities
+       block at the end: the banner's Twig utilities would win here). */
+    .banner__body {
+      @apply rounded-2xl bg-card text-foreground shadow-xl;
+    }
+
+    .banner__text {
+      @apply text-muted-foreground;
+    }
+
+    /* Sidebar blocks (Highlighted links, bookmarks, last pages, events):
+       flat cards with a hairline, the title above a hairline across the
+       card, icons from icons/phosphor drawn as masks in the text
+       colour. */
+    :is(.region-sidebar-first, .region-sidebar-second) > .block {
+      @apply overflow-hidden rounded-2xl border border-border p-5 shadow-none;
+    }
+
+    :is(.region-sidebar-first, .region-sidebar-second) .block__title {
+      @apply -mx-5 -mt-5 mb-3 border-b border-border px-5 py-3.5 text-base font-semibold text-foreground;
+    }
+
+    /* Highlighted links: a plain list on hairlines, no icons; an arrow
+       shows on hover. */
+    .link-list a {
+      @apply relative min-h-13 rounded-none border-b border-border/70 px-0 py-3.5 pe-7 hover:bg-transparent;
+
+      &::after {
+        @apply absolute end-1 top-1/2 size-4 -translate-x-1 -translate-y-1/2 bg-primary-ink opacity-0 transition content-[''];
+        mask: url("../icons/phosphor/arrow-up-right.svg") center / contain no-repeat;
+      }
+
+      &:is(:hover, :focus-visible)::after {
+        @apply translate-x-0 opacity-100;
+      }
+    }
+
+    .link-list__item:last-child a {
+      @apply border-b-0;
+    }
+
+    /* Recently read pages and bookmarks: roomy rows with a page icon, the
+       title in airy lines. */
+    .views-list--recently-read-content,
+    .views-list--bookmarks {
+      @apply gap-1;
+    }
+
+    .views-list--recently-read-content a,
+    .views-list--bookmarks a {
+      @apply items-start gap-3 rounded-lg px-2 py-2.5 leading-relaxed;
+
+      &::before {
+        @apply mt-0.5 size-5 shrink-0 bg-muted-foreground content-[''];
+        mask: url("../icons/phosphor/file-text.svg") center / contain no-repeat;
+      }
+
+      &:hover::before {
+        @apply bg-primary-ink;
+      }
+    }
+
+    /* Bookmarks, empty: an icon, the text, the button. */
+    .view-bookmarks.view-display-id-block_1 .view-empty {
+      @apply flex flex-col items-center text-center;
+
+      &::before {
+        @apply mb-2 size-8 bg-primary-ink content-[''];
+        mask: url("../icons/phosphor/bookmark-simple.svg") center / contain no-repeat;
+      }
+    }
+
+    /* Article tags: brand pills. */
+    .oi-tags__item a {
+      @apply inline-flex min-h-7 items-center rounded-full bg-accent px-3 text-xs font-semibold text-primary-ink no-underline hover:bg-secondary;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Sidebar (direction A, work in progress)                             */
+  /* ------------------------------------------------------------------ */
+
+  /*
+   * From `lg` the header is a sticky sidebar on the left: logo and bell,
+   * search, the main menu (scrolls on its own), Help and requests, the
+   * account at the bottom. The grid that places them is in the utilities
+   * block at the end of this file. The sidebar is narrow, so the
+   * nav-mobile variants apply inside it: the menu is the mobile panel's
+   * list, always shown, an accordion (lib/site-header.js). Below `lg` the
+   * top bar and the mobile panel stay, styled the same way.
+   */
+  [data-layout-style="sidebar"] {
+    /* Search: tinted field, icon first. */
+    .site-header .header-search {
+      input[type="search"] {
+        @apply rounded-lg border-border bg-background ps-10 pe-3 text-foreground placeholder:text-muted-foreground hover:border-input focus:border-ring focus:bg-card;
+      }
+
+      .form-actions {
+        @apply start-0 end-auto;
+      }
+    }
+
+    .site-header .header-search__submit {
+      @apply rounded-s-lg rounded-e-none ps-3.5 pe-1 hover:bg-transparent hover:text-foreground;
+    }
+
+    /* Menu icons (templates/navigation/menu--main.html.twig). The link's
+       gap is a Twig utility, so the icon keeps its own distance. */
+    .main-menu__icon {
+      @apply me-2 inline-flex shrink-0 text-muted-foreground;
+    }
+
+    .main-menu__title {
+      @apply min-w-0 flex-1 text-start;
+    }
+
+    /* Help and requests: the brand button. */
+    .region-header-form > .block,
+    .region-header-form .button.button--secondary {
+      @apply w-full;
+    }
+
+    .region-header-form .button.button--secondary {
+      @apply min-h-11 justify-center rounded-xl border-0 bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground;
+    }
+
+    @variant nav-mobile {
+      .main-menu {
+        @apply gap-0.5;
+      }
+
+      /* A parent's link and caret are one row: the row is painted. */
+      .main-menu__link,
+      .main-menu__toggle,
+      .main-menu__row {
+        @apply rounded-lg;
+      }
+
+      .main-menu__row > :is(a, button),
+      .main-menu__row > :is(a, button):hover,
+      .main-menu__row > .main-menu__toggle[aria-expanded="true"] {
+        @apply bg-transparent text-inherit;
+      }
+
+      .main-menu__item > .main-menu__link:hover,
+      .main-menu__row:hover {
+        @apply bg-background text-foreground;
+      }
+
+      .main-menu__item > .main-menu__link--active,
+      .main-menu__row:has(.main-menu__link--active) {
+        @apply bg-secondary font-semibold text-primary-ink;
+
+        .main-menu__icon {
+          @apply text-primary-ink;
+        }
+      }
+
+      /* Sections: a thin line under the parent's icon, quiet links. */
+      .main-menu__panel {
+        @apply my-0.5 ms-5 border-s py-0.5 ps-2.5;
+      }
+
+      .main-menu__sublink {
+        @apply min-h-8 rounded-lg px-3 py-1 text-sm text-muted-foreground;
+
+        &:is(a):hover {
+          @apply bg-background text-foreground;
+        }
+      }
+
+      .main-menu__sublink--active {
+        @apply text-primary-ink;
+      }
+
+      .main-menu__group-title {
+        @apply min-h-8 pt-1 text-xs;
+      }
+    }
+
+    /* Below `lg`: the top bar and the mobile panel, white cards on the
+       page tint. */
+    @variant max-lg {
+      /* This look has no desktop bar, and the nav variants measure the
+         header (src/areas/shell.css), which is still 62rem wide just
+         under `lg`. Its padding keeps the measured width below that, so
+         the mobile panel stays up to `lg`; the children take the padding
+         back. */
+      .site-header {
+        @apply px-4;
+
+        > * {
+          @apply -mx-4;
+        }
+      }
+
+      .site-nav {
+        @apply bg-background pb-2;
+      }
+
+      .region-primary-menu .block-system-menu-blockmain,
+      .site-nav .block-system-menu-blockaccount {
+        @apply rounded-xl border-0 bg-card p-2;
+      }
+
+      /* A parent only opens its list, so the list starts with the link
+         to the parent's own page (from `lg` the card's header has it). */
+      .main-menu__panel-intro:has(.main-menu__panel-link) {
+        @apply block;
+      }
+
+      .main-menu__panel-title {
+        @apply hidden;
+      }
+
+      .main-menu__panel-link {
+        @apply flex min-h-8 items-center gap-1.5 rounded-lg px-3 py-1 text-sm font-semibold text-primary-ink no-underline hover:bg-background;
+
+        .main-menu__arrow {
+          @apply inline-flex;
+        }
+      }
+    }
+
+    @variant lg {
+      /* The header is not on top any more: anchors need no extra room. */
+      & {
+        scroll-padding-top: calc(var(--drupal-displace-offset-top, 0px) + var(--spacing) * 4);
+      }
+
+      .site-header {
+        --site-nav-fold: 1;
+        @apply border-e border-b-0 px-3 py-5;
+      }
+
+      .site-header__logo {
+        @apply ps-2;
+      }
+
+      .site-header .branding {
+        @apply h-7;
+      }
+
+      .site-header__collapse {
+        @apply inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-background hover:text-foreground;
+      }
+
+      /* Room between the sidebar and the page's own container. */
+      .site-body {
+        @apply px-4;
+      }
+
+      /* Sections open as a card next to the sidebar (folded too): links
+         with an icon tile and their description, two columns. */
+      .region-primary-menu .block-system-menu-blockmain {
+        @apply min-h-0;
+      }
+
+      .main-menu__item {
+        @apply relative;
+      }
+
+      /* The card opens to the side, so the chevrons point there. */
+      .main-menu__toggle > svg {
+        rotate: -90deg;
+      }
+
+      .main-menu__toggle[aria-expanded="true"] > svg {
+        rotate: 90deg;
+      }
+
+      .main-menu__panel {
+        @apply absolute start-full top-0 z-50 my-0 ms-5 flex w-160 flex-col gap-1 rounded-2xl border border-border bg-card p-3 text-foreground shadow-2xl;
+
+        &[data-open] {
+          @apply motion-safe:transition-[opacity,translate] motion-safe:duration-150;
+
+          @starting-style {
+            opacity: 0;
+            translate: -0.25rem 0;
+          }
+        }
+      }
+
+      .main-menu__panel-intro {
+        @apply flex items-center justify-between gap-4 border-b border-border px-3 pt-1 pb-3;
+      }
+
+      .main-menu__panel-title {
+        @apply m-0 text-lg font-semibold;
+      }
+
+      .main-menu__panel-link {
+        @apply inline-flex items-center gap-1.5 text-sm font-semibold text-primary-ink no-underline hover:underline;
+
+        .main-menu__arrow {
+          @apply inline-flex;
+        }
+      }
+
+      /* Two columns read top to bottom; a group never splits. */
+      .main-menu__sublist {
+        @apply block columns-2 gap-1 pt-1;
+      }
+
+      .main-menu__subitem {
+        @apply break-inside-avoid;
+      }
+
+      /* A section with one entry (one group) gets a narrow card. */
+      .main-menu__panel:not(:has(.main-menu__sublist > li:nth-child(2))) {
+        @apply w-96;
+
+        .main-menu__sublist {
+          @apply columns-1;
+        }
+      }
+
+      .main-menu__group-title {
+        @apply min-h-8 px-3 text-xs;
+      }
+
+      .main-menu__sublink {
+        @apply min-h-0 items-start gap-3 rounded-xl px-3 py-2.5 text-foreground;
+
+        &:is(a):hover {
+          @apply bg-background text-foreground;
+        }
+      }
+
+      .main-menu__subicon {
+        @apply flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary-ink;
+      }
+
+      .main-menu__subtext {
+        @apply flex min-w-0 flex-col gap-0.5 pt-0.5;
+      }
+
+      .main-menu__subtitle {
+        @apply text-sm font-semibold;
+      }
+
+      .main-menu__subdesc {
+        @apply block text-xs text-muted-foreground;
+      }
+
+      /* The bell sits at the sidebar's edge: its list opens over the page. */
+      .site-header__actions .notification-bell__dropdown {
+        @apply start-0 end-auto;
+      }
+
+      /* Account: a card at the bottom, its menu opens upwards. */
+      .site-header__actions .account-menu {
+        @apply w-full;
+      }
+
+      .site-header__actions .account-menu__toggle {
+        @apply w-full justify-start rounded-xl border border-border px-2 py-1.5 hover:bg-background;
+
+        > svg {
+          @apply ms-auto;
+        }
+      }
+
+      .site-header__actions .account-menu__panel {
+        @apply start-0 end-auto top-auto bottom-full mt-0 mb-2 w-full;
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Floating (direction B, work in progress)                            */
+  /* ------------------------------------------------------------------ */
+
+  /*
+   * The header is a white card floating over the page tint, sticky from
+   * `lg`. From `xl` it is one pill-shaped row (grid in the utilities block
+   * at the end of this file): logo, menu, a search that opens on focus,
+   * bell, Help and requests, avatar. Below `xl` the two rows stay inside
+   * the card; on phones the card opens into the mobile panel.
+   */
+  [data-layout-style="floating"] {
+    .site-header {
+      --header: var(--card);
+      @apply mx-3 mt-3 rounded-3xl border-0 shadow-lg md:mx-4;
+    }
+
+    /* The card's margin leaves a phone less room: a smaller logo keeps the
+       bell and the menu button on the logo's row. */
+    .site-header .branding {
+      @apply h-6 md:h-8;
+    }
+
+    /* Search: a tinted pill, icon first. */
+    .site-header .header-search {
+      input[type="search"] {
+        @apply rounded-full border-transparent bg-background ps-11 pe-4 text-foreground placeholder:text-muted-foreground hover:border-transparent focus:border-ring focus:bg-card;
+      }
+
+      .form-actions {
+        @apply start-0 end-auto;
+      }
+    }
+
+    .site-header .header-search__submit {
+      @apply rounded-s-full rounded-e-none ps-4 pe-1 hover:bg-transparent hover:text-foreground;
+    }
+
+    .site-header__actions .notification-bell__toggle {
+      @apply rounded-full bg-background hover:bg-muted;
+    }
+
+    .site-header__actions .account-menu__toggle {
+      @apply rounded-full;
+    }
+
+    /* Help and requests: the brand pill. */
+    .region-header-form .button.button--secondary {
+      @apply min-h-11 rounded-full border-0 bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-hover-foreground;
+    }
+
+    @variant nav-desktop {
+      .site-nav {
+        @apply border-t border-border;
+      }
+
+      .main-menu {
+        @apply gap-0.5;
+      }
+
+      .main-menu__link,
+      .main-menu__toggle,
+      .main-menu__row {
+        @apply rounded-full;
+      }
+
+      .main-menu__link {
+        @apply px-3 text-sm;
+      }
+
+      .main-menu__row > a.main-menu__link {
+        @apply ps-3;
+      }
+
+      .main-menu__row > .main-menu__toggle:not(.main-menu__link) {
+        @apply w-auto ps-0.5 pe-2.5;
+      }
+
+      /* A narrow header (laptop with the admin sidebar) keeps one row. */
+      @container site-header (width < 70rem) {
+        .main-menu__link {
+          @apply px-2;
+        }
+
+        .main-menu__row > a.main-menu__link {
+          @apply ps-2;
+        }
+
+        .main-menu__row > .main-menu__toggle:not(.main-menu__link) {
+          @apply pe-2;
+        }
+      }
+
+      /* Inside a row only the row is painted. */
+      .main-menu__row > :is(a, button),
+      .main-menu__row > :is(a, button):hover,
+      .main-menu__row > .main-menu__toggle[aria-expanded="true"] {
+        @apply bg-transparent text-inherit;
+      }
+
+      .main-menu__item > .main-menu__link:hover,
+      .main-menu__item > .main-menu__toggle:hover,
+      .main-menu__row:hover {
+        @apply bg-background text-foreground;
+      }
+
+      .main-menu__item > .main-menu__toggle[aria-expanded="true"],
+      .main-menu__row:has([aria-expanded="true"]) {
+        @apply bg-background text-primary-ink;
+      }
+
+      /* Active section: a light blue pill (Help and requests is the solid
+         blue one). */
+      .main-menu__item > .main-menu__link--active,
+      .main-menu__item > .main-menu__link--active:hover,
+      .main-menu__row:has(.main-menu__link--active),
+      .main-menu__row:has(.main-menu__link--active):hover {
+        @apply bg-accent font-semibold text-primary-ink;
+      }
+
+      /* Menus: a wide panel centred under the bar, hung from the header.
+         A light-blue card names the section (its description and a "Go to"
+         button); beside it the links, with their descriptions and no
+         icons, flow in three columns (a group never splits). */
+      .block-system-menu-blockmain,
+      .main-menu__item {
+        @apply static;
+      }
+
+      .main-menu__panel {
+        @apply inset-x-0 top-full mx-auto mt-3 grid w-[min(58rem,100%)] grid-cols-[15rem_minmax(0,1fr)] items-start gap-4 rounded-3xl border border-border p-3 text-foreground shadow-2xl;
+
+        &[data-open] {
+          @apply motion-safe:transition-[opacity,translate] motion-safe:duration-150;
+
+          @starting-style {
+            opacity: 0;
+            translate: 0 -0.25rem;
+          }
+        }
+      }
+
+      .main-menu__panel-intro {
+        @apply flex min-h-48 flex-col items-start gap-2 self-stretch rounded-2xl bg-accent p-5;
+      }
+
+      .main-menu__panel-title {
+        @apply m-0 text-xl font-semibold text-foreground;
+      }
+
+      .main-menu__panel-desc {
+        @apply m-0 block text-sm leading-relaxed text-primary-ink;
+      }
+
+      .main-menu__panel-link {
+        @apply mt-auto inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground no-underline hover:bg-primary-ink;
+
+        .main-menu__arrow {
+          @apply inline-flex;
+        }
+      }
+
+      .main-menu__sublist {
+        @apply min-w-0 columns-3 gap-2 p-1;
+      }
+
+      /* Two entries share the width; a third column would stay empty. */
+      .main-menu__sublist:has(> li:nth-child(2)):not(:has(> li:nth-child(3))) {
+        @apply columns-2;
+      }
+
+      .main-menu__subitem--group {
+        @apply pt-1 pb-2;
+      }
+
+      .main-menu__group-title {
+        @apply min-h-8 px-3 text-xs tracking-wider uppercase;
+      }
+
+      .main-menu__sublink {
+        @apply min-h-0 items-start rounded-xl px-3 py-2.5 text-sm font-normal text-foreground;
+
+        &:is(a):hover {
+          @apply bg-background text-foreground;
+        }
+      }
+
+      .main-menu__subtext {
+        @apply flex min-w-0 flex-col gap-0.5;
+      }
+
+      .main-menu__subtitle {
+        @apply text-sm font-semibold;
+      }
+
+      .main-menu__subdesc {
+        @apply block text-xs text-muted-foreground;
+      }
+    }
+
+    @variant nav-mobile {
+      .main-menu__link,
+      .main-menu__toggle,
+      .main-menu__row {
+        @apply rounded-xl;
+      }
+
+      .main-menu__panel {
+        @apply my-1 ms-0 rounded-2xl border-0 bg-background p-1;
+      }
+
+      .main-menu__sublink {
+        @apply rounded-xl;
+      }
+
+      /* A parent only opens its list, so the list starts with the link
+         to the parent's own page. */
+      .main-menu__panel-intro:has(.main-menu__panel-link) {
+        @apply block;
+      }
+
+      .main-menu__panel-title {
+        @apply hidden;
+      }
+
+      .main-menu__panel-link {
+        @apply flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-1.5 font-semibold text-primary-ink no-underline hover:bg-accent;
+
+        .main-menu__arrow {
+          @apply inline-flex;
+        }
+      }
+
+      .region-header-form > .block,
+      .region-header-form .button.button--secondary {
+        @apply w-full;
+      }
+
+      .region-header-form .button.button--secondary {
+        @apply min-h-12 justify-center;
+      }
+    }
+
+    /* One pill-shaped row. */
+    @variant xl {
+      .site-header {
+        @apply mx-4 mt-4 rounded-full py-2 ps-6 pe-2 shadow-xl;
+      }
+
+      .site-header .branding {
+        @apply h-6;
+      }
+
+      .site-header__search {
+        @apply ms-3;
+      }
+
+      .main-menu__link {
+        @apply px-2.5;
+      }
+
+      .main-menu__row > a.main-menu__link {
+        @apply ps-2.5;
+      }
+
+      .region-header-form .button.button--secondary {
+        @apply px-4;
+      }
+
+      .site-nav {
+        @apply border-0;
+      }
+
+      /* The avatar alone; the name stays for screen readers. */
+      .site-header__actions .account-menu__name {
+        @apply sr-only;
+      }
+
+      .site-header__actions .account-menu__toggle > svg {
+        @apply hidden;
+      }
+
+      /* Search: a round button that opens into a field over the menu. */
+      .site-header__search {
+        @apply relative size-11;
+      }
+
+      .site-header__search .header-search {
+        @apply absolute end-0 top-0 z-10 w-11 motion-safe:transition-[width] motion-safe:duration-200;
+      }
+
+      /* Open, it covers the end of the menu; a soft edge hides the cut. */
+      .site-header__search:focus-within .header-search {
+        @apply w-80 rounded-full;
+        box-shadow: -1.25rem 0 1rem 0.5rem var(--card);
+      }
+
+      /* The admin pencil would cover the whole round button. */
+      .site-header__search .contextual {
+        @apply hidden;
+      }
+
+      /* Closed, a click anywhere on the circle reaches the field. */
+      .site-header__search:not(:focus-within) {
+        input[type="search"] {
+          @apply cursor-pointer pe-0 text-transparent placeholder:text-transparent;
+        }
+
+        .form-actions,
+        .header-search__submit {
+          @apply pointer-events-none;
+        }
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Compact (direction C, work in progress)                             */
+  /* ------------------------------------------------------------------ */
+
+  /*
+   * A white bar with a hairline below. From `xl` one row (grid in the
+   * utilities block at the end of this file): logo, the menu with a
+   * blue marker under the current section, a search that opens on focus,
+   * bell, Help and requests, avatar. Menus open as small white cards under
+   * their item. Below `xl` two rows; the mobile panel is white.
+   */
+  [data-layout-style="compact"] {
+    .site-header {
+      --header: var(--card);
+      --header-foreground: var(--foreground);
+      @apply border-b border-border;
+    }
+
+    .site-header .branding {
+      @apply h-7;
+    }
+
+    /* Search: a tinted field, icon first. */
+    .site-header .header-search {
+      input[type="search"] {
+        @apply rounded-lg border-transparent bg-background ps-10 pe-3 text-foreground placeholder:text-muted-foreground hover:border-input focus:border-ring focus:bg-card;
+      }
+
+      .form-actions {
+        @apply start-0 end-auto;
+      }
+    }
+
+    .site-header .header-search__submit {
+      @apply rounded-s-lg rounded-e-none ps-3 pe-1 text-muted-foreground hover:bg-transparent hover:text-foreground;
+    }
+
+    .site-header .header-search:focus-within .header-search__submit {
+      @apply text-muted-foreground;
+    }
+
+    .site-header__actions {
+      .notification-bell__toggle,
+      .account-menu__toggle,
+      .site-header__toggle {
+        @apply text-foreground hover:bg-background;
+      }
+
+      .notification-bell__toggle[aria-expanded="true"],
+      .account-menu__toggle[aria-expanded="true"] {
+        @apply bg-accent text-primary-ink;
+      }
+
+      .notification-bell__badge {
+        @apply ring-2 ring-card;
+      }
+    }
+
+    /* Help and requests: the brand blue button. */
+    .region-header-form .button.button--secondary {
+      @apply min-h-10 rounded-lg border-0 bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-ink hover:text-primary-foreground;
+    }
+
+    @variant nav-desktop {
+      .site-nav {
+        @apply border-t border-border;
+      }
+
+      .main-menu {
+        @apply gap-0;
+      }
+
+      .main-menu__link,
+      .main-menu__toggle,
+      .main-menu__row {
+        @apply rounded-lg bg-transparent text-foreground;
+      }
+
+      .main-menu__link {
+        @apply px-3 text-sm;
+      }
+
+      .main-menu__row > a.main-menu__link {
+        @apply ps-3;
+      }
+
+      .main-menu__row > .main-menu__toggle:not(.main-menu__link) {
+        @apply w-auto ps-0.5 pe-2;
+      }
+
+      .main-menu__row > :is(a, button),
+      .main-menu__row > :is(a, button):hover,
+      .main-menu__row > .main-menu__toggle[aria-expanded="true"] {
+        @apply bg-transparent text-inherit;
+      }
+
+      .main-menu__item > .main-menu__link:hover,
+      .main-menu__item > .main-menu__toggle:hover,
+      .main-menu__row:hover {
+        @apply bg-transparent text-primary-ink;
+      }
+
+      .main-menu__item > .main-menu__toggle[aria-expanded="true"],
+      .main-menu__row:has([aria-expanded="true"]) {
+        @apply bg-accent text-primary-ink;
+      }
+
+      /* Current section: a short blue marker below. */
+      .main-menu__item > .main-menu__link--active,
+      .main-menu__row:has(.main-menu__link--active) {
+        @apply relative bg-transparent font-semibold text-primary-ink;
+
+        &::after {
+          @apply absolute inset-x-3 bottom-0.5 h-0.75 rounded-full bg-primary content-[''];
+        }
+      }
+
+      /* Menus: the sidebar look's card, under its item: the section and
+         its "Go to" link on top, links with an icon tile and a description
+         in two columns read top to bottom (a group never splits). The last
+         three items open theirs leftwards, so it stays on screen. */
+      .main-menu__item {
+        @apply relative;
+      }
+
+      .main-menu__panel {
+        @apply inset-x-auto start-0 mt-3 flex w-160 flex-col gap-1 rounded-2xl border border-border p-3 text-foreground shadow-2xl;
+
+        &[data-open] {
+          @apply motion-safe:transition-[opacity,translate] motion-safe:duration-150;
+
+          @starting-style {
+            opacity: 0;
+            translate: 0 -0.25rem;
+          }
+        }
+      }
+
+      .main-menu__item:nth-last-child(-n + 3) > .main-menu__panel {
+        @apply start-auto end-0;
+      }
+
+      /* A section with one entry (one group) gets a narrow card. */
+      .main-menu__panel:not(:has(.main-menu__sublist > li:nth-child(2))) {
+        @apply w-96;
+
+        .main-menu__sublist {
+          @apply columns-1;
+        }
+      }
+
+      .main-menu__panel-intro {
+        @apply flex items-center justify-between gap-4 border-b border-border px-3 pt-1 pb-3;
+      }
+
+      .main-menu__panel-title {
+        @apply m-0 text-lg font-semibold text-foreground;
+      }
+
+      .main-menu__panel-link {
+        @apply inline-flex items-center gap-1.5 text-sm font-semibold text-primary-ink no-underline hover:underline;
+
+        .main-menu__arrow {
+          @apply inline-flex;
+        }
+      }
+
+      .main-menu__sublist {
+        @apply min-w-0 columns-2 gap-1 p-0 pt-1;
+      }
+
+      .main-menu__subitem--group {
+        @apply pt-1 pb-2;
+      }
+
+      .main-menu__group-title {
+        @apply min-h-8 px-3 text-xs;
+      }
+
+      .main-menu__sublink {
+        @apply min-h-0 items-start gap-3 rounded-xl px-3 py-2.5 text-sm font-normal text-foreground;
+
+        &:is(a):hover {
+          @apply bg-background text-foreground;
+        }
+      }
+
+      .main-menu__subicon {
+        @apply flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary-ink;
+      }
+
+      .main-menu__subtext {
+        @apply flex min-w-0 flex-col gap-0.5 pt-0.5;
+      }
+
+      .main-menu__subtitle {
+        @apply text-sm font-semibold;
+      }
+
+      .main-menu__subdesc {
+        @apply block text-xs text-muted-foreground;
+      }
+    }
+
+    /* The mobile panel is white under the dark top bar. */
+    @variant nav-mobile {
+      .site-nav {
+        @apply bg-card text-foreground;
+      }
+
+      .main-menu__link,
+      .main-menu__toggle,
+      .main-menu__row {
+        @apply rounded-lg;
+      }
+
+      /* A parent only opens its list, so the list starts with the link
+         to the parent's own page. */
+      .main-menu__panel-intro:has(.main-menu__panel-link) {
+        @apply block;
+      }
+
+      .main-menu__panel-title {
+        @apply hidden;
+      }
+
+      .main-menu__panel-link {
+        @apply flex min-h-11 items-center gap-1.5 rounded-md px-3 py-1.5 font-semibold text-primary-ink no-underline hover:bg-accent;
+
+        .main-menu__arrow {
+          @apply inline-flex;
+        }
+      }
+
+      .region-header-form > .block,
+      .region-header-form .button.button--secondary {
+        @apply w-full;
+      }
+
+      .region-header-form .button.button--secondary {
+        @apply min-h-12 justify-center;
+      }
+    }
+
+    /* One row. */
+    @variant xl {
+      .site-nav {
+        @apply border-0;
+      }
+
+      /* The avatar alone; the name stays for screen readers. */
+      .site-header__actions .account-menu__name {
+        @apply sr-only;
+      }
+
+      .site-header__actions .account-menu__toggle > svg {
+        @apply hidden;
+      }
+
+      /* Search: a round button that opens into a field over the menu. */
+      .site-header__search {
+        @apply relative size-10;
+      }
+
+      .site-header__search .contextual {
+        @apply hidden;
+      }
+
+      .site-header__search .header-search {
+        @apply absolute end-0 top-0 z-10 w-10 motion-safe:transition-[width] motion-safe:duration-200;
+      }
+
+      .site-header__search .header-search input[type="search"] {
+        @apply rounded-full;
+      }
+
+      .site-header__search:focus-within .header-search {
+        @apply w-80 rounded-full;
+        box-shadow: -1.25rem 0 1rem 0.5rem var(--card);
+      }
+
+      .site-header__search:not(:focus-within) {
+        input[type="search"] {
+          @apply cursor-pointer border-transparent pe-0 text-transparent placeholder:text-transparent;
+        }
+
+        .form-actions,
+        .header-search__submit {
+          @apply pointer-events-none;
+        }
+      }
+    }
+  }
+}
+
+@layer utilities {
+  /*
+   * Sidebar look, from `lg`: the page is a two-column grid and the header
+   * a grid of its own parts. The wrappers between the header and its parts
+   * step aside (display: contents) so the parts land in named areas. Here
+   * and not in the components layer because the wrappers carry display
+   * utilities (flex, block) that would win; `html` raises the specificity
+   * over the mobile panel's hide rule in src/main.css.
+   */
+  @variant lg {
+    html[data-layout-style="sidebar"] {
+      .layout-container {
+        display: grid;
+        grid-template-columns: 17rem minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+      }
+
+      .site-body,
+      .site-footer {
+        grid-column: 2;
+      }
+
+      .site-header {
+        grid-row: 1 / -1;
+        align-self: start;
+        height: calc(100vh - var(--drupal-displace-offset-top, 0px));
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+        grid-template-areas: "logo bell fold" "search search search" "nav nav nav" "help help help" "account account account";
+        column-gap: calc(var(--spacing) * 2);
+        row-gap: calc(var(--spacing) * 4);
+      }
+
+      .site-header
+        :is(
+          .site-header__top,
+          .site-header__bar,
+          .site-header__actions,
+          .region-top-header-user-actions,
+          .site-nav,
+          .site-nav__inner,
+          .region-primary-menu
+        ) {
+        display: contents;
+      }
+
+      .site-header .site-header__toggle {
+        display: none;
+      }
+
+      .site-header__logo {
+        grid-area: logo;
+        align-self: center;
+      }
+
+      .site-header__collapse {
+        grid-area: fold;
+        align-self: center;
+      }
+
+      .site-header__search {
+        grid-area: search;
+      }
+
+      .block-openintranet-notification-bell {
+        grid-area: bell;
+        align-self: center;
+      }
+
+      .region-top-header-user-actions .block-system-menu-blockaccount {
+        grid-area: account;
+      }
+
+      .region-primary-menu .block-system-menu-blockmain {
+        grid-area: nav;
+      }
+
+      .region-header-form {
+        grid-area: help;
+      }
+    }
+  }
+
+  /*
+   * Sidebar look, `lg` up to `xl` with the sidebar unfolded: the sidebar
+   * takes 17rem, so the content area holds two columns, not three. The
+   * main column takes eight of the twelve tracks and a page sidebar the
+   * other four. With both page sidebars they share the right column, one
+   * under the other; the first row is only as tall as the first of them,
+   * so the second follows it directly. A first sidebar alone stays on the
+   * left. Folded, the three columns fit.
+   */
+  @variant lg {
+    @variant max-xl {
+      html[data-layout-style="sidebar"]:not([data-sidebar-collapsed]) {
+        .layout-content:is(:has(~ .layout-sidebar-first), :has(~ .layout-sidebar-second)) {
+          grid-column: 1 / span 8;
+          grid-row: 1;
+        }
+
+        :is(.layout-sidebar-first, .layout-sidebar-second) {
+          grid-column: 9 / span 4;
+          grid-row: 1;
+        }
+
+        /* The first sidebar alone. */
+        .layout-content:has(~ .layout-sidebar-first):not(:has(~ .layout-sidebar-second)) {
+          grid-column: 5 / span 8;
+        }
+
+        .layout-sidebar-first:not(:has(~ .layout-sidebar-second)) {
+          grid-column: 1 / span 4;
+        }
+
+        /* Both sidebars. */
+        :has(> .layout-sidebar-first):has(> .layout-sidebar-second) {
+          grid-template-rows: auto 1fr;
+        }
+
+        .layout-content:has(~ .layout-sidebar-first):has(~ .layout-sidebar-second) {
+          grid-row: 1 / span 2;
+        }
+
+        .layout-sidebar-first ~ .layout-sidebar-second {
+          grid-row: 2;
+        }
+      }
+    }
+  }
+
+  /*
+   * Floating look: the card keeps a gap from the top while sticky; from
+   * `xl` it is one row, its parts placed like the sidebar's above.
+   */
+  @variant lg {
+    html[data-layout-style="floating"] .site-header {
+      top: calc(var(--drupal-displace-offset-top, 0px) + var(--spacing) * 3);
+    }
+  }
+
+  @variant xl {
+    html[data-layout-style="floating"] {
+      .site-header {
+        top: calc(var(--drupal-displace-offset-top, 0px) + var(--spacing) * 4);
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+        grid-template-areas: "logo nav search bell help account";
+        align-items: center;
+        column-gap: calc(var(--spacing) * 1.5);
+      }
+
+      .site-header
+        :is(
+          .site-header__top,
+          .site-header__bar,
+          .site-header__actions,
+          .region-top-header-user-actions,
+          .site-nav,
+          .site-nav__inner,
+          .region-primary-menu
+        ) {
+        display: contents;
+      }
+
+      .site-header .site-header__toggle {
+        display: none;
+      }
+
+      .site-header__logo {
+        grid-area: logo;
+        margin-inline-end: calc(var(--spacing) * 2);
+      }
+
+      .region-primary-menu .block-system-menu-blockmain {
+        grid-area: nav;
+      }
+
+      .site-header__search {
+        grid-area: search;
+      }
+
+      .block-openintranet-notification-bell {
+        grid-area: bell;
+      }
+
+      .region-header-form {
+        grid-area: help;
+      }
+
+      .region-top-header-user-actions .block-system-menu-blockaccount {
+        grid-area: account;
+      }
+    }
+  }
+
+  /*
+   * Compact look, from `xl`: one row inside the page's width, its parts
+   * placed like the floating look's.
+   */
+  @variant xl {
+    html[data-layout-style="compact"] {
+      .site-header {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+        grid-template-areas: "logo nav search bell help account";
+        align-items: center;
+        column-gap: calc(var(--spacing) * 1.5);
+        min-height: calc(var(--spacing) * 16);
+        padding-inline: max(var(--spacing) * 6, (100% - 86rem) / 2);
+      }
+
+      .site-header
+        :is(
+          .site-header__top,
+          .site-header__bar,
+          .site-header__actions,
+          .region-top-header-user-actions,
+          .site-nav,
+          .site-nav__inner,
+          .region-primary-menu
+        ) {
+        display: contents;
+      }
+
+      .site-header .site-header__toggle {
+        display: none;
+      }
+
+      .site-header__logo {
+        grid-area: logo;
+        margin-inline-end: calc(var(--spacing) * 4);
+      }
+
+      .region-primary-menu .block-system-menu-blockmain {
+        grid-area: nav;
+      }
+
+      .site-header__search {
+        grid-area: search;
+      }
+
+      .block-openintranet-notification-bell {
+        grid-area: bell;
+      }
+
+      .region-header-form {
+        grid-area: help;
+      }
+
+      .region-top-header-user-actions .block-system-menu-blockaccount {
+        grid-area: account;
+      }
+    }
+  }
+
+  /* Between 80 and 88rem the one-row bar is tight: closer menu items and
+     side padding keep the menu on one line. */
+  @variant xl {
+    @media (width < 88rem) {
+      html[data-layout-style="compact"] {
+        .site-header {
+          padding-inline: calc(var(--spacing) * 3);
+        }
+
+        .site-header__logo {
+          margin-inline-end: calc(var(--spacing) * 1);
+        }
+
+        .main-menu__link {
+          padding-inline: calc(var(--spacing) * 2);
+        }
+
+        .region-header-form .button.button--secondary {
+          padding-inline: calc(var(--spacing) * 3);
+        }
+      }
+    }
+  }
+
+  /*
+   * Banner (hero) in the new looks: taller, a larger heading, at most two
+   * lines of text (the rest is on the page behind the button). Its Twig
+   * utilities would beat a components rule, hence here; :where() keeps
+   * these shared rules weaker than each look's own hero below.
+   */
+  html:where([data-layout-style]:not([data-layout-style="classic"])) {
+    .banner {
+      min-height: 22rem;
+      align-items: flex-end;
+    }
+
+    .banner__overlay {
+      display: none;
+    }
+
+    .banner__body {
+      max-width: 34rem;
+      margin: calc(var(--spacing) * 4);
+      padding: calc(var(--spacing) * 6);
+      gap: calc(var(--spacing) * 3);
+    }
+
+    .banner__heading {
+      font-size: var(--text-2xl);
+      line-height: 1.15;
+    }
+
+    .banner__text {
+      display: -webkit-box;
+      max-width: 32rem;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+  }
+
+  @variant md {
+    html:where([data-layout-style]:not([data-layout-style="classic"])) {
+      .banner {
+        min-height: 28rem;
+      }
+
+      .banner__body {
+        margin: calc(var(--spacing) * 8);
+        padding: calc(var(--spacing) * 7);
+      }
+
+      .banner__heading {
+        font-size: var(--text-3xl);
+      }
+    }
+  }
+
+  /*
+   * Floating look, front page, from `xl`: the bar floats on the hero. The
+   * hero moves up under the bar (the header is sticky, so it keeps its
+   * place in the flow) and gets the bar's height as extra top room.
+   * --site-header-height comes from lib/site-header.js.
+   */
+  @variant xl {
+    /* The bar is as wide as the page's content (container 90rem, 1rem
+       padding), on the front page 1.25rem inside the hero; the menu sits
+       in its middle. */
+    html[data-layout-style="floating"] {
+      .site-header {
+        margin-inline: max(var(--spacing) * 4, (100% - 88rem) / 2);
+      }
+
+      .main-menu {
+        justify-content: center;
+      }
+    }
+
+    html[data-layout-style="floating"] .path-frontpage {
+      .site-header:has(~ .site-body .featured-top .banner) {
+        margin-top: calc(var(--spacing) * 9);
+        margin-inline: max(var(--spacing) * 9, (100% - 88rem) / 2 + var(--spacing) * 5);
+      }
+
+      .featured-top:has(.banner) {
+        margin-top: calc(-1 * (var(--site-header-height, 3.75rem) + var(--spacing) * 13));
+      }
+
+      .featured-top .banner {
+        min-height: 36rem;
+        padding-top: calc(var(--site-header-height, 3.75rem) + var(--spacing) * 5);
+        border-radius: var(--radius-3xl);
+      }
+    }
+  }
+
+  /*
+   * Sidebar blocks in the new looks: the Highlighted links list without
+   * gaps (its Twig utilities).
+   */
+  html[data-layout-style]:not([data-layout-style="classic"]) {
+    .link-list {
+      gap: 0;
+      margin-inline: 0;
+    }
+  }
+
+  /*
+   * Sidebar look, folded (lib/site-header.js sets data-sidebar-collapsed on
+   * <html>): a narrow column of icons, the page takes the rest. Labels stay
+   * for screen readers; sections open by unfolding the sidebar; the search
+   * opens over the page.
+   */
+  @variant lg {
+    html[data-layout-style="sidebar"][data-sidebar-animate] {
+      .layout-container {
+        @media (prefers-reduced-motion: no-preference) {
+          transition: grid-template-columns 200ms ease;
+        }
+      }
+    }
+
+    html[data-layout-style="sidebar"][data-sidebar-collapsed] {
+      .layout-container {
+        grid-template-columns: 4.5rem minmax(0, 1fr);
+      }
+
+      .site-header {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+        grid-template-areas: "fold" "bell" "search" "nav" "help" "account";
+        justify-items: center;
+        padding-inline: calc(var(--spacing) * 2);
+      }
+
+      .site-header__logo {
+        display: none;
+      }
+
+      .region-primary-menu .block-system-menu-blockmain {
+        justify-self: stretch;
+      }
+
+      .main-menu__title,
+      .site-header__actions .account-menu__name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .main-menu__link {
+        justify-content: center;
+        padding-inline: 0;
+      }
+
+      .main-menu__icon {
+        margin-inline-end: 0;
+      }
+
+      .main-menu__row > .main-menu__toggle:not(.main-menu__link),
+      .main-menu__link.main-menu__toggle > svg:last-child,
+      .site-header__actions .account-menu__toggle > svg {
+        display: none;
+      }
+
+      /* Search: a round button that opens into a field over the page. */
+      .site-header__search {
+        position: relative;
+        width: 2.75rem;
+        height: 2.75rem;
+        flex-basis: auto;
+      }
+
+      .site-header__search .header-search {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        z-index: 10;
+        width: 2.75rem;
+      }
+
+      .site-header__search:focus-within .header-search {
+        width: 18rem;
+      }
+
+      .site-header__search:not(:focus-within) {
+        input[type="search"] {
+          padding-inline-end: 0;
+          color: transparent;
+          cursor: pointer;
+        }
+
+        input[type="search"]::placeholder {
+          color: transparent;
+        }
+
+        .form-actions,
+        .header-search__submit {
+          pointer-events: none;
+        }
+      }
+
+      .site-header__search .contextual {
+        display: none;
+      }
+
+      /* Help and requests and the account: their icon alone. */
+      .region-header-form .button.button--secondary {
+        width: 2.75rem;
+        padding: 0;
+        font-size: 0;
+
+        svg {
+          width: 1.25rem;
+          height: 1.25rem;
+        }
+      }
+
+      .site-header__actions .account-menu__toggle {
+        justify-content: center;
+        border-color: transparent;
+        padding: calc(var(--spacing) * 0.5);
+      }
+
+      .site-header__actions .account-menu__panel {
+        width: 16rem;
+      }
+    }
+  }
+
+  /*
+   * News cards in the new looks: a hairline card with the photo inset,
+   * a brand-coloured date, two lines of summary, plain icon actions under
+   * a hairline; the card lifts and the photo zooms a little on hover.
+   * (Twig utilities.)
+   */
+  html[data-layout-style]:not([data-layout-style="classic"]) {
+    .news-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      padding: calc(var(--spacing) * 2);
+      box-shadow: none;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          box-shadow 200ms ease,
+          translate 200ms ease;
+      }
+
+      &:hover {
+        box-shadow: var(--shadow-lg);
+        translate: 0 calc(var(--spacing) * -0.5);
+      }
+    }
+
+    .news-card__media {
+      border-radius: var(--radius-xl);
+
+      img {
+        @media (prefers-reduced-motion: no-preference) {
+          transition: scale 300ms ease;
+        }
+      }
+    }
+
+    .news-card:hover .news-card__media img {
+      scale: 1.03;
+    }
+
+    .news-card__body {
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 4) calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+    }
+
+    .news-card__date {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--primary-ink);
+    }
+
+    .news-card__title {
+      font-size: var(--text-xl);
+      line-height: 1.3;
+    }
+
+    .news-card__summary {
+      display: -webkit-box;
+      overflow: hidden;
+      font-size: var(--text-sm);
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .news-card__footer {
+      gap: calc(var(--spacing) * 1);
+      margin: calc(var(--spacing) * 2) calc(var(--spacing) * 3) 0;
+      border-top: 1px solid var(--border);
+      padding: calc(var(--spacing) * 1) 0 0;
+    }
+
+    .news-card__comments {
+      padding-inline: calc(var(--spacing) * 1);
+    }
+
+    /* Bookmark and like: plain icons, no button shape; blue when set. */
+    .news-card__footer :is(.oi-flag__link, .votingapi-reaction-form label) {
+      min-width: 0;
+      gap: calc(var(--spacing) * 1);
+      border-color: transparent;
+      background-color: transparent;
+      padding-inline: calc(var(--spacing) * 1.5);
+      color: var(--muted-foreground);
+      font-weight: 400;
+
+      &:hover {
+        border-color: transparent;
+        background-color: transparent;
+        color: var(--primary-ink);
+      }
+    }
+
+    .news-card__footer :is(.action-unflag .oi-flag__link, .votingapi-reaction-radios input:checked + label) {
+      border-color: transparent;
+      background-color: transparent;
+      color: var(--primary-ink);
+    }
+
+    .news-card__more {
+      padding-inline-end: 0;
+
+      svg {
+        @media (prefers-reduced-motion: no-preference) {
+          transition: translate 200ms ease;
+        }
+      }
+    }
+
+    .news-card:hover .news-card__more svg {
+      translate: calc(var(--spacing) * 1) 0;
+    }
+  }
+
+  /*
+   * Article (full news page) in the new looks: a white sheet, the photo on
+   * top, the tags as an eyebrow, a large title, roomy reading text.
+   */
+  html[data-layout-style]:not([data-layout-style="classic"]) {
+    .oi-article--page {
+      display: flex;
+      max-width: 54rem;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-3xl);
+      background-color: var(--card);
+      padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 10);
+
+      > :not(.oi-article__media) {
+        padding-inline: clamp(1rem, 7%, 4.5rem);
+      }
+
+      > .oi-article__media {
+        order: -1;
+        margin-bottom: calc(var(--spacing) * 10);
+        border-radius: var(--radius-2xl);
+      }
+    }
+
+    .oi-article__header {
+      display: flex;
+      flex-direction: column;
+
+      > :has(.oi-tags) {
+        order: -1;
+        margin: 0 0 calc(var(--spacing) * 4);
+      }
+
+      .node__title {
+        font-size: var(--text-4xl);
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+      }
+    }
+
+    .oi-article__intro {
+      font-size: var(--text-xl);
+      line-height: 1.6;
+    }
+
+    .oi-article--page .oi-prose {
+      font-size: var(--text-lg);
+      line-height: 1.8;
+    }
+  }
+
+  /*
+   * Heroes, all flat (no gradients): the banner's photo as wide as the
+   * content and a white bar along its bottom, the welcome (date and first
+   * name) on the left, the banner's "News" label, title and button on the
+   * right. Floating (B): the bar flush with the photo's edges (the photo
+   * under the floating menu from `xl`). Sidebar (A): the bar inset in the
+   * photo, rounded. Compact (C): the bar under the photo, the two framed
+   * as one card. On phones the welcome is a card of its own. :where()
+   * keeps these shared rules weaker than each look's own below.
+   */
+  html:where([data-layout-style]:not([data-layout-style="classic"])) {
+    .page-intro {
+      @apply container mx-auto px-4;
+      display: grid;
+      gap: calc(var(--spacing) * 4);
+      margin-bottom: calc(var(--spacing) * 6);
+    }
+
+    .page-intro > :is(.page-intro__welcome, .featured-top) {
+      width: auto;
+      max-width: none;
+      margin-inline: 0;
+      margin-bottom: 0;
+      padding-inline: 0;
+    }
+
+    /* The welcome (page.html.twig: front page, signed in); the date comes
+       from lib/site-header.js. */
+    .page-intro__welcome {
+      display: block;
+    }
+
+    .page-intro__welcome-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      column-gap: calc(var(--spacing) * 6);
+      row-gap: calc(var(--spacing) * 1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      background-color: var(--card);
+      padding: calc(var(--spacing) * 5);
+    }
+
+    .page-intro__welcome-text {
+      margin: 0;
+      font-size: var(--text-2xl);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--foreground);
+    }
+
+    .page-intro__welcome-name {
+      color: var(--primary-ink);
+    }
+
+    .page-intro__welcome-date {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--muted-foreground);
+    }
+
+    .featured-top .banner {
+      border-radius: var(--radius-3xl);
+    }
+
+    .featured-top .banner__text {
+      display: none;
+    }
+
+    /* The banner's "News" label: a small pill by its title. */
+    .banner__eyebrow {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2.5);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--primary-ink);
+    }
+  }
+
+  /* Compact on phones: the photo first, the welcome under it. */
+  html[data-layout-style="compact"] .page-intro > .featured-top {
+    order: -1;
+  }
+
+  @variant md {
+    /* The welcome and the banner share one grid cell. The banner's body
+       is the white bar; the welcome sits over its left half (both as tall
+       as --hero-bar-height, as far from the photo's edges as
+       --hero-bar-inset). */
+    html:where([data-layout-style]:not([data-layout-style="classic"])) {
+      --hero-bar-height: 6rem;
+      --hero-bar-inset: 0px;
+
+      .featured-top .banner {
+        min-height: 26rem;
+      }
+
+      .page-intro:has(.page-intro__welcome) {
+        grid-template-areas: "hero";
+
+        > :is(.page-intro__welcome, .featured-top) {
+          grid-area: hero;
+        }
+
+        .page-intro__welcome {
+          position: relative;
+          z-index: 1;
+          align-self: end;
+          max-width: 50%;
+          margin: var(--hero-bar-inset);
+          pointer-events: none;
+        }
+
+        .page-intro__welcome-inner {
+          height: var(--hero-bar-height);
+          flex-direction: column-reverse;
+          flex-wrap: nowrap;
+          align-items: flex-start;
+          justify-content: center;
+          border: 0;
+          background: transparent;
+          padding: 0 calc(var(--spacing) * 8);
+        }
+
+        .featured-top .banner__body {
+          max-width: none;
+          min-width: 0;
+          min-height: var(--hero-bar-height);
+          flex: 1 1 0;
+          flex-direction: row;
+          align-items: center;
+          justify-content: flex-end;
+          gap: calc(var(--spacing) * 4);
+          margin: var(--hero-bar-inset);
+          border-radius: 0;
+          box-shadow: none;
+          padding: 0 calc(var(--spacing) * 8) 0 50%;
+        }
+
+        .featured-top .banner__heading {
+          min-width: 0;
+          overflow: hidden;
+          font-size: var(--text-base);
+          font-weight: 500;
+          color: var(--muted-foreground);
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .featured-top .banner__cta {
+          flex-shrink: 0;
+          margin: 0;
+        }
+      }
+    }
+
+    /* Floating: a taller bar, flush with the photo. */
+    html[data-layout-style="floating"] {
+      --hero-bar-height: 7rem;
+    }
+
+    /* Sidebar: the bar inset in the photo, a rounded white card. */
+    html[data-layout-style="sidebar"] {
+      --hero-bar-inset: calc(var(--spacing) * 4);
+
+      .page-intro:has(.page-intro__welcome) {
+        .page-intro__welcome-inner {
+          padding-inline: calc(var(--spacing) * 6);
+        }
+
+        .featured-top .banner__body {
+          border-radius: var(--radius-2xl);
+          box-shadow: var(--shadow-xl);
+          padding-inline-end: calc(var(--spacing) * 6);
+        }
+      }
+    }
+
+    /* Compact: the photo stops above the bar; a hairline frames both. */
+    html[data-layout-style="compact"] {
+      --hero-bar-height: 6.5rem;
+
+      .featured-top .banner {
+        min-height: 24rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-2xl);
+        background-color: var(--card);
+      }
+
+      .featured-top .banner__image {
+        height: calc(100% - var(--hero-bar-height));
+      }
+    }
+  }
+
+  /* Look preview photos (images/look-preview/README.md): a calm photo per
+     look in the front-page banner, so the looks differ while they are
+     compared. Remove once a look is chosen. */
+  html[data-layout-style="floating"] .path-frontpage .featured-top .banner__image {
+    content: url("../images/look-preview/hero-floating.jpg");
+    /* The faces sit between the floating bar and the welcome bar. */
+    object-position: 50% 15%;
+  }
+
+  html[data-layout-style="sidebar"] .path-frontpage .featured-top .banner__image {
+    content: url("../images/look-preview/hero-sidebar-meeting.jpg");
+    /* Keeps the presenter and the listeners' heads in the crop. */
+    object-position: 50% 30%;
+  }
+
+  html[data-layout-style="compact"] .path-frontpage .featured-top .banner__image {
+    content: url("../images/look-preview/hero-compact.jpg");
+  }
+
+  /* The logo link is inline-block in its template, so the line box left
+     room for descenders under it and the logo sat about 3px above the
+     middle of the bar. A block link is exactly as tall as the logo. */
+  html[data-layout-style]:not([data-layout-style="classic"]) .site-header .block-system-branding-block > a {
+    display: block;
+  }
+
+  /* An empty highlighted region (only the messages placeholder) keeps no
+     margin, so the main column starts level with the sidebars. */
+  html[data-layout-style]:not([data-layout-style="classic"]) .region-highlighted:not(:has(> :not([data-drupal-messages-fallback]))) {
+    margin-bottom: 0;
+  }
+
+  /*
+   * News on the front page in the new looks: a white panel like the side
+   * blocks, its title above a hairline; the first news across the panel,
+   * the others two by two below it (photo, date, title, actions).
+   */
+  html[data-layout-style]:not([data-layout-style="classic"]) .path-frontpage .region-content .view-news {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: var(--card);
+    padding: 0 calc(var(--spacing) * 5);
+
+    .oi-news-view__header {
+      margin: 0 calc(var(--spacing) * -5);
+      border-bottom: 1px solid var(--border);
+      padding: calc(var(--spacing) * 1) calc(var(--spacing) * 5);
+    }
+
+    .oi-news-view__header h2 {
+      font-size: var(--text-base);
+      font-weight: 600;
+    }
+
+    .oi-news-list {
+      gap: calc(var(--spacing) * 8) calc(var(--spacing) * 5);
+      padding-block: calc(var(--spacing) * 5);
+    }
+
+    .news-card,
+    .news-card:hover {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      padding: 0;
+      box-shadow: none;
+      translate: none;
+    }
+
+    .news-card__body {
+      padding: calc(var(--spacing) * 4) 0 calc(var(--spacing) * 1);
+    }
+
+    .news-card__footer {
+      margin: calc(var(--spacing) * 2) 0 0;
+    }
+
+    /* The first: a wide photo and its summary. */
+    .oi-news-list__item:first-child {
+      .news-card__media {
+        aspect-ratio: 2 / 1;
+      }
+
+      .news-card__title {
+        font-size: var(--text-xl);
+      }
+    }
+
+    /* The others: a smaller photo, no summary. */
+    .oi-news-list__item:not(:first-child) {
+      .news-card__media {
+        aspect-ratio: 16 / 10;
+      }
+
+      .news-card__body {
+        gap: calc(var(--spacing) * 1.5);
+      }
+
+      .news-card__title {
+        font-size: var(--text-base);
+      }
+
+      .news-card__summary {
+        display: none;
+      }
+    }
+  }
+
+  @variant md {
+    html[data-layout-style]:not([data-layout-style="classic"]) .path-frontpage .region-content .view-news {
+      .oi-news-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .oi-news-list__item:first-child {
+        grid-column: 1 / -1;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: calc(var(--spacing) * 6);
+      }
+    }
+  }
+
+  /* Sidebar: the news one under another, each in full (photo, summary),
+     between hairlines. */
+  html[data-layout-style="sidebar"]:not([data-layout-style="classic"]) .path-frontpage .region-content .view-news {
+    .oi-news-list__item:not(:last-child) {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: calc(var(--spacing) * 6);
+    }
+
+    .oi-news-list__item:not(:first-child) {
+      .news-card__media {
+        aspect-ratio: 2 / 1;
+      }
+
+      .news-card__title {
+        font-size: var(--text-xl);
+      }
+
+      .news-card__summary {
+        display: -webkit-box;
+      }
+    }
+  }
+
+  @variant md {
+    html[data-layout-style="sidebar"]:not([data-layout-style="classic"]) .path-frontpage .region-content .view-news .oi-news-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /*
+   * Footers, one per look (the brand column, the help band and the help
+   * button come from page.html.twig; classic hides them). Shared: the
+   * type, caret links, the e-mail icon, white buttons. Floating (B): a
+   * rounded blue card inside the page. Compact (C): a blue help band over
+   * a light footer. Sidebar (A): blue, two tiers: logo, contact and the
+   * help button, then the link columns.
+   */
+  html:where([data-layout-style]:not([data-layout-style="classic"])) .site-footer {
+    --footer: var(--primary);
+    --footer-foreground: var(--primary-foreground);
+    --footer-bottom: var(--primary-ink);
+    --footer-bottom-foreground: var(--primary-foreground);
+    margin-top: calc(var(--spacing) * 12);
+
+    .site-footer__columns {
+      column-gap: calc(var(--spacing) * 12);
+      row-gap: calc(var(--spacing) * 8);
+      padding-block: calc(var(--spacing) * 12);
+    }
+
+    .site-footer__brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: calc(var(--spacing) * 4);
+    }
+
+    .site-footer__logo img {
+      width: auto;
+      height: calc(var(--spacing) * 8);
+      filter: brightness(0) invert(1);
+    }
+
+    .site-footer__tagline {
+      max-width: 20rem;
+      margin: 0;
+      font-size: var(--text-sm);
+      line-height: 1.6;
+      opacity: 0.85;
+    }
+
+    .block__title {
+      margin-bottom: calc(var(--spacing) * 4);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+
+    .block p {
+      font-size: var(--text-sm);
+      line-height: 1.8;
+    }
+
+    .block p strong {
+      font-size: var(--text-base);
+    }
+
+    /* The demo contact block ends with an empty heading (a non-breaking
+       space): no room for it. */
+    .region-footer-first h4:last-child {
+      display: none;
+    }
+
+    :is(a, .menu__link) {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .menu {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: calc(var(--spacing) * 2.5);
+    }
+
+    .menu__link {
+      gap: calc(var(--spacing) * 2);
+      font-size: var(--text-sm);
+
+      &::before {
+        width: 0.875rem;
+        height: 0.875rem;
+        flex-shrink: 0;
+        background-color: currentColor;
+        opacity: 0.6;
+        content: "";
+        mask: url("../icons/phosphor/caret-right.svg") center / contain no-repeat;
+      }
+    }
+
+    a[href^="mailto:"] {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      font-weight: 600;
+
+      &::before {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+        background-color: currentColor;
+        content: "";
+        mask: url("../icons/phosphor/envelope-simple.svg") center / contain no-repeat;
+      }
+    }
+
+    .site-footer__bottom {
+      font-size: var(--text-sm);
+    }
+
+    .site-footer__bottom a {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .site-footer__help-link,
+    .site-footer__cta {
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      border-radius: var(--radius-lg);
+      background-color: var(--card);
+      padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--primary-ink);
+      text-decoration: none;
+
+      &:hover {
+        background-color: var(--accent);
+        text-decoration: none;
+      }
+    }
+  }
+
+  /* Floating: a rounded blue card inside the page, the bottom line inside
+     it under a hairline. */
+  html[data-layout-style="floating"] .site-footer {
+    --footer-bottom: var(--primary);
+    margin-inline: max(var(--spacing) * 4, (100% - 88rem) / 2);
+    margin-bottom: calc(var(--spacing) * 6);
+    overflow: hidden;
+    border-radius: var(--radius-3xl);
+
+    .site-footer__columns {
+      max-width: none;
+      padding-inline: calc(var(--spacing) * 6);
+    }
+
+    .site-footer__bottom > div {
+      width: auto;
+      max-width: none;
+      margin-inline: calc(var(--spacing) * 6);
+      border-top: 1px solid color-mix(in srgb, var(--primary-foreground) 20%, transparent);
+      padding-inline: 0;
+      padding-block: calc(var(--spacing) * 5);
+    }
+
+    .region-footer-first .block__title {
+      display: none;
+    }
+  }
+
+  /* Compact: a blue help band, then a light footer. */
+  html[data-layout-style="compact"] .site-footer {
+    --footer: var(--card);
+    --footer-foreground: var(--foreground);
+    --footer-bottom: var(--card);
+    --footer-bottom-foreground: var(--muted-foreground);
+
+    .site-footer__help {
+      display: block;
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .site-footer__help-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--spacing) * 4) calc(var(--spacing) * 8);
+      padding-block: calc(var(--spacing) * 8);
+    }
+
+    .site-footer__help-title {
+      margin: 0;
+      font-size: var(--text-xl);
+      font-weight: 600;
+    }
+
+    .site-footer__help-text {
+      margin: calc(var(--spacing) * 1) 0 0;
+      font-size: var(--text-sm);
+      opacity: 0.85;
+    }
+
+    .site-footer__help-link {
+      display: inline-flex;
+    }
+
+    .site-footer__logo img {
+      filter: none;
+    }
+
+    .site-footer__tagline,
+    .block p {
+      color: var(--muted-foreground);
+      opacity: 1;
+    }
+
+    .block p strong {
+      color: var(--foreground);
+    }
+
+    .block__title {
+      color: var(--muted-foreground);
+      opacity: 1;
+    }
+
+    :is(a, .menu__link):hover,
+    a[href^="mailto:"] {
+      color: var(--primary-ink);
+    }
+
+    .site-footer__bottom > div {
+      border-top: 1px solid var(--border);
+    }
+
+    .site-footer__bottom a {
+      color: var(--foreground);
+    }
+  }
+
+  /* Sidebar: the help button by the logo. */
+  html[data-layout-style="sidebar"] .site-footer .site-footer__cta {
+    display: inline-flex;
+    justify-self: start;
+  }
+
+  @variant lg {
+    /* Floating and compact: the brand and the contact in the first column,
+       the link columns beside them. */
+    html:is([data-layout-style="floating"], [data-layout-style="compact"]) .site-footer__columns {
+      grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        "brand legal quick"
+        "info legal quick";
+      grid-auto-flow: row;
+      row-gap: calc(var(--spacing) * 6);
+
+      > .site-footer__brand {
+        grid-area: brand;
+      }
+
+      > :has(> .region-footer-first) {
+        grid-area: info;
+      }
+
+      > :has(> .region-footer-third) {
+        grid-area: legal;
+      }
+
+      > :has(> .region-footer-fourth) {
+        grid-area: quick;
+      }
+    }
+
+    /* Sidebar: logo, the line about the intranet and the help button on
+       top; a hairline; the contact and the link columns below. */
+    html[data-layout-style="sidebar"] .site-footer {
+      .site-footer__brand {
+        display: contents;
+      }
+
+      .site-footer__columns {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+        grid-template-areas:
+          "logo about about cta"
+          "line line line line"
+          "info legal quick quick";
+        grid-auto-flow: row;
+        align-items: center;
+        row-gap: calc(var(--spacing) * 8);
+
+        &::before {
+          grid-area: line;
+          border-top: 1px solid color-mix(in srgb, var(--primary-foreground) 20%, transparent);
+          content: "";
+        }
+
+        .site-footer__logo {
+          grid-area: logo;
+        }
+
+        .site-footer__tagline {
+          grid-area: about;
+          max-width: 28rem;
+        }
+
+        .site-footer__cta {
+          grid-area: cta;
+        }
+
+        > :has(> .region-footer-first) {
+          grid-area: info;
+          align-self: start;
+        }
+
+        > :has(> .region-footer-third) {
+          grid-area: legal;
+          align-self: start;
+        }
+
+        > :has(> .region-footer-fourth) {
+          grid-area: quick;
+          align-self: start;
+        }
+      }
+    }
+  }
+
+  /*
+   * Events pages (upcoming, archived, calendar) in the new looks: one
+   * markup, three pages. The region's wrappers are unwrapped (display:
+   * contents), so the page title, the line under it, the view switcher and
+   * the events are items of one grid that each look arranges:
+   * - sidebar (A): an agenda. Title, switcher and all events in one white
+   *   panel, grouped by month, a row per event.
+   * - floating (B) and compact (C): a page hero (a photo over a white bar
+   *   with the title, the line and the switcher). Under it floating has a
+   *   month overview (built by lib/events-listing.js, it stays in place)
+   *   beside a timeline of days; compact a grid of cards, four in a row.
+   * An event reads the same with or without a photo: without one a tinted
+   * block with an icon takes the photo's place. :where() keeps the shared
+   * rules weaker than each look's own.
+   */
+  html:where([data-layout-style]:not([data-layout-style="classic"])) {
+    .region-content:has(.events-tabs) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+
+      > .block-system-main-block,
+      .views-element-container,
+      .view:has(> .events-tabs) {
+        display: contents;
+      }
+
+      > *,
+      .view:has(> .events-tabs) > * {
+        grid-column: 1 / -1;
+      }
+
+      .page-title {
+        margin: 0;
+        font-size: var(--text-4xl);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+    }
+
+    .events-intro {
+      display: block;
+      margin: 0;
+      color: var(--muted-foreground);
+    }
+
+    .events-tabs {
+      margin: 0;
+    }
+
+    .events-tabs ul {
+      border-radius: 9999px;
+      background-color: var(--background);
+      padding: calc(var(--spacing) * 1);
+    }
+
+    .events-tabs a {
+      min-height: calc(var(--spacing) * 10);
+      border-radius: 9999px;
+      font-size: var(--text-sm);
+    }
+
+    .events-tabs a[aria-current="page"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      box-shadow: none;
+    }
+
+    .events-tabs a:not([aria-current]):hover {
+      background-color: var(--card);
+    }
+
+    /* The cards: a grid whose areas each look names. */
+    .view-events-listing {
+      .view-content {
+        gap: 0;
+      }
+
+      .event-card {
+        display: grid;
+        align-items: center;
+        gap: 0;
+        box-shadow: none;
+        padding: 0;
+      }
+
+      .event-card:hover {
+        box-shadow: none;
+      }
+
+      .event-card__body,
+      .event-card__meta {
+        display: contents;
+      }
+
+      .event-card__dateline {
+        display: none;
+      }
+
+      .event-card__badge {
+        grid-area: badge;
+      }
+
+      .event-card__when {
+        grid-area: when;
+        display: flex;
+        align-items: center;
+        gap: calc(var(--spacing) * 1.5);
+        margin: 0;
+        font-size: var(--text-sm);
+        color: var(--muted-foreground);
+      }
+
+      .event-card__title {
+        grid-area: title;
+        margin: 0;
+        font-size: var(--text-lg);
+        line-height: 1.3;
+      }
+
+      .event-card__meta > p {
+        grid-area: place;
+        font-size: var(--text-sm);
+      }
+
+      /* The pin says "location": the place shows without its label, which
+         stays for screen readers. */
+      .event-card__place {
+        display: inline;
+      }
+
+      .event-card__meta > p:has(.event-card__place) .event-card__location {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .event-card__media,
+      .event-card__placeholder {
+        grid-area: thumb;
+        display: block;
+        width: auto;
+        height: auto;
+        overflow: hidden;
+      }
+
+      .event-card__placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: color-mix(in srgb, var(--accent) 55%, var(--card));
+        color: var(--primary-ink);
+      }
+
+      .event-card__cta {
+        grid-area: cta;
+        display: inline-flex;
+        align-items: center;
+        gap: calc(var(--spacing) * 2);
+        border: 1px solid var(--border);
+        border-radius: 9999px;
+        padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
+        font-size: var(--text-sm);
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--primary-ink);
+      }
+
+      .event-card:hover .event-card__cta {
+        background-color: var(--background);
+      }
+
+      /* The clock before the time (the place brings its own icon). */
+      .event-card__when::before {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+        background-color: currentColor;
+        content: "";
+        mask: url("../icons/phosphor/clock.svg") center / contain no-repeat;
+      }
+
+      [data-event-countdown]:not(:empty)::before {
+        content: " · ";
+        white-space: pre;
+      }
+    }
+  }
+
+  /* ---- Sidebar (A): the agenda in one white panel. ---- */
+  html[data-layout-style="sidebar"] {
+    .region-content:has(.events-tabs) {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-3xl);
+      background-color: var(--card);
+
+      > .block-page-title-block {
+        padding: calc(var(--spacing) * 6) calc(var(--spacing) * 5) 0;
+      }
+
+      .view:has(> .events-tabs) > .events-intro {
+        padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 5) 0;
+      }
+
+      .view:has(> .events-tabs) > .events-tabs {
+        padding: calc(var(--spacing) * 5) calc(var(--spacing) * 5) calc(var(--spacing) * 6);
+      }
+
+      .events-calendar {
+        border: 0;
+        border-top: 1px solid var(--border);
+        border-radius: 0;
+      }
+
+      .view-empty {
+        border-top: 1px solid var(--border);
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    .events-group--month {
+      display: flex;
+      justify-content: space-between;
+      gap: calc(var(--spacing) * 4);
+      border-top: 1px solid var(--border);
+      background-color: color-mix(in srgb, var(--background) 40%, var(--card));
+      padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5) calc(var(--spacing) * 3);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+    }
+
+    .view-events-listing {
+      .event-card {
+        grid-template-columns: 3rem minmax(0, 1fr);
+        grid-template-areas:
+          "badge title"
+          "badge when"
+          "badge place";
+        column-gap: calc(var(--spacing) * 4);
+        row-gap: calc(var(--spacing) * 1);
+        border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+        border-radius: 0;
+        background-color: transparent;
+        padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
+      }
+
+      .event-card:hover {
+        background-color: color-mix(in srgb, var(--background) 45%, transparent);
+      }
+
+      .event-card__badge {
+        width: auto;
+        align-self: center;
+        background-color: transparent;
+        padding: 0;
+        color: var(--foreground);
+      }
+
+      .event-card__month,
+      .event-card__when > :first-child,
+      .event-card__media,
+      .event-card__placeholder,
+      .event-card__cta {
+        display: none;
+      }
+
+      .event-card__day {
+        font-size: var(--text-3xl);
+        font-weight: 600;
+      }
+
+      .event-card__weekday {
+        display: block;
+        margin-top: calc(var(--spacing) * 1);
+        font-size: var(--text-sm);
+        color: var(--muted-foreground);
+      }
+    }
+
+    /* The next event carries a chip beside its title. */
+    .view-display-id-page_upcoming .view-content > article:first-of-type .event-card__next {
+      display: inline-flex;
+      margin-inline-start: calc(var(--spacing) * 2);
+      border-radius: 9999px;
+      background-color: var(--accent);
+      padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2.5);
+      vertical-align: middle;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+      color: var(--primary-ink);
+    }
+  }
+
+  @variant md {
+    html[data-layout-style="sidebar"] {
+      .region-content:has(.events-tabs) {
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        > .block-page-title-block {
+          grid-column: 1;
+          grid-row: 1;
+          padding: calc(var(--spacing) * 7.5) calc(var(--spacing) * 8.5) 0;
+        }
+
+        .view:has(> .events-tabs) > .events-intro {
+          grid-column: 1;
+          grid-row: 2;
+          padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 8.5) calc(var(--spacing) * 7.5);
+        }
+
+        .view:has(> .events-tabs) > .events-tabs {
+          grid-column: 2;
+          grid-row: 1 / 3;
+          align-self: center;
+          padding: 0 calc(var(--spacing) * 8.5) 0 0;
+        }
+      }
+
+      .events-group--month {
+        padding-inline: calc(var(--spacing) * 8.5);
+      }
+
+      .view-events-listing {
+        .event-card {
+          grid-template-columns: 4rem 7rem max-content minmax(0, 1fr) auto;
+          grid-template-areas:
+            "badge thumb title title cta"
+            "badge thumb when place cta";
+          column-gap: calc(var(--spacing) * 6);
+          row-gap: calc(var(--spacing) * 1.5);
+          padding: calc(var(--spacing) * 4.5) calc(var(--spacing) * 8.5);
+        }
+
+        .event-card__title {
+          align-self: end;
+        }
+
+        .event-card__when,
+        .event-card__meta > p {
+          align-self: start;
+        }
+
+        .event-card__media {
+          display: block;
+        }
+
+        .event-card__placeholder {
+          display: flex;
+        }
+
+        .event-card__media,
+        .event-card__placeholder {
+          height: 5rem;
+          border-radius: var(--radius-xl);
+        }
+
+        .event-card__cta {
+          display: inline-flex;
+        }
+      }
+    }
+  }
+
+  /* ---- Floating (B) and compact (C): the page hero, a photo over a
+     white bar with the title, the line and the switcher. ---- */
+  html:is([data-layout-style="floating"], [data-layout-style="compact"]) {
+    .region-content:has(.events-tabs) {
+      /* The white card behind the hero, and the photo on its top. */
+      &::after {
+        z-index: 0;
+        grid-column: 1 / -1;
+        grid-row: 1 / 5;
+        border-radius: var(--radius-3xl);
+        background-color: var(--card);
+        content: "";
+      }
+
+      &::before {
+        z-index: 1;
+        grid-column: 1 / -1;
+        grid-row: 1;
+        height: 13rem;
+        border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+        background: url("../images/look-preview/hero-compact.jpg") center 38% / cover;
+        content: "";
+      }
+
+      > .block-page-title-block {
+        z-index: 1;
+        grid-row: 2;
+        padding: calc(var(--spacing) * 6) calc(var(--spacing) * 5) 0;
+      }
+
+      .view:has(> .events-tabs) > .events-intro {
+        z-index: 1;
+        grid-row: 3;
+        padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 5) 0;
+      }
+
+      .view:has(> .events-tabs) > .events-tabs {
+        z-index: 1;
+        grid-row: 4;
+        padding: calc(var(--spacing) * 5) calc(var(--spacing) * 5) calc(var(--spacing) * 6);
+      }
+
+      .view:has(> .events-tabs) > :is(.view-content, .view-empty, .events-calendar) {
+        margin-top: calc(var(--spacing) * 6);
+      }
+    }
+  }
+
+  /* The hero's edge: a hairline in compact, the soft shadow in floating. */
+  html[data-layout-style="compact"] .region-content:has(.events-tabs)::after {
+    border: 1px solid var(--border);
+  }
+
+  html[data-layout-style="floating"] .region-content:has(.events-tabs)::after {
+    box-shadow: var(--float-shadow);
+  }
+
+  /* ---- Compact (C): a grid of cards under the hero. ---- */
+  html[data-layout-style="compact"] {
+    .view-events-listing {
+      .view-content {
+        display: grid;
+        /* 17rem: four in a row on a desktop, three or two below. */
+        grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+        gap: calc(var(--spacing) * 5);
+      }
+
+      /* A hairline card, like the look's other cards; it lifts on hover. */
+      .event-card {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto 1fr auto;
+        grid-template-areas:
+          "thumb"
+          "title"
+          "when"
+          "place"
+          "cta";
+        align-items: start;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-2xl);
+      }
+
+      .event-card:hover {
+        box-shadow: var(--shadow-lg);
+      }
+
+      .event-card__media,
+      .event-card__placeholder {
+        aspect-ratio: 16 / 9;
+        border-radius: 0;
+      }
+
+      /* Without a photo: a cover in the brand tint, clearly darker than the
+         page, with a large icon. */
+      .event-card__placeholder {
+        background-color: var(--accent);
+      }
+
+      .event-card__placeholder svg {
+        width: 3rem;
+        height: 3rem;
+        opacity: 0.7;
+      }
+
+      /* The date: a white chip on the photo's corner. */
+      .event-card__badge {
+        z-index: 1;
+        grid-area: thumb;
+        width: calc(var(--spacing) * 14);
+        align-self: start;
+        justify-self: start;
+        margin: calc(var(--spacing) * 4);
+        border-radius: var(--radius-xl);
+        background-color: var(--card);
+        padding: calc(var(--spacing) * 2) 0;
+        box-shadow: var(--shadow-sm);
+        color: var(--foreground);
+      }
+
+      .event-card__month {
+        font-size: 0.6875rem;
+        letter-spacing: 0.08em;
+        color: var(--primary-ink);
+      }
+
+      .event-card__day {
+        font-size: var(--text-xl);
+        font-weight: 600;
+      }
+
+      .event-card__title {
+        padding: calc(var(--spacing) * 4.5) calc(var(--spacing) * 5) 0;
+        font-size: var(--text-base);
+      }
+
+      .event-card__when {
+        padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5) 0;
+
+        span + span {
+          margin-inline-start: calc(var(--spacing) * -1.5);
+        }
+
+        span + span::before {
+          content: ", ";
+        }
+      }
+
+      .event-card__meta > p {
+        padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 5) 0;
+      }
+
+      .event-card__cta {
+        display: flex;
+        align-self: end;
+        justify-content: space-between;
+        margin-top: calc(var(--spacing) * 4);
+        border: 0;
+        border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+        border-radius: 0;
+        padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 5);
+      }
+    }
+
+    /* The last tile leads to the calendar. */
+    .events-more {
+      display: flex;
+      min-height: 16rem;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--spacing) * 2);
+      border: 1.5px dashed color-mix(in srgb, var(--primary) 35%, var(--border));
+      border-radius: var(--radius-2xl);
+      background-color: var(--card);
+      padding: calc(var(--spacing) * 8);
+      text-align: center;
+      color: var(--foreground);
+      text-decoration: none;
+
+      > svg {
+        color: var(--primary-ink);
+      }
+    }
+
+    .events-more__title {
+      margin-top: calc(var(--spacing) * 1);
+      font-size: var(--text-lg);
+      font-weight: 600;
+    }
+
+    .events-more__text {
+      font-size: var(--text-sm);
+      color: var(--muted-foreground);
+    }
+
+    .events-more__cta {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      margin-top: calc(var(--spacing) * 2);
+      border-radius: 9999px;
+      background-color: var(--accent);
+      padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--primary-ink);
+    }
+
+    .events-more:hover .events-more__cta {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+  }
+
+  @variant md {
+    html:is([data-layout-style="floating"], [data-layout-style="compact"]) .region-content:has(.events-tabs) {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      &::after {
+        grid-row: 1 / 4;
+      }
+
+      &::before {
+        height: 18.75rem;
+      }
+
+      > .block-page-title-block {
+        grid-column: 1;
+        padding: calc(var(--spacing) * 6.5) calc(var(--spacing) * 8.5) 0;
+      }
+
+      .view:has(> .events-tabs) > .events-intro {
+        grid-column: 1;
+        padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 8.5) calc(var(--spacing) * 6.5);
+      }
+
+      .view:has(> .events-tabs) > .events-tabs {
+        grid-column: 2;
+        grid-row: 2 / 4;
+        align-self: center;
+        padding: 0 calc(var(--spacing) * 8.5) 0 0;
+      }
+    }
+  }
+
+  /* ---- Floating (B): under the hero, the month beside a timeline of
+     days. ---- */
+  html[data-layout-style="floating"] {
+    /* The timeline: a line with a dot at each day. */
+    .view-events-listing {
+      .view-content {
+        --timeline-gap: calc(var(--spacing) * 6);
+        margin-inline-start: calc(var(--spacing) * 1.5);
+        border-inline-start: 2px solid color-mix(in srgb, var(--primary) 16%, var(--background));
+        padding-inline-start: var(--timeline-gap);
+      }
+
+      .events-group--day {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: calc(var(--spacing) * 3);
+        margin: calc(var(--spacing) * 7) 0 calc(var(--spacing) * 3);
+        scroll-margin-top: calc(var(--site-header-height, 4rem) + var(--spacing) * 6);
+        font-size: var(--text-lg);
+        font-weight: 600;
+
+        &:first-child {
+          margin-top: 0;
+        }
+
+        &::before {
+          position: absolute;
+          inset-inline-start: calc(-1 * var(--timeline-gap) - 7px);
+          top: 0.4em;
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background-color: var(--primary);
+          box-shadow: 0 0 0 4px var(--background);
+          content: "";
+        }
+      }
+
+      .events-group__countdown {
+        font-size: var(--text-sm);
+        font-weight: 400;
+        color: var(--muted-foreground);
+
+        &::before {
+          content: none;
+        }
+      }
+
+      .event-card {
+        grid-template-columns: 5rem minmax(0, 1fr);
+        grid-template-areas:
+          "thumb when"
+          "thumb title"
+          "thumb place";
+        column-gap: calc(var(--spacing) * 4);
+        row-gap: calc(var(--spacing) * 1);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-3xl);
+        box-shadow: var(--float-shadow);
+        /* A thin white frame around the photo. */
+        padding: calc(var(--spacing) * 1.5);
+        padding-inline-end: calc(var(--spacing) * 4);
+      }
+
+      .event-card + .event-card {
+        margin-top: calc(var(--spacing) * 3);
+      }
+
+      .event-card:hover {
+        border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+      }
+
+      .event-card__badge,
+      .event-card__when > :first-child,
+      .event-card__when::before,
+      .event-card__cta {
+        display: none;
+      }
+
+      .event-card__when {
+        align-self: end;
+        font-weight: 600;
+        color: var(--primary-ink);
+      }
+
+      .event-card__meta > p {
+        align-self: start;
+      }
+
+      /* The photo's corners follow the card's, one frame's width in. */
+      .event-card__media,
+      .event-card__placeholder {
+        height: 5.5rem;
+        border-radius: calc(var(--radius-3xl) - var(--spacing) * 1.5);
+      }
+    }
+  }
+
+  @variant md {
+    html[data-layout-style="floating"] .view-events-listing {
+      .view-content {
+        --timeline-gap: calc(var(--spacing) * 7.5);
+        margin-inline-start: calc(var(--spacing) * 2);
+      }
+
+      .event-card {
+        grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+        grid-template-areas:
+          "thumb when cta"
+          "thumb title cta"
+          "thumb place cta";
+        column-gap: calc(var(--spacing) * 6);
+        row-gap: calc(var(--spacing) * 1.5);
+        padding: calc(var(--spacing) * 2) calc(var(--spacing) * 6.5) calc(var(--spacing) * 2) calc(var(--spacing) * 2);
+      }
+
+      .event-card__title {
+        font-size: var(--text-xl);
+      }
+
+      .event-card__media,
+      .event-card__placeholder {
+        height: 7rem;
+        border-radius: calc(var(--radius-3xl) - var(--spacing) * 2);
+      }
+
+      .event-card__cta {
+        display: inline-flex;
+      }
+    }
+  }
+
+  /* From lg the month overview is a card beside the timeline. It stays in
+     place under the floating bar while the events scroll past. The hero
+     spans both columns; its switcher sits at the end of the title's rows. */
+  @variant lg {
+    html[data-layout-style="floating"] .region-content:has(.events-tabs) {
+      grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+      column-gap: calc(var(--spacing) * 8);
+
+      > .block-page-title-block,
+      .view:has(> .events-tabs) > .events-intro {
+        grid-column: 1 / -1;
+      }
+
+      .view:has(> .events-tabs) > .events-tabs {
+        grid-column: 1 / -1;
+        justify-self: end;
+      }
+
+      .view:has(> .events-tabs) > :is(.view-content, .view-empty, .pager) {
+        grid-column: 2;
+      }
+
+      .view:has(> .events-tabs) > :is(.view-content, .view-empty) {
+        grid-row: 4;
+      }
+
+      .view:has(> .events-tabs) > .events-minical {
+        position: sticky;
+        top: calc(var(--site-header-height, 3.75rem) + var(--spacing) * 10);
+        display: block;
+        grid-column: 1;
+        grid-row: 4;
+        align-self: start;
+        margin-top: calc(var(--spacing) * 6);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-3xl);
+        background-color: var(--card);
+        box-shadow: var(--float-shadow);
+        padding: calc(var(--spacing) * 6);
+      }
+    }
+  }
+
+  /* The month overview (lib/events-listing.js), shown by floating from lg. */
+  html[data-layout-style="floating"] {
+    .events-minical__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--spacing) * 3);
+      margin-bottom: calc(var(--spacing) * 3.5);
+    }
+
+    .events-minical__title {
+      margin: 0;
+      font-size: var(--text-lg);
+      font-weight: 600;
+    }
+
+    .events-minical__nav {
+      display: flex;
+      gap: calc(var(--spacing) * 1.5);
+    }
+
+    .events-minical__button {
+      display: inline-flex;
+      width: 2.25rem;
+      height: 2.25rem;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      background-color: var(--card);
+      color: var(--primary-ink);
+      cursor: pointer;
+
+      &:hover {
+        background-color: var(--background);
+      }
+
+      &::before {
+        width: 1rem;
+        height: 1rem;
+        background-color: currentColor;
+        content: "";
+        mask: url("../icons/phosphor/caret-left.svg") center / contain no-repeat;
+      }
+    }
+
+    .events-minical__button--next::before {
+      mask-image: url("../icons/phosphor/caret-right.svg");
+    }
+
+    .events-minical__grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      row-gap: calc(var(--spacing) * 1);
+      text-align: center;
+      font-size: var(--text-sm);
+    }
+
+    .events-minical__weekday {
+      padding-bottom: calc(var(--spacing) * 1.5);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+    }
+
+    .events-minical__day {
+      position: relative;
+      display: flex;
+      width: 2.25rem;
+      height: 2.25rem;
+      align-items: center;
+      justify-content: center;
+      margin-inline: auto;
+      border-radius: 50%;
+      color: var(--foreground);
+      text-decoration: none;
+
+      &.is-outside {
+        color: color-mix(in srgb, var(--muted-foreground) 50%, transparent);
+      }
+
+      &.is-today {
+        box-shadow: inset 0 0 0 1.5px var(--primary);
+      }
+
+      &.has-events {
+        font-weight: 600;
+
+        &::after {
+          position: absolute;
+          bottom: 3px;
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background-color: var(--primary);
+          content: "";
+        }
+
+        &:hover {
+          background-color: var(--accent);
+        }
+      }
+
+      &.is-next {
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+
+        &::after {
+          background-color: var(--primary-foreground);
+        }
+
+        &:hover {
+          background-color: var(--primary-ink);
+        }
+      }
+    }
+
+    .events-minical__legend {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      margin: calc(var(--spacing) * 4) 0 0;
+      font-size: var(--text-xs);
+      color: var(--muted-foreground);
+
+      &::before {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: var(--primary);
+        content: "";
+      }
+    }
+  }
+
+  /*
+   * Events calendar in the new looks: a calm month. The month name on the
+   * left, previous / next as pill buttons on the right; light grid lines,
+   * the day number top left, days of other months faded, weekends tinted;
+   * events as small chips with a blue edge (the title, then the time and
+   * place on one line).
+   */
+  html[data-layout-style]:not([data-layout-style="classic"]) .events-calendar {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    box-shadow: none;
+    padding: calc(var(--spacing) * 6);
+
+    .calendar-view-pager {
+      gap: calc(var(--spacing) * 2);
+      margin-bottom: calc(var(--spacing) * 6);
+    }
+
+    .calendar-view-pager__current {
+      order: -1;
+      flex: 1;
+      text-align: start;
+      font-size: var(--text-2xl);
+      font-weight: 600;
+    }
+
+    :is(.calendar-view-pager__previous, .calendar-view-pager__next) {
+      flex: none;
+    }
+
+    .calendar-view-pager .button {
+      min-height: calc(var(--spacing) * 10);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      background-color: var(--card);
+      padding-inline: calc(var(--spacing) * 4);
+      font-size: var(--text-sm);
+
+      &:hover {
+        background-color: var(--background);
+      }
+    }
+
+    .calendar-table th {
+      padding: 0 calc(var(--spacing) * 3) calc(var(--spacing) * 3);
+      text-align: start;
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+    }
+
+    .calendar-table td {
+      height: 8rem;
+      border-color: color-mix(in srgb, var(--border) 70%, transparent);
+    }
+
+    .calendar-table td:is(.previous-month, .next-month) {
+      background-color: transparent;
+    }
+
+    .calendar-table td:is(.previous-month, .next-month) .calendar-view-day__number {
+      opacity: 0.4;
+    }
+
+    .calendar-table td:is(.saturday, .sunday):not(.previous-month, .next-month) {
+      background-color: color-mix(in srgb, var(--background) 55%, transparent);
+    }
+
+    .calendar-view-day {
+      gap: calc(var(--spacing) * 1.5);
+      padding: calc(var(--spacing) * 2);
+    }
+
+    .calendar-view-day__number {
+      align-self: flex-start;
+      font-weight: 500;
+    }
+
+    .calendar-view-day__row {
+      border-radius: var(--radius-md);
+      background-color: color-mix(in srgb, var(--accent) 60%, transparent);
+      box-shadow: inset 3px 0 0 var(--primary);
+      padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2) calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+
+      a {
+        display: block;
+        overflow: hidden;
+        color: var(--primary-ink);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .views-field-nothing {
+        overflow: hidden;
+        color: var(--muted-foreground);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .calendar-agenda__day .calendar-view-day__row :is(a, .views-field-nothing) {
+      white-space: normal;
+    }
+  }
+
+  /*
+   * Floating (B): everything floats like its bar. The cards (side blocks,
+   * the News panel, the hero) trade their hairline border for a soft
+   * shadow and rounder corners; card titles stand without a rule under
+   * them, a step larger; buttons are pills.
+   */
+  html[data-layout-style="floating"]:not([data-layout-style="classic"]) {
+    --float-shadow: 0 12px 32px -12px hsl(222 55% 12% / 0.14), 0 2px 6px -2px hsl(222 55% 12% / 0.05);
+
+    :is(.region-sidebar-first, .region-sidebar-second) > .block,
+    .path-frontpage .region-content .view-news,
+    .events-calendar {
+      border-color: transparent;
+      border-radius: var(--radius-3xl);
+      box-shadow: var(--float-shadow);
+    }
+
+    :is(.region-sidebar-first, .region-sidebar-second) .block__title {
+      border-bottom: 0;
+      padding-top: calc(var(--spacing) * 5);
+      padding-bottom: calc(var(--spacing) * 1);
+      font-size: var(--text-lg);
+    }
+
+    .path-frontpage .region-content .view-news .oi-news-view__header {
+      border-bottom: 0;
+      padding-top: calc(var(--spacing) * 3);
+    }
+
+    .path-frontpage .region-content .view-news .oi-news-view__header h2 {
+      font-size: var(--text-lg);
+    }
+
+    .featured-top .banner {
+      box-shadow: var(--float-shadow);
+    }
+
+    :is(.more-link .button, .view-bookmarks a.btn, .banner__cta) {
+      border-radius: 9999px;
+    }
+  }
+}

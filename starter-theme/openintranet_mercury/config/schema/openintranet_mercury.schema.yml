@@ -21,3 +21,13 @@ openintranet_mercury.settings:
           # \z: $ would also accept a trailing newline.
           pattern: '/^#[0-9a-f]{6}\z/'
           message: 'The custom colour must be a #rrggbb hex colour.'
+    layout_style:
+      type: string
+      label: 'Look'
+      constraints:
+        # Keep in sync with ThemeHooks::LAYOUT_STYLES and src/areas/header.css.
+        Choice:
+          - classic
+          - sidebar
+          - floating
+          - compact

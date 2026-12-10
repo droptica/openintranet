@@ -11,6 +11,7 @@
 
 /* Open Intranet areas (one file per port area). */
 @import "./areas/shell.css";
+@import "./areas/header.css";
 @import "./areas/content.css";
 @import "./areas/people.css";
 @import "./areas/knowledge.css";

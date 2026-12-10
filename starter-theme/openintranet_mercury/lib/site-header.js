@@ -15,7 +15,18 @@ import { ComponentType, ComponentInstance } from "./component.js";
 
 class SiteHeader extends ComponentInstance {
   init() {
+    rememberLookPreview();
+    showToday();
     this.toggle = this.el.querySelector("[data-site-nav-toggle]");
+    // The sidebar look's fold button; its state is kept per browser.
+    this.collapse = this.el.querySelector("[data-sidebar-collapse]");
+    if (this.collapse) {
+      this.setCollapsed(readCollapsed(), false);
+      // Animate the fold only once the page stands (src/areas/header.css).
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => document.documentElement.setAttribute("data-sidebar-animate", "")));
+      this.onCollapse = () => this.setCollapsed(this.collapse.getAttribute("aria-pressed") !== "true", true);
+      this.collapse.addEventListener("click", this.onCollapse);
+    }
     this.panel = this.el.querySelector("[data-site-nav]");
     // Desktop navigation = the "Menu" toggle is hidden. The CSS decides by
     // the header width (container query), so the Navigation sidebar counts.
@@ -27,6 +38,13 @@ class SiteHeader extends ComponentInstance {
     this.onToggle = () => this.setOpen(this.toggle.getAttribute("aria-expanded") !== "true");
     this.onDisclosureClick = (event) => {
       const button = event.currentTarget;
+      // A folded accordion shows icons only: opening a section unfolds it.
+      // (Sections that open as cards next to the sidebar open in place.)
+      if (button.dataset.disclosure === "menu" && this.isCollapsed() && this.isAccordion()) {
+        this.setCollapsed(false, true);
+        this.setDisclosure(button, true);
+        return;
+      }
       this.setDisclosure(button, button.getAttribute("aria-expanded") !== "true");
     };
     this.onKeydown = (event) => this.handleEscape(event);
@@ -54,6 +72,7 @@ class SiteHeader extends ComponentInstance {
       if (desktop && this.toggle && this.panel) {
         this.setOpen(false);
       }
+      this.openActiveTrail();
     };
 
     if (this.toggle && this.panel) {
@@ -74,6 +93,53 @@ class SiteHeader extends ComponentInstance {
       }
     });
     this.resizeObserver.observe(this.el);
+    this.openActiveTrail();
+  }
+
+  /**
+   * The sidebar look shows the main menu as an accordion on desktop too: its
+   * panels stay open until toggled. src/areas/header.css says so with
+   * --site-nav-accordion: 1 on the header.
+   */
+  isAccordion() {
+    return window.getComputedStyle(this.el).getPropertyValue("--site-nav-accordion").trim() === "1";
+  }
+
+  /**
+   * Folded = the sidebar look shows icons only (src/areas/header.css reads
+   * data-sidebar-collapsed on <html> and says the sidebar can fold with
+   * --site-nav-fold: 1).
+   */
+  isCollapsed() {
+    return (
+      window.getComputedStyle(this.el).getPropertyValue("--site-nav-fold").trim() === "1" &&
+      document.documentElement.hasAttribute("data-sidebar-collapsed")
+    );
+  }
+
+  setCollapsed(collapsed, remember) {
+    this.collapse.setAttribute("aria-pressed", collapsed ? "true" : "false");
+    document.documentElement.toggleAttribute("data-sidebar-collapsed", collapsed);
+    if (remember) {
+      try {
+        window.localStorage.setItem(COLLAPSED_KEY, collapsed ? "1" : "0");
+      } catch {
+        // Storage may be unavailable (privacy mode): the fold still works.
+      }
+    }
+  }
+
+  /**
+   * In an accordion the section of the current page starts open.
+   */
+  openActiveTrail() {
+    if (!this.isAccordion()) {
+      return;
+    }
+    this.disclosures
+      .filter((button) => button.dataset.disclosure === "menu")
+      .filter((button) => this.scopeOf(button).querySelector('[aria-current="true"], [aria-current="page"]'))
+      .forEach((button) => this.setDisclosure(button, true));
   }
 
   isDesktop() {
@@ -104,7 +170,7 @@ class SiteHeader extends ComponentInstance {
    * on desktop (in the mobile panel they are an accordion).
    */
   closesOnLeave(button) {
-    return button.dataset.disclosure !== "menu" || this.isDesktop();
+    return button.dataset.disclosure !== "menu" || (this.isDesktop() && !this.isAccordion());
   }
 
   openDisclosures() {
@@ -113,8 +179,11 @@ class SiteHeader extends ComponentInstance {
 
   setDisclosure(button, open) {
     if (open) {
-      // One panel at a time.
-      this.openDisclosures().forEach((other) => other !== button && this.setDisclosure(other, false));
+      // One panel at a time; an accordion keeps its open sections.
+      const keepMenus = this.isAccordion();
+      this.openDisclosures()
+        .filter((other) => other !== button && !(keepMenus && other.dataset.disclosure === "menu"))
+        .forEach((other) => this.setDisclosure(other, false));
     }
     button.setAttribute("aria-expanded", open ? "true" : "false");
     document.getElementById(button.getAttribute("aria-controls"))?.toggleAttribute("data-open", open);
@@ -152,12 +221,58 @@ class SiteHeader extends ComponentInstance {
 
   remove() {
     this.toggle?.removeEventListener("click", this.onToggle);
+    this.collapse?.removeEventListener("click", this.onCollapse);
     this.disclosures.forEach((button) => button.removeEventListener("click", this.onDisclosureClick));
     this.el.removeEventListener("keydown", this.onKeydown);
     this.el.removeEventListener("focusout", this.onFocusOut);
     document.removeEventListener("click", this.onDocumentClick);
     this.resizeObserver.disconnect();
   }
+}
+
+const COLLAPSED_KEY = "openintranetMercury.sidebarCollapsed";
+
+function readCollapsed() {
+  try {
+    return window.localStorage.getItem(COLLAPSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The date beside the front page welcome line, in the page's language. Set
+ * here rather than on the server, so a cached page still shows today.
+ */
+function showToday() {
+  const targets = document.querySelectorAll("[data-today]");
+  if (!targets.length) {
+    return;
+  }
+  const options = { weekday: "long", day: "numeric", month: "long" };
+  let format;
+  try {
+    format = new Intl.DateTimeFormat(document.documentElement.lang || undefined, options);
+  } catch {
+    format = new Intl.DateTimeFormat(undefined, options);
+  }
+  const today = format.format(new Date());
+  targets.forEach((target) => {
+    target.textContent = today;
+  });
+}
+
+/**
+ * ?look=<style> previews a look (ThemeHooks::layoutStyle()). For signed-in
+ * users the server also reads this cookie, so the preview stays while they
+ * browse; ?look=reset forgets it. The server ignores unknown values.
+ */
+function rememberLookPreview() {
+  const look = new URLSearchParams(window.location.search).get("look");
+  if (!look || !/^[a-z]+$/.test(look)) {
+    return;
+  }
+  document.cookie = look === "reset" ? "oi_look=; path=/; max-age=0; SameSite=Lax" : `oi_look=${look}; path=/; max-age=2592000; SameSite=Lax`;
 }
 
 new ComponentType(SiteHeader, "openintranetMercurySiteHeader", "[data-site-header]");

@@ -19,7 +19,7 @@
     <div class="account-menu relative" data-disclosure-scope>
       <button
         type="button"
-        class="account-menu__toggle inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 font-medium text-foreground hover:bg-muted"
+        class="account-menu__toggle inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 font-medium"
         aria-expanded="false"
         aria-controls="{{ panel_id }}"
         data-disclosure="dropdown"
@@ -29,6 +29,12 @@
         {{ icon('phosphor', 'caret-down', {size: 16}) }}
       </button>
       <div id="{{ panel_id }}" class="header-dropdown account-menu__panel" data-disclosure-panel>
+        {# Repeats the button's name and picture, so hidden from assistive
+           technology. Shown by the modern look only (src/areas/header.css). #}
+        <div class="account-menu__identity" aria-hidden="true">
+          {{ include('openintranet_mercury:avatar', avatar_props|merge({size: 'medium'}), with_context: false) }}
+          <span class="account-menu__identity-name">{{ current_user_display_name }}</span>
+        </div>
         {{ content }}
       </div>
     </div>

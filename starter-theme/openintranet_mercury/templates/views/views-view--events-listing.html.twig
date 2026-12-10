@@ -3,6 +3,8 @@
  * @file
  * Events listing (upcoming / archived): view switcher, then the event cards.
  *
+ * data-events-listing tells lib/events-listing.js which listing this is.
+ *
  * @see template_preprocess_views_view()
  */
 #}
@@ -13,7 +15,8 @@
   'view-display-id-' ~ display_id,
   dom_id ? 'js-view-dom-id-' ~ dom_id,
 ] %}
-<div {{ attributes.addClass(classes) }}>
+{{ attach_library('openintranet_mercury/events-listing') }}
+<div {{ attributes.addClass(classes).setAttribute('data-events-listing', display_id == 'page_archived' ? 'archived' : 'upcoming') }}>
   {{ title_prefix }}
   {{ title_suffix }}
   {{ include('@openintranet_mercury/includes/events-tabs.html.twig', {active_tab: display_id == 'page_archived' ? 'archived' : 'upcoming'}, with_context: false) }}

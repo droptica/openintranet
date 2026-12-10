@@ -14,6 +14,12 @@ props:
       description: Banner title.
       examples:
         - "New Office Opening - A Fresh Space for Collaboration"
+    eyebrow:
+      type: string
+      title: Label
+      description: Optional short label above the heading, such as "News". The theme's looks decide whether it shows.
+      examples:
+        - "News"
     heading_level:
       type: string
       title: Heading level

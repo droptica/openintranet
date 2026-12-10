@@ -12,6 +12,7 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Controller\TitleResolverInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Extension\ThemeExtensionList;
+use Drupal\Core\Extension\ThemeSettingsProvider;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Render\Markup;
@@ -49,6 +50,31 @@ final class ThemeHooks {
 
   public const DEFAULT_COLOR_SCHEME = 'openintranet';
 
+  /**
+   * The looks a site can pick.
+   *
+   * "classic" (calm, two-row header), "sidebar" (app-like, the navigation
+   * in a left sidebar), "floating" (one floating bar) and "compact" (one
+   * white bar). Printed as data-layout-style on <html>; the CSS per look
+   * lives in src/areas/header.css. Keep in sync with the config schema
+   * Choice.
+   */
+  public const LAYOUT_STYLES = ['classic', 'sidebar', 'floating', 'compact'];
+
+  public const DEFAULT_LAYOUT_STYLE = 'classic';
+
+  /**
+   * Query argument that previews a look without saving it (?look=sidebar).
+   */
+  public const LAYOUT_STYLE_QUERY = 'look';
+
+  /**
+   * Cookie that keeps a previewed look while a signed-in user browses.
+   *
+   * Set by lib/site-header.js from ?look=; ?look=reset removes it.
+   */
+  public const LAYOUT_STYLE_COOKIE = 'oi_look';
+
   public function __construct(
     protected RequestStack $requestStack,
     protected ThemeExtensionList $themeList,
@@ -59,6 +85,7 @@ final class ThemeHooks {
     protected ConfigFactoryInterface $configFactory,
     protected TitleResolverInterface $titleResolver,
     protected AccountProxyInterface $currentUser,
+    protected ThemeSettingsProvider $themeSettings,
     #[Autowire(service: 'service_container')]
     protected ContainerInterface $container,
     #[Autowire(param: 'app.root')]
@@ -116,6 +143,35 @@ final class ThemeHooks {
   }
 
   /**
+   * Returns the look to render.
+   *
+   * The ?look= preview first, then the remembered preview of a signed-in
+   * user, else the theme setting.
+   *
+   * Anonymous pages are cached by URL alone (Internal Page Cache), so only
+   * signed-in users get the cookie.
+   */
+  public function layoutStyle(CacheableMetadata $cacheability): string {
+    $config = $this->configFactory->get('openintranet_mercury.settings');
+    $cacheability->addCacheableDependency($config);
+    $cacheability->addCacheContexts(['url.query_args:' . self::LAYOUT_STYLE_QUERY, 'user.roles:authenticated']);
+    $request = $this->requestStack->getCurrentRequest();
+    $preview = $request?->query->get(self::LAYOUT_STYLE_QUERY);
+    if (is_string($preview) && in_array($preview, self::LAYOUT_STYLES, TRUE)) {
+      return $preview;
+    }
+    if ($preview !== 'reset' && $this->currentUser->isAuthenticated()) {
+      $cacheability->addCacheContexts(['cookies:' . self::LAYOUT_STYLE_COOKIE]);
+      $remembered = $request?->cookies->get(self::LAYOUT_STYLE_COOKIE);
+      if (is_string($remembered) && in_array($remembered, self::LAYOUT_STYLES, TRUE)) {
+        return $remembered;
+      }
+    }
+    $style = (string) ($config->get('layout_style') ?? self::DEFAULT_LAYOUT_STYLE);
+    return in_array($style, self::LAYOUT_STYLES, TRUE) ? $style : self::DEFAULT_LAYOUT_STYLE;
+  }
+
+  /**
    * Implements hook_form_FORM_ID_alter() for system_theme_settings.
    *
    * Scheme radios, colour picker + hex field and a live preview: changing
@@ -136,6 +192,29 @@ final class ThemeHooks {
     $custom_color = $saved_color ?: ColorTokens::PRESETS[self::DEFAULT_COLOR_SCHEME]['oi-brand-500'];
     $custom = ColorTokens::fromHex($custom_color);
     $labels = self::colorSchemeLabels();
+
+    $form['openintranet_mercury_look'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Look'),
+      '#open' => TRUE,
+      '#weight' => -11,
+    ];
+    $form['openintranet_mercury_look']['layout_style'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Look'),
+      '#description' => $this->t('Applies to the whole site for every visitor. To preview a look without saving it, add ?look=classic, ?look=sidebar, ?look=floating or ?look=compact to any address: it stays while you browse, until ?look=reset.'),
+      '#default_value' => in_array($config->get('layout_style'), self::LAYOUT_STYLES, TRUE) ? $config->get('layout_style') : self::DEFAULT_LAYOUT_STYLE,
+      '#options' => [
+        'classic' => $this->t('Classic'),
+        'sidebar' => $this->t('Sidebar'),
+        'floating' => $this->t('Floating bar'),
+        'compact' => $this->t('Compact bar'),
+      ],
+      'classic' => ['#description' => $this->t('Calm and familiar: logo, search and account in the top row, the menu in a second row.')],
+      'sidebar' => ['#description' => $this->t('App-like: the menu, search and account in a sidebar on the left; menu sections open as a card beside it. Work in progress.')],
+      'floating' => ['#description' => $this->t('Light and open: one rounded bar floats over the page; menus open as large cards. Work in progress.')],
+      'compact' => ['#description' => $this->t('Dense and focused: one white bar with everything in a single row; menus open as small cards. Work in progress.')],
+    ];
 
     $form['openintranet_mercury_colors'] = [
       '#type' => 'details',
@@ -397,6 +476,7 @@ final class ThemeHooks {
     $cacheability = new CacheableMetadata();
     $scheme = $this->colorScheme($cacheability);
     $variables['html_attributes']->setAttribute('data-color-scheme', $scheme['id']);
+    $variables['html_attributes']->setAttribute('data-layout-style', $this->layoutStyle($cacheability));
     if ($scheme['id'] === 'custom') {
       $css = ColorTokens::css(ColorTokens::fromHex($scheme['custom_color'])['tokens']);
       $variables['#attached']['html_head'][] = [
@@ -437,6 +517,40 @@ final class ThemeHooks {
       $site = $this->configFactory->get('system.site');
       $this->renderer->addCacheableDependency($variables, $site);
       $variables['front_heading'] = $site->get('name');
+    }
+
+    // The footer repeats the site logo (the new looks show it).
+    $variables['footer_logo'] = $this->themeSettings->getSetting('logo.url') ?: NULL;
+    $this->renderer->addCacheableDependency($variables, $this->configFactory->get('system.theme.global'));
+    $this->renderer->addCacheableDependency($variables, $this->configFactory->get('openintranet_mercury.settings'));
+
+    // The footer links to the help requests form, when the site has it.
+    $variables['footer_help_url'] = NULL;
+    if ($this->moduleHandler->moduleExists('webform')) {
+      $help_form = $this->container->get('entity_type.manager')->getStorage('webform')->load('help_requests');
+      if ($help_form) {
+        $access = $help_form->access('submission_page', NULL, TRUE);
+        $this->renderer->addCacheableDependency($variables, $help_form);
+        $this->renderer->addCacheableDependency($variables, $access);
+        if ($access->isAllowed()) {
+          $variables['footer_help_url'] = $help_form->toUrl()->toString();
+        }
+      }
+    }
+
+    // The new looks greet the signed-in user on the front page, by first
+    // name.
+    $variables['front_welcome'] = NULL;
+    if (!empty($variables['is_front']) && $this->currentUser->isAuthenticated()) {
+      $variables['#cache']['contexts'][] = 'user';
+      $account = $this->container->get('entity_type.manager')->getStorage('user')->load($this->currentUser->id());
+      if ($account instanceof UserInterface) {
+        $name_cacheability = new CacheableMetadata();
+        $parts = $this->userNameParts($account, $name_cacheability);
+        $variables['front_welcome'] = $parts[0] ?? (string) $account->getDisplayName();
+        $this->renderer->addCacheableDependency($variables, $account);
+        $this->renderer->addCacheableDependency($variables, $name_cacheability);
+      }
     }
 
     // The core Navigation top bar suppresses the placed local tasks block on
@@ -528,6 +642,30 @@ final class ThemeHooks {
         $this->renderer->addCacheableDependency($variables, $term);
       }
     }
+  }
+
+  /**
+   * Implements hook_preprocess_HOOK() for menu.
+   *
+   * Main menu in the new looks: a parent item is one button that only opens
+   * its panel, and a child repeating its parent's link is left out. Classic
+   * keeps the parent's link beside a caret button.
+   */
+  #[Hook('preprocess_menu')]
+  public function preprocessMenu(array &$variables): void {
+    if (($variables['menu_name'] ?? NULL) !== 'main') {
+      return;
+    }
+    $cacheability = new CacheableMetadata();
+    $new_look = $this->layoutStyle($cacheability) !== 'classic';
+    // The label and the caret were two targets side by side in one item, one
+    // leaving the page and one opening the panel. The whole item opens the
+    // panel; the panel's "Go to" link leads to the page.
+    $variables['parent_opens_panel'] = $new_look;
+    // The panel links the parent's page, so a child with the same address
+    // would be a second link to it.
+    $variables['skip_repeated_parent'] = $new_look;
+    $this->renderer->addCacheableDependency($variables, $cacheability);
   }
 
   /**

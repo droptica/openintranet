@@ -23,6 +23,17 @@ site-header:
     - core/drupal
     - core/once
 
+events-listing:
+  js:
+    lib/events-listing.js:
+      # ES modules import lib/component.js relatively, so never aggregate.
+      preprocess: false
+      attributes:
+        type: module
+  dependencies:
+    - core/drupal
+    - core/once
+
 messages:
   js:
     lib/messages.js: {}

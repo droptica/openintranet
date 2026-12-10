@@ -3,9 +3,42 @@
  * @file
  * Event cards: the rows print their own <article>, no wrapper per row.
  *
+ * Before the first event of a month and of a day comes a heading, and after
+ * the last event a tile that leads to the calendar. The new looks show the
+ * ones they use (src/areas/header.css); the classic look shows none.
+ * row.event_group and event_month_counts come from
+ * ContentHooks::eventListGroups(). The day headings are the targets of the
+ * month overview (lib/events-listing.js).
+ *
  * @see template_preprocess_views_view_unformatted()
  */
 #}
+{% set month = null %}
+{% set day = null %}
 {% for row in rows %}
+  {% set group = row.event_group %}
+  {% if group and group.month_key != month %}
+    {% set month = group.month_key %}
+    {% set count = event_month_counts[month] %}
+    <div class="events-group events-group--month">
+      <span>{{ group.month_label }}</span>
+      <span>{% trans %}1 event{% plural count %}{{ count }} events{% endtrans %}</span>
+    </div>
+  {% endif %}
+  {% if group and group.day_key != day %}
+    {% set day = group.day_key %}
+    <div class="events-group events-group--day" id="events-day-{{ day }}">
+      <span>{{ group.day_label }}</span>
+      {% if loop.first %}
+        <span class="events-group__countdown" data-event-countdown="{{ group.datetime }}"></span>
+      {% endif %}
+    </div>
+  {% endif %}
   {{- row.content -}}
 {% endfor %}
+<a class="events-more" href="{{ path('view.events_calendar.page_1') }}">
+  {{ icon('phosphor', 'calendar-blank', {size: 40}) }}
+  <span class="events-more__title">{{ 'See the whole month'|t }}</span>
+  <span class="events-more__text">{{ 'Every event in one calendar view.'|t }}</span>
+  <span class="events-more__cta">{{ 'Open calendar'|t }}{{ icon('phosphor', 'arrow-right', {size: 16}) }}</span>
+</a>

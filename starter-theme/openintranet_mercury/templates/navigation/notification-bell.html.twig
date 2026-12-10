@@ -28,6 +28,8 @@
   </button>
 
   <div id="{{ dropdown_id }}" class="notification-bell__dropdown header-dropdown">
+    {# Shown by the modern look only (src/areas/header.css). #}
+    <p class="notification-bell__heading" aria-hidden="true">{{ 'Notifications'|t }}</p>
     {% if items is not empty %}
       <ul class="notification-bell__list">
         {% for item in items %}
@@ -36,7 +38,7 @@
               {% if item.actor_avatar %}
                 <img class="notification-bell__avatar" src="{{ item.actor_avatar }}" alt="" width="32" height="32" />
               {% else %}
-                <span class="notification-bell__avatar notification-bell__avatar--empty" aria-hidden="true"></span>
+                <span class="notification-bell__avatar notification-bell__avatar--empty" aria-hidden="true">{{ item.actor_name ? item.actor_name|first|upper }}</span>
               {% endif %}
               <span class="notification-bell__text">
                 {%- if item.actor_name %}<span class="notification-bell__actor">{{ item.actor_name }}</span> {% endif -%}

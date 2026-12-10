@@ -42,14 +42,19 @@
   /* Main menu                                                          */
   /* ------------------------------------------------------------------ */
 
+  .main-menu {
+    @apply gap-1;
+  }
+
   .main-menu__toggle svg {
     @apply shrink-0 transition-transform;
   }
 
+  /* The caret turns; a menu icon inside the button (sidebar look) stays. */
   .main-menu__toggle[aria-expanded="true"] {
     @apply bg-accent text-accent-foreground;
 
-    svg {
+    > svg {
       @apply rotate-180;
     }
   }
@@ -177,8 +182,10 @@
     @apply grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-0.5 rounded-md p-2 text-sm text-foreground no-underline hover:bg-muted;
   }
 
+  /* Without a picture: the actor's initial (templates/navigation/
+     notification-bell.html.twig). */
   .notification-bell__avatar {
-    @apply row-span-2 size-8 rounded-full bg-secondary object-cover;
+    @apply row-span-2 inline-flex size-8 items-center justify-center rounded-full bg-secondary object-cover text-xs font-semibold text-secondary-foreground;
   }
 
   .notification-bell__item--unread .notification-bell__text {

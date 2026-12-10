@@ -5,7 +5,13 @@
  *
  * Desktop: a parent with a link keeps its real link plus a caret button that
  * opens a mega menu panel; a parent without a link ("Tools") is the button
- * itself. Mobile panel: the same markup, panels open as nested lists.
+ * itself. In the new looks every parent is the button itself
+ * (parent_opens_panel): its page is linked from the panel ("Go to ..."),
+ * and a child that repeats its parent's link is left out
+ * (skip_repeated_parent). Sizes, colours and the panel layout differ per look
+ * (src/areas/header.css), so they are not utilities here. Each top-level
+ * item carries an icon that only the sidebar look shows: picked by the
+ * link's path, then by its title (nav_icons below; edit them freely). Mobile panel: the same markup, panels open as nested lists.
  * Second-level items with children become labelled groups (plain text when
  * they have no link, never an empty href). Behaviour: lib/site-header.js.
  *
@@ -14,19 +20,35 @@
  * Available variables:
  * - items: A nested list of menu items (title, url, in_active_trail, below).
  * - attributes: HTML attributes for the menu.
+ * - parent_opens_panel: TRUE when a parent with a link is one button too.
+ * - skip_repeated_parent: TRUE when a child with its parent's address is
+ *   not printed. Both from ThemeHooks::preprocessMenu().
  */
 #}
 {% import _self as menus %}
 
+{# Phosphor icon names (icons/phosphor/). Unknown items get a dot. #}
+{% set nav_icons_by_path = {
+  '/': 'house',
+  '/news': 'newspaper',
+  '/events': 'calendar-blank',
+  '/employee-directory': 'users',
+  '/documents': 'folder',
+} %}
+{% set nav_icons_by_title = {
+  'knowledge base': 'book-open',
+  'about company': 'buildings',
+  'tools': 'squares-four',
+} %}
+
 {% set top_link =
   html_cva(
     base: [
-      'main-menu__link flex min-h-11 items-center gap-1 rounded-md px-3 py-2 font-medium no-underline nav-desktop:px-1.5 nav-desktop:text-sm 2xl:px-3 2xl:text-base',
-      'text-foreground hover:bg-accent hover:text-accent-foreground'
+      'main-menu__link flex min-h-11 items-center gap-1 py-2 nav-mobile:px-3 font-medium no-underline'
     ],
     variants: {
       active: {
-        yes: 'bg-secondary text-secondary-foreground',
+        yes: 'main-menu__link--active',
         no: ''
       }
     }
@@ -34,25 +56,29 @@
 %}
 
 {% if items %}
-  <ul {{ attributes.addClass('menu', 'menu--main', 'main-menu', 'm-0 flex list-none flex-col gap-1 p-0 nav-desktop:flex-row nav-desktop:flex-wrap nav-desktop:items-center') }}>
+  <ul {{ attributes.addClass('menu', 'menu--main', 'main-menu', 'm-0 flex list-none flex-col p-0 nav-desktop:flex-row nav-desktop:flex-wrap nav-desktop:items-center') }}>
     {% for item in items %}
       {% set is_active = item.in_active_trail ? 'yes' : 'no' %}
       {% set has_link = menus.has_link(item)|trim == '1' %}
+      {% set nav_path = has_link ? item.url.toString() : '' %}
+      {% set nav_icon = nav_icons_by_path[nav_path]|default(nav_icons_by_title[item.title|lower]|default('dot-outline')) %}
+      {% set item_icon %}<span class="main-menu__icon" aria-hidden="true">{{ icon('phosphor', nav_icon, {size: 20}) }}</span>{% endset %}
       <li {{ item.attributes.addClass('main-menu__item', item.below ? 'main-menu__item--parent') }}>
         {% if item.below %}
           {% set panel_id = ('main-menu-panel-' ~ loop.index)|clean_unique_id %}
           <div class="main-menu__row flex items-center">
-            {% if has_link %}
+            {% if has_link and not parent_opens_panel %}
               <a
                 href="{{ item.url }}"
                 class="{{ top_link.apply({active: is_active}, 'flex-1 nav-desktop:flex-none nav-desktop:pe-1') }}"
                 {% if item.in_active_trail %}aria-current="true"{% endif %}
               >
-                {{- item.title -}}
+                {{- item_icon -}}
+                <span class="main-menu__title">{{ item.title }}</span>
               </a>
               <button
                 type="button"
-                class="main-menu__toggle inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground hover:bg-accent nav-desktop:w-7"
+                class="main-menu__toggle inline-flex h-11 shrink-0 nav-mobile:w-11 cursor-pointer items-center justify-center"
                 aria-expanded="false"
                 aria-controls="{{ panel_id }}"
                 data-disclosure="menu"
@@ -67,16 +93,36 @@
                 aria-expanded="false"
                 aria-controls="{{ panel_id }}"
                 data-disclosure="menu"
+                {# As on the link this button stands in for. #}
+                {% if has_link and item.in_active_trail %}aria-current="true"{% endif %}
               >
-                {{- item.title -}}
+                {{- item_icon -}}
+                <span class="main-menu__title">{{ item.title }}</span>
                 {{ icon('phosphor', 'caret-down', {size: 16}) }}
               </button>
             {% endif %}
           </div>
           <div id="{{ panel_id }}" class="main-menu__panel" data-disclosure-panel>
+            {# Shown by the modern look only (src/areas/header.css). #}
+            <div class="main-menu__panel-intro">
+              <p class="main-menu__panel-title">{{ item.title }}</p>
+              {% set panel_desc = item.original_link.getDescription() %}
+              {% if panel_desc %}
+                <p class="main-menu__panel-desc">{{ panel_desc }}</p>
+              {% endif %}
+              {% if has_link %}
+                <a href="{{ item.url }}" class="main-menu__panel-link">
+                  {{- 'Go to @title'|t({'@title': item.title}) -}}
+                  <span class="main-menu__arrow" aria-hidden="true">{{ icon('phosphor', 'arrow-right', {size: 16}) }}</span>
+                </a>
+              {% endif %}
+            </div>
             <ul class="main-menu__sublist m-0 list-none p-0">
               {% for child in item.below %}
                 {% set child_has_link = menus.has_link(child)|trim == '1' %}
+                {# The same page as the parent, already linked from the bar or from "Go to": printed only when it is the panel's one entry. #}
+                {% set repeats_parent = skip_repeated_parent and has_link and child_has_link and not child.below and item.below|length > 1 and child.url.toString() == item.url.toString() %}
+                {% if not repeats_parent %}
                 <li {{ child.attributes.addClass('main-menu__subitem', child.below ? 'main-menu__subitem--group') }}>
                   {% if child.below %}
                     {% set group_id = ('main-menu-group-' ~ loop.parent.loop.index ~ '-' ~ loop.index)|clean_unique_id %}
@@ -90,6 +136,7 @@
                     {{ menus.sublink(child, child_has_link) }}
                   {% endif %}
                 </li>
+                {% endif %}
               {% endfor %}
             </ul>
           </div>
@@ -99,10 +146,11 @@
             class="{{ top_link.apply({active: is_active}) }}"
             {% if item.in_active_trail %}aria-current="true"{% endif %}
           >
-            {{- item.title -}}
+            {{- item_icon -}}
+            <span class="main-menu__title">{{ item.title }}</span>
           </a>
         {% else %}
-          <span class="{{ top_link.apply({active: 'no'}, 'main-menu__link--text') }}">{{ item.title }}</span>
+          <span class="{{ top_link.apply({active: 'no'}, 'main-menu__link--text') }}">{{- item_icon -}}<span class="main-menu__title">{{ item.title }}</span></span>
         {% endif %}
       </li>
     {% endfor %}
@@ -125,17 +173,52 @@
   {%- endif -%}
 {% endmacro %}
 
+{#
+  A second-level link: an icon (picked by title, a page icon otherwise) and
+  the menu link's description, which only the new looks show
+  (src/areas/header.css). Phosphor names from icons/phosphor/.
+#}
 {% macro sublink(item, has_link) %}
+  {% set sub_icons = {
+    'company': 'buildings',
+    'finance': 'coins',
+    'hr & recruitment': 'user-plus',
+    'marketing': 'megaphone',
+    'operations/delivery': 'gear',
+    'other': 'dots-three',
+    'sales': 'chart-line-up',
+    'strategy': 'target',
+    'about company': 'info',
+    'hr': 'users',
+    'it': 'desktop',
+    'customer support': 'headset',
+    'contracts': 'signature',
+    'policies & regulations': 'scales',
+    'compliance': 'shield-check',
+    'help requests': 'lifebuoy',
+    'employee survey': 'clipboard-text',
+    'training request': 'graduation-cap',
+    'submit news': 'newspaper',
+  } %}
+  {% set description = item.original_link.getDescription() %}
+  {% set inner %}
+    <span class="main-menu__subicon" aria-hidden="true">{{ icon('phosphor', sub_icons[item.title|lower|trim]|default('file-text'), {size: 20}) }}</span>
+    <span class="main-menu__subtext">
+      <span class="main-menu__subtitle">{{ item.title }}</span>
+      {%- if description %}<span class="main-menu__subdesc">{{ description }}</span>{% endif -%}
+    </span>
+  {% endset %}
   {% if has_link %}
     <a
       href="{{ item.url }}"
       class="main-menu__sublink{{ item.in_active_trail ? ' main-menu__sublink--active' }}"
       {% if item.in_active_trail %}aria-current="true"{% endif %}
     >
-      {{- item.title -}}
+      {{- inner -}}
+      <span class="main-menu__arrow" aria-hidden="true">{{ icon('phosphor', 'arrow-right', {size: 16}) }}</span>
     </a>
   {% else %}
-    <span class="main-menu__sublink main-menu__sublink--text">{{ item.title }}</span>
+    <span class="main-menu__sublink main-menu__sublink--text">{{ inner }}</span>
   {% endif %}
 {% endmacro %}
 

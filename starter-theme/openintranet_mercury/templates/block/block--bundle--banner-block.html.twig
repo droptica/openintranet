@@ -20,8 +20,10 @@
 <div {{ attributes.addClass(classes) }}>
   {{ title_prefix }}
   {{ title_suffix }}
+  {# The label names the banner as news; only some looks show it. #}
   {% set props = {
     heading: title ?: label,
+    eyebrow: 'News'|t,
     heading_level: 'h2',
     priority: true,
     cta_label: banner_cta.title ?? '',

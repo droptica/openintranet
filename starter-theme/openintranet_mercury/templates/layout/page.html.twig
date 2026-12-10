@@ -61,54 +61,64 @@
 
 <div class="layout-container flex min-h-screen flex-col">
   {% block header %}
-    <header class="site-header bg-header text-header-foreground shadow-sm lg:sticky lg:z-40" data-site-header>
-      <div class="site-header__bar container mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-        {% if page.top_header_logo %}
-          <div class="site-header__logo shrink-0">
-            {{ page.top_header_logo }}
-          </div>
-        {% endif %}
-
-        {#
-          top_header holds the search (Search API exposed form). top_header_form
-          is a fallback: the profile places the core search form there too, and
-          openintranet_theme never printed it, so printing both would show two
-          search boxes.
-        #}
-        {% if page.top_header or page.top_header_form %}
-          <div class="site-header__search order-last flex basis-full justify-center md:order-none md:flex-1 md:basis-auto">
-            {{ page.top_header ?: page.top_header_form }}
-          </div>
-        {% endif %}
-
-        <div class="site-header__actions ms-auto flex items-center gap-2">
-          {{ page.top_header_user_actions }}
-          {% if page.header or page.primary_menu or page.header_form or page.secondary_menu %}
-            <button
-              type="button"
-              class="site-header__toggle button button--ghost nav-desktop:hidden"
-              aria-expanded="false"
-              aria-controls="site-navigation"
-              data-site-nav-toggle
-            >
-              {{
-                include(
-                  'openintranet_mercury:icon',
-                  {
-                    icon: 'list',
-                    icon_size: 'small'
-                  },
-                  with_context: false
-                )
-              }}
-              <span>{{ 'Menu'|t }}</span>
-            </button>
+    {# Look-specific styling (classic / modern): src/areas/header.css. #}
+    <header class="site-header bg-header text-header-foreground lg:sticky lg:z-40" data-site-header>
+      <div class="site-header__top">
+        <div class="site-header__bar container mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
+          {% if page.top_header_logo %}
+            <div class="site-header__logo shrink-0">
+              {{ page.top_header_logo }}
+            </div>
           {% endif %}
+
+          {# The sidebar look folds its sidebar to icons with this button
+             (lib/site-header.js); the other looks hide it. #}
+          <button type="button" class="site-header__collapse" aria-pressed="false" data-sidebar-collapse>
+            {{ icon('phosphor', 'sidebar-simple', {size: 20}) }}
+            <span class="visually-hidden">{{ 'Collapse the menu'|t }}</span>
+          </button>
+
+          {#
+            top_header holds the search (Search API exposed form). top_header_form
+            is a fallback: the profile places the core search form there too, and
+            openintranet_theme never printed it, so printing both would show two
+            search boxes.
+          #}
+          {% if page.top_header or page.top_header_form %}
+            <div class="site-header__search order-last flex basis-full justify-center md:order-none md:flex-1 md:basis-auto">
+              {{ page.top_header ?: page.top_header_form }}
+            </div>
+          {% endif %}
+
+          <div class="site-header__actions ms-auto flex items-center gap-2">
+            {{ page.top_header_user_actions }}
+            {% if page.header or page.primary_menu or page.header_form or page.secondary_menu %}
+              <button
+                type="button"
+                class="site-header__toggle button button--ghost nav-desktop:hidden"
+                aria-expanded="false"
+                aria-controls="site-navigation"
+                data-site-nav-toggle
+              >
+                {{
+                  include(
+                    'openintranet_mercury:icon',
+                    {
+                      icon: 'list',
+                      icon_size: 'small'
+                    },
+                    with_context: false
+                  )
+                }}
+                <span>{{ 'Menu'|t }}</span>
+              </button>
+            {% endif %}
+          </div>
         </div>
       </div>
 
       {% if page.header or page.primary_menu or page.header_form or page.secondary_menu %}
-        <div id="site-navigation" class="site-nav border-t border-border" data-site-nav>
+        <div id="site-navigation" class="site-nav" data-site-nav>
           <div class="site-nav__inner container mx-auto flex flex-col gap-2 px-4 py-2 nav-desktop:flex-row nav-desktop:items-center nav-desktop:gap-4">
             {{ page.header }}
             {{ page.primary_menu }}
@@ -137,6 +147,15 @@
       <section class="page-intro" {{ intro_attributes }}>
         {% if has_front_heading %}
           <h1 id="page-intro-heading" class="visually-hidden">{{ front_heading }}</h1>
+        {% endif %}
+        {% if front_welcome %}
+          {# Shown by the sidebar and compact looks; the date is set by lib/site-header.js. #}
+          <div class="page-intro__welcome container mx-auto px-4">
+            <div class="page-intro__welcome-inner">
+              <p class="page-intro__welcome-text">{% trans %}Welcome back, <span class="page-intro__welcome-name">{{ front_welcome }}</span>{% endtrans %}</p>
+              <p class="page-intro__welcome-date" data-today></p>
+            </div>
+          </div>
         {% endif %}
         {% if page.featured_top %}
           <div class="featured-top container mx-auto mb-6 px-4">
@@ -204,8 +223,31 @@
 
   {% block footer %}
     <footer class="site-footer bg-footer text-footer-foreground">
+      {% if footer_help_url %}
+        {# A help band above the footer: the compact look shows it. #}
+        <div class="site-footer__help">
+          <div class="site-footer__help-inner container mx-auto px-4">
+            <div>
+              <p class="site-footer__help-title">{{ 'Need help with something?'|t }}</p>
+              <p class="site-footer__help-text">{{ 'IT, HR, facilities: one place for every request.'|t }}</p>
+            </div>
+            <a class="site-footer__help-link" href="{{ footer_help_url }}">{{ icon('phosphor', 'lifebuoy', {size: 18}) }}{{ 'Help & Requests'|t }}</a>
+          </div>
+        </div>
+      {% endif %}
       {% if page.footer_first or page.footer_second or page.footer_third or page.footer_fourth %}
         <div class="site-footer__columns container mx-auto grid grid-cols-1 gap-8 px-4 py-10 md:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+          {# The logo and a line about the intranet: the new looks show it. #}
+          <div class="site-footer__brand">
+            {% if footer_logo %}
+              <a href="{{ path('<front>') }}" class="site-footer__logo" rel="home"><img src="{{ footer_logo }}" alt="{{ 'Home'|t }}"></a>
+            {% endif %}
+            <p class="site-footer__tagline">{{ 'News, people, documents and tools for everyone at work, in one place.'|t }}</p>
+          </div>
+          {% if footer_help_url %}
+            {# The sidebar look's footer shows this button by the contact. #}
+            <a class="site-footer__cta" href="{{ footer_help_url }}">{{ icon('phosphor', 'lifebuoy', {size: 18}) }}{{ 'Help & Requests'|t }}</a>
+          {% endif %}
           {% if page.footer_first %}<div class="min-w-0">{{ page.footer_first }}</div>{% endif %}
           {% if page.footer_second %}<div class="min-w-0">{{ page.footer_second }}</div>{% endif %}
           {% if page.footer_third %}<div class="min-w-0">{{ page.footer_third }}</div>{% endif %}

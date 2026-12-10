@@ -6,8 +6,18 @@
  * Included by views-view--events-listing.html.twig and
  * views-view--events-calendar.html.twig with:
  * - active_tab: 'upcoming', 'archived' or 'calendar'.
+ *
+ * The line under the page title and the month overview (filled by
+ * lib/events-listing.js on the listings) are shown by the new looks only
+ * (src/areas/header.css).
  */
 #}
+{% set intros = {
+  upcoming: 'Meetups, trainings and celebrations across the company.'|t,
+  archived: 'Look back at past meetups, trainings and celebrations.'|t,
+  calendar: 'Every event at a glance, month by month.'|t,
+} %}
+<p class="events-intro">{{ intros[active_tab] }}</p>
 {% set tabs = [
   {key: 'upcoming', label: 'Upcoming'|t, route: 'view.events_listing.page_upcoming', icon: 'calendar-dots'},
   {key: 'archived', label: 'Archived'|t, route: 'view.events_listing.page_archived', icon: 'archive'},
@@ -46,3 +56,12 @@
     {% endfor %}
   </ul>
 </nav>
+{% if active_tab != 'calendar' %}
+  <div
+    class="events-minical"
+    data-events-minical
+    data-label-previous="{{ 'Previous month'|t }}"
+    data-label-next="{{ 'Next month'|t }}"
+    data-label-legend="{{ 'Days with events'|t }}"
+  ></div>
+{% endif %}

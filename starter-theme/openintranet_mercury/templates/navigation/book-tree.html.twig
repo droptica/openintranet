@@ -75,7 +75,17 @@
             }}"
             {% if item.is_active %}aria-current="page"{% endif %}
             data-book-link
-          >{{ item.title }}</a>
+          >
+            {#- One box for the text (the link is a flex row). A line may
+               break after a slash ("Operations/Delivery"): not every browser
+               breaks there, and the title broke mid-word instead. -#}
+            <span class="book-nav__label min-w-0">
+              {%- for part in item.title|split('/') -%}
+                {{- part -}}{%- if not loop.last -%}/<wbr>{%- endif -%}
+              {%- endfor -%}
+            </span>
+          {#- No stray whitespace in the link's text. -#}
+          </a>
           {% if item.below %}
             <button
               type="button"

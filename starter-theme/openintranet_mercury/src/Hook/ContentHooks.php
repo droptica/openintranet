@@ -111,6 +111,7 @@ final class ContentHooks {
     }
     if ($view->id() === 'events_listing') {
       $this->eventListEagerImage($variables);
+      $this->eventListGroups($variables, $view);
     }
     elseif ($view->id() === 'latest_user_comments') {
       $this->commentTargets($variables, $view);
@@ -153,6 +154,35 @@ final class ContentHooks {
       '#post_render' => [[RenderCallbacks::class, 'eagerFirstImage']],
       '#oi_fetchpriority' => FALSE,
     ];
+  }
+
+  /**
+   * Adds month and day group data to the rows of the events listing.
+   *
+   * The new looks print a heading where the month or the day changes
+   * (views-view-unformatted--events-listing.html.twig): row.event_group
+   * (month_key, month_label, day_key, day_label, datetime) and
+   * event_month_counts (events per month_key).
+   */
+  protected function eventListGroups(array &$variables, ViewExecutable $view): void {
+    $variables['#cache']['contexts'][] = 'timezone';
+    $variables['event_month_counts'] = [];
+    foreach (array_keys($variables['rows'] ?? []) as $index) {
+      $node = $view->result[$index]->_entity ?? NULL;
+      if (!$node instanceof NodeInterface || !$node->hasField('field_event_date') || !$node->get('field_event_date')->start_date) {
+        continue;
+      }
+      $start = $node->get('field_event_date')->start_date->getTimestamp();
+      $month_key = $this->dateFormatter->format($start, 'custom', 'Y-m');
+      $variables['rows'][$index]['event_group'] = [
+        'month_key' => $month_key,
+        'month_label' => $this->dateFormatter->format($start, 'custom', 'F Y'),
+        'day_key' => $this->dateFormatter->format($start, 'custom', 'Y-m-d'),
+        'day_label' => $this->dateFormatter->format($start, 'custom', 'l, j F'),
+        'datetime' => $this->dateFormatter->format($start, 'custom', 'c'),
+      ];
+      $variables['event_month_counts'][$month_key] = ($variables['event_month_counts'][$month_key] ?? 0) + 1;
+    }
   }
 
   /**
@@ -383,6 +413,7 @@ final class ContentHooks {
   protected function eventCard(array &$variables, NodeInterface $node): void {
     $variables['event_date'] = NULL;
     $variables['event_location'] = NULL;
+    $variables['event_place'] = NULL;
     $variables['event_image'] = NULL;
     $variables['#cache']['contexts'][] = 'timezone';
     $display = EntityViewDisplay::collectRenderDisplay($node, $variables['view_mode']);
@@ -395,11 +426,19 @@ final class ContentHooks {
 
     if ($display->getComponent('field_event_date') && $node->get('field_event_date')->start_date) {
       $start = $node->get('field_event_date')->start_date->getTimestamp();
+      $end_date = $node->get('field_event_date')->end_date;
+      $end = $end_date ? $end_date->getTimestamp() : NULL;
       $variables['event_date'] = [
         'month' => $this->dateFormatter->format($start, 'event_month'),
         'day' => $this->dateFormatter->format($start, 'event_day'),
         'time' => $this->dateFormatter->format($start, 'event_time'),
         'datetime' => $this->dateFormatter->format($start, 'custom', 'c'),
+        // The events listing of the new looks.
+        'weekday' => $this->dateFormatter->format($start, 'custom', 'l'),
+        'weekday_short' => $this->dateFormatter->format($start, 'custom', 'D'),
+        'end_time' => $end && $end !== $start && $this->dateFormatter->format($start, 'custom', 'Y-m-d') === $this->dateFormatter->format($end, 'custom', 'Y-m-d')
+          ? $this->dateFormatter->format($end, 'event_time')
+          : NULL,
       ];
     }
 
@@ -426,7 +465,10 @@ final class ContentHooks {
       $countries[$address->getCountryCode()] ?? NULL,
     ]);
     if ($place) {
-      $variables['event_location'] = $this->t('Location: @place', ['@place' => implode(', ', $place)]);
+      // The place alone: the events listing of the new looks shows it by a
+      // pin icon, without the label.
+      $variables['event_place'] = implode(', ', $place);
+      $variables['event_location'] = $this->t('Location: @place', ['@place' => $variables['event_place']]);
     }
   }
 
