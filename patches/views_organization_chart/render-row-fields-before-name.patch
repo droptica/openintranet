@@ -1,0 +1,15 @@
+diff --git a/views_organization_chart.module b/views_organization_chart.module
+--- a/views_organization_chart.module
++++ b/views_organization_chart.module
+@@ -70,6 +70,11 @@
+         }
+       }
+     }
++    // Views token replacement reads other fields' last_render, so every field
++    // renders first.
++    foreach ($view->field as $field) {
++      $field->advancedRender($row);
++    }
+     if (!empty($options["name_field"])) {
+       $nodes[$id]['name'] = $view->field[$options["name_field"]]->advancedRender($row);
+     }

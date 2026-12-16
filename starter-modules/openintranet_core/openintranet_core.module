@@ -175,6 +175,10 @@ function openintranet_core_menu_links_discovered_alter(array &$links): void {
  * Implements hook_views_data_alter().
  */
 function openintranet_core_views_data_alter(array &$data): void {
+  if (isset($data['user__field_hide_in_directory']['field_hide_in_directory_value']['filter'])) {
+    $data['user__field_hide_in_directory']['field_hide_in_directory_value']['filter']['accept null'] = TRUE;
+  }
+
   // Flag 5.x has no user -> flagging Views relationship; the report needs one.
   if (!\Drupal::hasService('flag')) {
     return;
