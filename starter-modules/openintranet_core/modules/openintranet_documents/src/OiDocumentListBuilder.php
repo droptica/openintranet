@@ -6,11 +6,64 @@ namespace Drupal\openintranet_documents;
 
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityListBuilder;
+use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Pager\PagerManagerInterface;
+use Drupal\openintranet_documents\Entity\OiDocument;
+use Drupal\openintranet_documents\Service\ViewableEntityLoader;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a list controller for the OI Document entity type.
  */
 final class OiDocumentListBuilder extends EntityListBuilder {
+
+  /**
+   * Constructs a new OiDocumentListBuilder.
+   */
+  public function __construct(
+    EntityTypeInterface $entity_type,
+    EntityStorageInterface $storage,
+    protected readonly ViewableEntityLoader $viewableEntityLoader,
+    protected readonly PagerManagerInterface $pagerManager,
+  ) {
+    parent::__construct($entity_type, $storage);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function createInstance(ContainerInterface $container, EntityTypeInterface $entity_type): self {
+    return new self(
+      $entity_type,
+      $container->get('entity_type.manager')->getStorage($entity_type->id()),
+      $container->get('openintranet_documents.viewable_entity_loader'),
+      $container->get('pager.manager'),
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function getEntityIds(): array {
+    $query = $this->getStorage()->getQuery()
+      ->accessCheck(TRUE)
+      ->sort($this->entityType->getKey(static::SORT_KEY));
+    $ids = array_keys($this->viewableEntityLoader->load(OiDocument::class, $query->execute()));
+    $page = $this->pagerManager->createPager(count($ids), $this->limit)->getCurrentPage();
+
+    return array_slice($ids, $page * $this->limit, $this->limit);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function render(): array {
+    $build = parent::render();
+    $build['#cache']['contexts'][] = 'user';
+
+    return $build;
+  }
 
   /**
    * {@inheritdoc}

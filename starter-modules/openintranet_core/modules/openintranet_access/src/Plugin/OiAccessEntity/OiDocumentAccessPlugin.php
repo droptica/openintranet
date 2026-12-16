@@ -62,17 +62,14 @@ final class OiDocumentAccessPlugin extends OiAccessEntityPluginBase {
     /** @var \Drupal\openintranet_documents\OiDocumentInterface $entity */
     $folder = $entity->getFolder();
 
-    if ($folder === NULL) {
-      return NULL;
-    }
-
-    // If folder has restrictions, check folder access.
-    if ($this->accessChecker->hasRestrictions($folder)) {
-      $folderAccess = $this->accessChecker->checkEntityAccess($folder, $account, $operation);
-      if ($folderAccess === FALSE) {
-        // No access to folder means no access to document.
-        return FALSE;
+    while ($folder !== NULL) {
+      if ($this->accessChecker->hasRestrictions($folder)) {
+        $folderAccess = $this->accessChecker->checkEntityAccess($folder, $account, $operation);
+        if ($folderAccess === FALSE) {
+          return FALSE;
+        }
       }
+      $folder = $folder->getParent();
     }
 
     // Defer to standard document access check.

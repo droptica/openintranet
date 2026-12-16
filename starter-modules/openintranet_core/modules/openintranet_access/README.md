@@ -9,7 +9,7 @@ Group-based access control module for Open Intranet Drupal distribution.
 - **Entity Access Control**: Restrict access to content (nodes, documents, folders) by groups or individual users
 - **Access Inheritance**: 
   - Users in child groups can access content restricted to parent groups
-  - Documents can inherit access restrictions from their parent folders
+  - Folders and documents inherit restrictions from every folder above them (documents only while "Documents inherit folder access" is enabled)
 - **Plugin System**: Extensible architecture for supporting additional entity types
 
 ## Installation
@@ -196,6 +196,7 @@ The module includes PHPUnit kernel tests covering:
 - **OiAccessManagerTest**: Set/add/remove access groups and users
 - **OiGroupHierarchyTest**: Children, descendants, ancestors
 - **OiNodeGrantsTest**: Node grants for published, unpublished and restricted translations
+- **OiDocumentListAccessTest**: Nested folder inheritance; restricted documents and folders hidden from lists, search, counts, autocomplete and admin lists; adding into a restricted folder
 
 ### Running Tests
 
