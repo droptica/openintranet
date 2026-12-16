@@ -70,6 +70,7 @@ entity.oi_folder.add_form_in_folder:
     _title: 'Add subfolder'
   requirements:
     _permission: 'create oi_folder'
+    _entity_access: 'parent.view'
   options:
     _admin_route: FALSE
     parameters:
@@ -84,6 +85,7 @@ entity.oi_folder.add_modal_in_folder:
     _title: 'Add subfolder'
   requirements:
     _permission: 'create oi_folder'
+    _entity_access: 'parent.view'
   options:
     _admin_route: FALSE
     parameters:
@@ -163,6 +165,7 @@ entity.oi_document.add_form_in_folder:
     _title: 'Upload document'
   requirements:
     _permission: 'create oi_document'
+    _entity_access: 'folder.view'
   options:
     _admin_route: FALSE
     parameters:
@@ -178,6 +181,7 @@ entity.oi_document.add_modal_in_folder:
     source_type: 'local_file'
   requirements:
     _permission: 'create oi_document'
+    _entity_access: 'folder.view'
   options:
     _admin_route: FALSE
     parameters:

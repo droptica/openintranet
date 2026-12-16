@@ -63,6 +63,9 @@ final class DocumentBrowserController extends ControllerBase implements Containe
       '#attached' => [
         'library' => ['openintranet_documents/documents'],
       ],
+      '#cache' => [
+        'contexts' => ['user'],
+      ],
     ];
   }
 

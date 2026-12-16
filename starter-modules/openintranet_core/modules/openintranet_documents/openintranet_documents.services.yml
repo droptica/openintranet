@@ -11,14 +11,20 @@ services:
     class: Drupal\openintranet_documents\Service\OiFolderManager
     arguments:
       - '@entity_type.manager'
-      - '@database'
+      - '@openintranet_documents.viewable_entity_loader'
 
   openintranet_documents.document_manager:
     class: Drupal\openintranet_documents\Service\OiDocumentManager
     arguments:
       - '@entity_type.manager'
-      - '@file_system'
       - '@database'
+      - '@openintranet_documents.viewable_entity_loader'
+
+  openintranet_documents.viewable_entity_loader:
+    class: Drupal\openintranet_documents\Service\ViewableEntityLoader
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_type.repository'
 
   openintranet_documents.breadcrumb:
     class: Drupal\openintranet_documents\Breadcrumb\OiDocumentBreadcrumbBuilder

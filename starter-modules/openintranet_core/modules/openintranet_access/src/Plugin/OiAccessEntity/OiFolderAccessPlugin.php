@@ -56,17 +56,14 @@ final class OiFolderAccessPlugin extends OiAccessEntityPluginBase {
     /** @var \Drupal\openintranet_documents\OiFolderInterface $entity */
     $parent = $entity->getParent();
 
-    if ($parent === NULL) {
-      return NULL;
-    }
-
-    // If parent folder has restrictions, check parent access.
-    if ($this->accessChecker->hasRestrictions($parent)) {
-      $parentAccess = $this->accessChecker->checkEntityAccess($parent, $account, $operation);
-      if ($parentAccess === FALSE) {
-        // No access to parent means no access to child.
-        return FALSE;
+    while ($parent !== NULL) {
+      if ($this->accessChecker->hasRestrictions($parent)) {
+        $parentAccess = $this->accessChecker->checkEntityAccess($parent, $account, $operation);
+        if ($parentAccess === FALSE) {
+          return FALSE;
+        }
       }
+      $parent = $parent->getParent();
     }
 
     // Defer to standard folder access check.
