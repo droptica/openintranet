@@ -74,7 +74,7 @@ interface OiFolderManagerInterface {
    * @param \Drupal\openintranet_documents\OiFolderInterface[] $folders
    *   Array of folders.
    *
-   * @return array
+   * @return array<int, array{folders: int, documents: int}>
    *   Associative array keyed by folder ID with values containing:
    *   - 'folders': int - number of subfolders
    *   - 'documents': int - number of documents

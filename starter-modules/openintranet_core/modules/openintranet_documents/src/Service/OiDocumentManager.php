@@ -6,7 +6,7 @@ namespace Drupal\openintranet_documents\Service;
 
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\File\FileSystemInterface;
+use Drupal\openintranet_documents\Entity\OiDocument;
 use Drupal\openintranet_documents\OiFolderInterface;
 
 /**
@@ -19,8 +19,8 @@ final class OiDocumentManager implements OiDocumentManagerInterface {
    */
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly FileSystemInterface $fileSystem,
     private readonly Connection $database,
+    private readonly ViewableEntityLoader $viewableEntityLoader,
   ) {}
 
   /**
@@ -31,8 +31,7 @@ final class OiDocumentManager implements OiDocumentManagerInterface {
     $query = $storage->getQuery()
       ->accessCheck(TRUE)
       ->condition('status', 1)
-      ->sort('title')
-      ->range($offset, $limit);
+      ->sort('title');
 
     if ($folder === NULL) {
       $query->notExists('folder');
@@ -41,8 +40,7 @@ final class OiDocumentManager implements OiDocumentManagerInterface {
       $query->condition('folder', $folder->id());
     }
 
-    $ids = $query->execute();
-    return $ids ? $storage->loadMultiple($ids) : [];
+    return array_slice($this->viewableEntityLoader->load(OiDocument::class, $query->execute()), $offset, $limit, TRUE);
   }
 
   /**
@@ -69,7 +67,6 @@ final class OiDocumentManager implements OiDocumentManagerInterface {
       return ['results' => [], 'total' => 0];
     }
 
-    $storage = $this->entityTypeManager->getStorage('oi_document');
     $searchPattern = '%' . $searchQuery . '%';
 
     // Use database query to search including filename.
@@ -86,18 +83,10 @@ final class OiDocumentManager implements OiDocumentManagerInterface {
       ->condition('f.filename', $searchPattern, 'LIKE');
     $query->condition($orGroup);
 
-    // Get total count.
-    $countQuery = clone $query;
-    $total = (int) $countQuery->countQuery()->execute()->fetchField();
-
-    // Get paginated results.
     $query->orderBy('d.title');
-    $query->range($offset, $limit);
-    $ids = $query->execute()->fetchCol();
+    $results = $this->viewableEntityLoader->load(OiDocument::class, $query->execute()->fetchCol());
 
-    $results = $ids ? $storage->loadMultiple($ids) : [];
-
-    return ['results' => $results, 'total' => $total];
+    return ['results' => array_slice($results, $offset, $limit, TRUE), 'total' => count($results)];
   }
 
   /**

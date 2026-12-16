@@ -123,7 +123,7 @@ final class SearchController extends ControllerBase implements ContainerInjectio
         'library' => ['openintranet_documents/documents'],
       ],
       '#cache' => [
-        'contexts' => ['url.query_args:q', 'url.query_args:page'],
+        'contexts' => ['url.query_args:q', 'url.query_args:page', 'user'],
       ],
     ];
   }

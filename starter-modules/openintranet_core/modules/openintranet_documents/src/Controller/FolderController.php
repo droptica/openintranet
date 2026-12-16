@@ -59,6 +59,9 @@ final class FolderController extends ControllerBase implements ContainerInjectio
       '#attached' => [
         'library' => ['openintranet_documents/documents'],
       ],
+      '#cache' => [
+        'contexts' => ['user'],
+      ],
     ];
   }
 

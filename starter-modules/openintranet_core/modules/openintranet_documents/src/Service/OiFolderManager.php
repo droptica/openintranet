@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\openintranet_documents\Service;
 
-use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\openintranet_documents\Entity\OiDocument;
+use Drupal\openintranet_documents\Entity\OiFolder;
 use Drupal\openintranet_documents\OiFolderInterface;
 
 /**
@@ -18,7 +19,7 @@ final class OiFolderManager implements OiFolderManagerInterface {
    */
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly Connection $database,
+    private readonly ViewableEntityLoader $viewableEntityLoader,
   ) {}
 
   /**
@@ -38,8 +39,7 @@ final class OiFolderManager implements OiFolderManagerInterface {
       $query->condition('parent', $parent->id());
     }
 
-    $ids = $query->execute();
-    return $ids ? $storage->loadMultiple($ids) : [];
+    return $this->viewableEntityLoader->load(OiFolder::class, $query->execute());
   }
 
   /**
@@ -156,44 +156,33 @@ final class OiFolderManager implements OiFolderManagerInterface {
     }
 
     $folderIds = array_map(fn($folder) => (int) $folder->id(), $folders);
-    $stats = array_fill_keys($folderIds, ['folders' => 0, 'documents' => 0]);
 
-    // Count subfolders for each folder using a single query.
-    $subfolderCounts = $this->database->select('oi_folder', 'f')
-      ->fields('f', ['parent'])
-      ->condition('f.parent', $folderIds, 'IN')
-      ->condition('f.status', 1)
-      ->groupBy('f.parent')
+    $subfolderIds = $this->entityTypeManager->getStorage('oi_folder')->getQuery()
+      ->accessCheck(TRUE)
+      ->condition('parent', $folderIds, 'IN')
+      ->condition('status', 1)
       ->execute();
+    $subfolderCounts = array_count_values(array_map(
+      fn(OiFolder $subfolder): int => (int) $subfolder->getParentId(),
+      $this->viewableEntityLoader->load(OiFolder::class, $subfolderIds),
+    ));
 
-    // Add count expression.
-    $query = $this->database->select('oi_folder', 'f');
-    $query->addField('f', 'parent');
-    $query->addExpression('COUNT(*)', 'cnt');
-    $query->condition('f.parent', $folderIds, 'IN');
-    $query->condition('f.status', 1);
-    $query->groupBy('f.parent');
+    $documentIds = $this->entityTypeManager->getStorage('oi_document')->getQuery()
+      ->accessCheck(TRUE)
+      ->condition('folder', $folderIds, 'IN')
+      ->condition('status', 1)
+      ->execute();
+    $documentCounts = array_count_values(array_map(
+      fn(OiDocument $document): int => (int) $document->getFolderId(),
+      $this->viewableEntityLoader->load(OiDocument::class, $documentIds),
+    ));
 
-    foreach ($query->execute() as $row) {
-      $parentId = (int) $row->parent;
-      if (isset($stats[$parentId])) {
-        $stats[$parentId]['folders'] = (int) $row->cnt;
-      }
-    }
-
-    // Count documents for each folder using a single query.
-    $docQuery = $this->database->select('oi_document', 'd');
-    $docQuery->addField('d', 'folder');
-    $docQuery->addExpression('COUNT(*)', 'cnt');
-    $docQuery->condition('d.folder', $folderIds, 'IN');
-    $docQuery->condition('d.status', 1);
-    $docQuery->groupBy('d.folder');
-
-    foreach ($docQuery->execute() as $row) {
-      $folderId = (int) $row->folder;
-      if (isset($stats[$folderId])) {
-        $stats[$folderId]['documents'] = (int) $row->cnt;
-      }
+    $stats = [];
+    foreach ($folderIds as $folderId) {
+      $stats[$folderId] = [
+        'folders' => $subfolderCounts[$folderId] ?? 0,
+        'documents' => $documentCounts[$folderId] ?? 0,
+      ];
     }
 
     return $stats;
@@ -210,19 +199,6 @@ final class OiFolderManager implements OiFolderManagerInterface {
 
     $storage = $this->entityTypeManager->getStorage('oi_folder');
 
-    // Build count query.
-    $countQuery = $storage->getQuery()
-      ->accessCheck(TRUE)
-      ->condition('status', 1);
-
-    $orGroup = $countQuery->orConditionGroup()
-      ->condition('name', '%' . $query . '%', 'LIKE')
-      ->condition('description', '%' . $query . '%', 'LIKE');
-    $countQuery->condition($orGroup);
-
-    $total = (int) $countQuery->count()->execute();
-
-    // Build results query.
     $resultsQuery = $storage->getQuery()
       ->accessCheck(TRUE)
       ->condition('status', 1);
@@ -234,12 +210,10 @@ final class OiFolderManager implements OiFolderManagerInterface {
 
     $ids = $resultsQuery
       ->sort('name')
-      ->range($offset, $limit)
       ->execute();
+    $results = $this->viewableEntityLoader->load(OiFolder::class, $ids);
 
-    $results = $ids ? $storage->loadMultiple($ids) : [];
-
-    return ['results' => $results, 'total' => $total];
+    return ['results' => array_slice($results, $offset, $limit, TRUE), 'total' => count($results)];
   }
 
 }

@@ -102,6 +102,7 @@ Custom entity for documents with fields:
 |---------|-------|-------------|
 | `openintranet_documents.folder_manager` | `OiFolderManager` | Folder operations |
 | `openintranet_documents.document_manager` | `OiDocumentManager` | Document operations |
+| `openintranet_documents.viewable_entity_loader` | `ViewableEntityLoader` | Loads the entities the current user may view |
 
 ## Permissions
 
