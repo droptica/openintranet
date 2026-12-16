@@ -5,19 +5,22 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_access\Kernel;
 
 use Drupal\openintranet_access\Entity\OiGroup;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the OiGroup entity.
- *
- * @coversDefaultClass \Drupal\openintranet_access\Entity\OiGroup
- * @group openintranet_access
  */
+#[CoversClass(OiGroup::class)]
+#[Group('openintranet_access')]
+#[RunTestsInSeparateProcesses]
 class OiGroupTest extends OiAccessKernelTestBase {
 
   /**
    * Tests the creation of a group.
    *
-   * @covers ::create
+   * @legacy-covers ::create
    */
   public function testCreateGroup(): void {
     $group = $this->createOiGroup(['name' => 'Test Group']);
@@ -30,8 +33,8 @@ class OiGroupTest extends OiAccessKernelTestBase {
   /**
    * Tests group with parent (hierarchy).
    *
-   * @covers ::getParent
-   * @covers ::setParent
+   * @legacy-covers ::getParent
+   * @legacy-covers ::setParent
    */
   public function testGroupHierarchy(): void {
     $parentGroup = $this->createOiGroup(['name' => 'Parent Company']);
@@ -50,8 +53,8 @@ class OiGroupTest extends OiAccessKernelTestBase {
   /**
    * Tests group status (active/inactive).
    *
-   * @covers ::isActive
-   * @covers ::setActive
+   * @legacy-covers ::isActive
+   * @legacy-covers ::setActive
    */
   public function testGroupStatus(): void {
     $group = $this->createOiGroup(['name' => 'Test Group', 'status' => TRUE]);
@@ -68,7 +71,7 @@ class OiGroupTest extends OiAccessKernelTestBase {
   /**
    * Tests group description.
    *
-   * @covers ::getDescription
+   * @legacy-covers ::getDescription
    */
   public function testGroupDescription(): void {
     $group = $this->createOiGroup(['name' => 'Test Group']);
@@ -84,8 +87,8 @@ class OiGroupTest extends OiAccessKernelTestBase {
   /**
    * Tests group owner.
    *
-   * @covers ::getOwner
-   * @covers ::getOwnerId
+   * @legacy-covers ::getOwner
+   * @legacy-covers ::getOwnerId
    */
   public function testGroupOwner(): void {
     $owner = $this->createUser();
@@ -101,7 +104,7 @@ class OiGroupTest extends OiAccessKernelTestBase {
   /**
    * Tests group deletion.
    *
-   * @covers ::delete
+   * @legacy-covers ::delete
    */
   public function testGroupDeletion(): void {
     $group = $this->createOiGroup(['name' => 'Test Group']);

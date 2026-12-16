@@ -7,12 +7,14 @@ namespace Drupal\Tests\openintranet_notifications\Kernel\Action;
 use Drupal\openintranet_notifications\Entity\NotificationType;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the resolve_recipients ECA action.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class ResolveRecipientsActionTest extends NotificationActionKernelTestBase {
 
   /**

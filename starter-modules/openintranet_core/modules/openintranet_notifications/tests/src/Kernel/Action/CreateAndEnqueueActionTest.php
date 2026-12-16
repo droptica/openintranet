@@ -9,12 +9,14 @@ use Drupal\openintranet_notifications\Event\NotificationCreatedEvent;
 use Drupal\openintranet_notifications\Event\NotificationEvents;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the create_and_enqueue ECA action.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class CreateAndEnqueueActionTest extends NotificationActionKernelTestBase {
 
   /**

@@ -1,0 +1,42 @@
+diff --git a/config/schema/iconify_field.schema.yml b/config/schema/iconify_field.schema.yml
+index 8122fc9..dcbd4c9 100644
+--- a/config/schema/iconify_field.schema.yml
++++ b/config/schema/iconify_field.schema.yml
+@@ -11,3 +11,37 @@ field.widget.settings.iconify_field_icon_picker:
+       sequence:
+         type: string
+         label: 'Collection'
++
++field.field_settings.iconify_field_icon:
++  type: mapping
++  label: 'Iconify icon field settings'
++  mapping:
++    value:
++      type: string
++      label: 'Default icon'
++    classes:
++      type: string
++      label: 'Additional classes'
++    decorative:
++      type: boolean
++      label: 'Is decorative'
++    arialabel:
++      type: string
++      label: 'ARIA label'
++
++field.value.iconify_field_icon:
++  type: mapping
++  label: 'Default value'
++  mapping:
++    value:
++      type: string
++      label: 'Icon'
++    classes:
++      type: string
++      label: 'Additional classes'
++    decorative:
++      type: boolean
++      label: 'Is decorative'
++    arialabel:
++      type: string
++      label: 'ARIA label'

@@ -178,6 +178,9 @@
             "drupal/custom_book_block": {
                 "Add config schema for the custom book navigation block": "patches/custom_book_block/add-config-schema.patch"
             },
+            "drupal/iconify_field": {
+                "Add config schema for the icon field settings and default value": "patches/iconify_field/add-field-settings-schema.patch"
+            },
             "drupal/votingapi": {
                 "PHP 8.5: null array offset in VotingApiViewsHooks::viewsQueryAlter()": "patches/votingapi/views-query-alter-null-table.patch"
             },

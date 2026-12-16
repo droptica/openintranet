@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_notifications\Kernel\Channel;
 
 use Drupal\openintranet_notifications\Dto\NotificationRecipient;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Channel contract conformance for the inbox channel.
@@ -12,9 +14,9 @@ use Drupal\openintranet_notifications\Dto\NotificationRecipient;
  * Only internal users have an inbox, so a non-user (email) recipient is
  * unaddressable. The inbox send is a no-op success, so there is no failing
  * scenario.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class InboxChannelContractTest extends ChannelContractTestBase {
 
   /**

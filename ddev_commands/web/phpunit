@@ -1,11 +1,15 @@
 #!/bin/bash
-## Description: Run PHPUnit (kernel/unit) for custom code on in-memory SQLite
+## Description: Run PHPUnit for custom code against a dedicated MariaDB database
 ## Usage: phpunit [path ...]
 ## Example: "ddev phpunit web/modules/openintranet_custom_modules/openintranet_core/modules/openintranet_notifications/tests"
 cd /var/www/html || exit 1
 
-export SIMPLETEST_DB="sqlite://localhost/:memory:"
-export SIMPLETEST_BASE_URL="https://openintranet-1780650162.ddev.site"
+# Browser tests reach the site through the web server, so they need a database
+# that another process can open; in-memory SQLite makes them hang.
+mysql -uroot -proot -hdb -e "CREATE DATABASE IF NOT EXISTS phpunit" || exit 1
+
+export SIMPLETEST_DB="mysql://root:root@db/phpunit"
+export SIMPLETEST_BASE_URL="${DDEV_PRIMARY_URL}"
 export BROWSERTEST_OUTPUT_DIRECTORY="/var/www/html/web/sites/simpletest/browser_output"
 export SYMFONY_DEPRECATIONS_HELPER="disabled"
 mkdir -p "$BROWSERTEST_OUTPUT_DIRECTORY"

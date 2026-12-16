@@ -7,14 +7,16 @@ namespace Drupal\Tests\openintranet_notifications\Kernel\Form;
 use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Form\NotificationSettingsForm;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the global notification settings form (§ settings, Chunk 4F).
- *
- * @group openintranet_notifications
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\Form\NotificationSettingsForm
  */
+#[CoversClass(NotificationSettingsForm::class)]
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationSettingsFormTest extends KernelTestBase {
 
   /**
@@ -46,9 +48,9 @@ final class NotificationSettingsFormTest extends KernelTestBase {
   /**
    * Submitting the form writes managed keys and preserves unmanaged ones.
    *
-   * @covers ::buildForm
-   * @covers ::submitForm
-   * @covers ::create
+   * @legacy-covers ::buildForm
+   * @legacy-covers ::submitForm
+   * @legacy-covers ::create
    */
   public function testSubmitWritesManagedKeysAndPreservesOthers(): void {
     $form_object = NotificationSettingsForm::create($this->container);
@@ -94,7 +96,7 @@ final class NotificationSettingsFormTest extends KernelTestBase {
   /**
    * The form pre-populates from the installed config defaults.
    *
-   * @covers ::buildForm
+   * @legacy-covers ::buildForm
    */
   public function testBuildFormReflectsCurrentConfig(): void {
     $form_object = NotificationSettingsForm::create($this->container);

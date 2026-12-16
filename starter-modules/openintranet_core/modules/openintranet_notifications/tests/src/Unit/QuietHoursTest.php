@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_notifications\Unit;
 
 use Drupal\openintranet_notifications\QuietHours;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the pure quiet-hours window math.
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\QuietHours
- * @group openintranet_notifications
  */
+#[CoversClass(QuietHours::class)]
+#[Group('openintranet_notifications')]
 final class QuietHoursTest extends TestCase {
 
   /**
@@ -25,7 +26,7 @@ final class QuietHoursTest extends TestCase {
   /**
    * A same-day window (09:00-17:00) contains noon but not the evening.
    *
-   * @covers ::isWithin
+   * @legacy-covers ::isWithin
    */
   public function testSameDayWindow(): void {
     $window = ['start' => '09:00', 'end' => '17:00', 'tz' => 'Europe/Warsaw'];
@@ -39,7 +40,7 @@ final class QuietHoursTest extends TestCase {
   /**
    * A midnight-crossing window (22:00-07:00) covers both sides of midnight.
    *
-   * @covers ::isWithin
+   * @legacy-covers ::isWithin
    */
   public function testMidnightCrossingWindow(): void {
     $window = ['start' => '22:00', 'end' => '07:00', 'tz' => 'Europe/Warsaw'];
@@ -62,7 +63,7 @@ final class QuietHoursTest extends TestCase {
    * 06:00 UTC is 08:00 in Europe/Warsaw (UTC+2 in summer): inside a 07:00-09:00
    * Warsaw window, but outside the same window read in UTC.
    *
-   * @covers ::isWithin
+   * @legacy-covers ::isWithin
    */
   public function testTimezoneHandling(): void {
     $instant = self::ts('2026-06-22 06:00', 'UTC');
@@ -74,7 +75,7 @@ final class QuietHoursTest extends TestCase {
   /**
    * Missing/empty bounds or an equal start/end mean no quiet window.
    *
-   * @covers ::isWithin
+   * @legacy-covers ::isWithin
    */
   public function testNoWindow(): void {
     $now = self::ts('2026-06-22 12:00', 'UTC');
@@ -90,7 +91,7 @@ final class QuietHoursTest extends TestCase {
   /**
    * Seconds-until-end returns the delay until end inside a same-day window.
    *
-   * @covers ::secondsUntilEnd
+   * @legacy-covers ::secondsUntilEnd
    */
   public function testSecondsUntilEndSameDay(): void {
     $window = ['start' => '09:00', 'end' => '17:00', 'tz' => 'Europe/Warsaw'];
@@ -101,7 +102,7 @@ final class QuietHoursTest extends TestCase {
   /**
    * Seconds-until-end handles a window crossing midnight on both sides.
    *
-   * @covers ::secondsUntilEnd
+   * @legacy-covers ::secondsUntilEnd
    */
   public function testSecondsUntilEndMidnightCrossing(): void {
     $window = ['start' => '22:00', 'end' => '07:00', 'tz' => 'Europe/Warsaw'];
@@ -128,7 +129,7 @@ final class QuietHoursTest extends TestCase {
    * an hour: 6h30m = 23400s) and longer on the fall-back night (the clock
    * repeats an hour: 8h30m = 30600s).
    *
-   * @covers ::secondsUntilEnd
+   * @legacy-covers ::secondsUntilEnd
    */
   public function testSecondsUntilEndAcrossDstChange(): void {
     $window = ['start' => '22:00', 'end' => '07:00', 'tz' => 'Europe/Warsaw'];
@@ -151,7 +152,7 @@ final class QuietHoursTest extends TestCase {
   /**
    * Seconds-until-end lands on the HH:MM:00 boundary (no sub-minute drift).
    *
-   * @covers ::secondsUntilEnd
+   * @legacy-covers ::secondsUntilEnd
    */
   public function testSecondsUntilEndLandsOnMinuteBoundary(): void {
     $window = ['start' => '09:00', 'end' => '17:00', 'tz' => 'Europe/Warsaw'];
@@ -166,7 +167,7 @@ final class QuietHoursTest extends TestCase {
   /**
    * Seconds-until-end is 0 when not currently inside the quiet window.
    *
-   * @covers ::secondsUntilEnd
+   * @legacy-covers ::secondsUntilEnd
    */
   public function testSecondsUntilEndOutsideIsZero(): void {
     $window = ['start' => '22:00', 'end' => '07:00', 'tz' => 'Europe/Warsaw'];

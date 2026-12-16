@@ -9,14 +9,16 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Entity\NotificationType;
 use Drupal\openintranet_notifications\Form\NotificationTestForm;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the test/preview/dry-run send form (Chunk 4D).
- *
- * @group openintranet_notifications
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\Form\NotificationTestForm
  */
+#[CoversClass(NotificationTestForm::class)]
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationTestFormTest extends KernelTestBase {
 
   /**
@@ -130,7 +132,7 @@ final class NotificationTestFormTest extends KernelTestBase {
   /**
    * The channel override is wired preview-only via #states and its description.
    *
-   * @covers ::buildForm
+   * @legacy-covers ::buildForm
    */
   public function testChannelOverrideIsPreviewOnly(): void {
     $form_object = NotificationTestForm::create($this->container);
@@ -148,7 +150,7 @@ final class NotificationTestFormTest extends KernelTestBase {
   /**
    * Dry-run renders a preview and persists nothing.
    *
-   * @covers ::submitForm
+   * @legacy-covers ::submitForm
    */
   public function testDryRunCreatesNothingAndPreviewsRenderedSubject(): void {
     $form_state = $this->submit(TRUE);
@@ -172,7 +174,7 @@ final class NotificationTestFormTest extends KernelTestBase {
   /**
    * A dry-run channel override previews exactly that channel (policy bypassed).
    *
-   * @covers ::submitForm
+   * @legacy-covers ::submitForm
    */
   public function testDryRunChannelOverridePreviewsOnlyThatChannel(): void {
     $form_state = $this->submit(TRUE, 'log_only');
@@ -192,7 +194,7 @@ final class NotificationTestFormTest extends KernelTestBase {
   /**
    * A dry-run whose resolved channel set is empty shows the 'none' branch.
    *
-   * @covers ::submitForm
+   * @legacy-covers ::submitForm
    */
   public function testDryRunEmptyChannelsPreviewsNoneBranch(): void {
     // No globally enabled channels: every candidate (incl. forced) is dropped,
@@ -214,7 +216,7 @@ final class NotificationTestFormTest extends KernelTestBase {
   /**
    * A live submit creates a notification and its deliveries for the user.
    *
-   * @covers ::submitForm
+   * @legacy-covers ::submitForm
    */
   public function testLiveSubmitCreatesNotificationAndDeliveries(): void {
     $form_state = $this->submit(FALSE);
@@ -241,7 +243,7 @@ final class NotificationTestFormTest extends KernelTestBase {
    * factory's pass-through path, so a pass-through type can be sent with real
    * content instead of an empty notification.
    *
-   * @covers ::submitForm
+   * @legacy-covers ::submitForm
    */
   public function testLiveSubmitWithExplicitSubjectUsesItVerbatim(): void {
     $form_state = $this->submit(FALSE, '', 'Custom subject', 'Custom body.');
@@ -264,7 +266,7 @@ final class NotificationTestFormTest extends KernelTestBase {
    * The form tags each send with a unique dedupe_context, so a type with a
    * dedupe window (here 600s) does not suppress a second test send.
    *
-   * @covers ::submitForm
+   * @legacy-covers ::submitForm
    */
   public function testRepeatedLiveSubmitsAreNotDeduped(): void {
     $this->submit(FALSE, '', 'First', 'Body one.');

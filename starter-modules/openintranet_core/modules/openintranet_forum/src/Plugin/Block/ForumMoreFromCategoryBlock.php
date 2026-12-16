@@ -49,11 +49,11 @@ final class ForumMoreFromCategoryBlock extends BlockBase implements ContainerFac
     array $configuration,
     string $plugin_id,
     mixed $plugin_definition,
-    private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly DateFormatterInterface $dateFormatter,
-    private readonly ModuleExtensionList $moduleExtensionList,
-    private readonly ForumStatisticsInterface $statistics,
-    private readonly ForumPostRendererInterface $postRenderer,
+    protected readonly EntityTypeManagerInterface $entityTypeManager,
+    protected readonly DateFormatterInterface $dateFormatter,
+    protected readonly ModuleExtensionList $moduleExtensionList,
+    protected readonly ForumStatisticsInterface $statistics,
+    protected readonly ForumPostRendererInterface $postRenderer,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }

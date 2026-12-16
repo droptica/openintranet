@@ -10,6 +10,8 @@ use Drupal\openintranet_notifications\Channel\NotificationChannelInterface;
 use Drupal\openintranet_notifications\Dto\NotificationMessage;
 use Drupal\openintranet_notifications\Dto\NotificationRecipient;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Easy Email channel send mapping, availability and addressing.
@@ -17,9 +19,9 @@ use Drupal\user\Entity\User;
  * The easy_email.handler is replaced with an in-memory double so create+send
  * is exercised without Easy Email's real mail/token/render pipeline; the live
  * send is covered by manual QA (see TestEmailHandler).
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class EasyEmailChannelTest extends KernelTestBase {
 
   /**

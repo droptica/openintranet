@@ -13,6 +13,8 @@ use Drupal\node\Entity\NodeType;
 use Drupal\openintranet_notifications\Entity\Notification;
 use Drupal\openintranet_notifications\Entity\NotificationType;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -22,9 +24,9 @@ use Symfony\Component\Yaml\Yaml;
  * create_and_enqueue action, the dispatcher, the entity_author resolver
  * (targeting the commented node's author) and the factory render down to a
  * queued delivery — without any real mail leaving the test.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NewCommentModelTest extends KernelTestBase {
 
   use CommentTestTrait;

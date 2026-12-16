@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\openintranet_access\Kernel;
 
+use Drupal\openintranet_access\Service\OiGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Tests group hierarchy functionality.
- *
- * @coversDefaultClass \Drupal\openintranet_access\Service\OiGroupManager
- * @group openintranet_access
  */
+#[CoversClass(OiGroupManager::class)]
+#[Group('openintranet_access')]
+#[RunTestsInSeparateProcesses]
 class OiGroupHierarchyTest extends OiAccessKernelTestBase {
 
   /**
    * Tests getting group children (direct subgroups).
    *
-   * @covers ::getChildren
+   * @legacy-covers ::getChildren
    */
   public function testGetGroupChildren(): void {
     $parent = $this->createOiGroup(['name' => 'Parent']);
@@ -36,7 +41,7 @@ class OiGroupHierarchyTest extends OiAccessKernelTestBase {
   /**
    * Tests getting all descendants (recursive).
    *
-   * @covers ::getGroupDescendants
+   * @legacy-covers ::getGroupDescendants
    */
   public function testGetGroupDescendants(): void {
     $parent = $this->createOiGroup(['name' => 'Parent']);
@@ -59,7 +64,7 @@ class OiGroupHierarchyTest extends OiAccessKernelTestBase {
   /**
    * Tests getting user groups with ancestors.
    *
-   * @covers ::getUserGroupsWithAncestors
+   * @legacy-covers ::getUserGroupsWithAncestors
    */
   public function testGetUserGroupsWithAncestors(): void {
     $grandparent = $this->createOiGroup(['name' => 'Grandparent']);
@@ -82,7 +87,7 @@ class OiGroupHierarchyTest extends OiAccessKernelTestBase {
   /**
    * Tests getting group ancestors.
    *
-   * @covers ::getAncestors
+   * @legacy-covers ::getAncestors
    */
   public function testGetGroupAncestors(): void {
     $level1 = $this->createOiGroup(['name' => 'Level 1']);
@@ -103,7 +108,7 @@ class OiGroupHierarchyTest extends OiAccessKernelTestBase {
   /**
    * Tests that root groups have no ancestors.
    *
-   * @covers ::getAncestors
+   * @legacy-covers ::getAncestors
    */
   public function testRootGroupNoAncestors(): void {
     $rootGroup = $this->createOiGroup(['name' => 'Root']);
@@ -125,7 +130,7 @@ class OiGroupHierarchyTest extends OiAccessKernelTestBase {
   /**
    * Tests getting members including subgroups.
    *
-   * @covers ::getGroupMembers
+   * @legacy-covers ::getGroupMembers
    */
   public function testGetMembersIncludingSubgroups(): void {
     $parent = $this->createOiGroup(['name' => 'Parent']);

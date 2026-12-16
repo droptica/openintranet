@@ -6,12 +6,14 @@ namespace Drupal\Tests\openintranet_notifications\Kernel\Entity;
 
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests indexes and unique keys declared by the notification storage schemas.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationStorageSchemaTest extends KernelTestBase {
 
   /**

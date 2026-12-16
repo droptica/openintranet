@@ -15,8 +15,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for ForumTrendingScorer.
- *
- * @covers \Drupal\openintranet_forum\Service\ForumTrendingScorer
  */
 #[CoversClass(ForumTrendingScorer::class)]
 final class ForumTrendingScorerTest extends TestCase {

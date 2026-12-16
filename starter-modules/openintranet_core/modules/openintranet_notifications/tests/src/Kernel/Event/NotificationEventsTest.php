@@ -17,12 +17,14 @@ use Drupal\openintranet_notifications\Event\NotificationPermanentlyFailedEvent;
 use Drupal\openintranet_notifications\Event\NotificationQueuedEvent;
 use Drupal\openintranet_notifications\Event\NotificationSeenEvent;
 use Drupal\openintranet_notifications\Plugin\ECA\Event\NotificationEvent;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the seven first-class ECA notification events.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationEventsTest extends KernelTestBase {
 
   /**

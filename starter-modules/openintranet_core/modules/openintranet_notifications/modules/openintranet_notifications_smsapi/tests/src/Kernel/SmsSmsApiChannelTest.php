@@ -11,15 +11,17 @@ use Drupal\openintranet_notifications\Channel\NotificationChannelInterface;
 use Drupal\openintranet_notifications\Dto\NotificationMessage;
 use Drupal\openintranet_notifications\Dto\NotificationRecipient;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the sms_smsapi channel send path and plugin discovery.
  *
  * The smsapi.service is replaced with a test double so no real SMS / network
  * call is made; the double returns a constructed Sms or NULL on demand.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class SmsSmsApiChannelTest extends KernelTestBase {
 
   /**

@@ -12,6 +12,8 @@ use Drupal\openintranet_notifications\Plugin\QueueWorker\NotificationDeliveryWor
 use Drupal\openintranet_notifications_test\Plugin\NotificationChannel\EscalationImmediateChannel;
 use Drupal\openintranet_notifications_test\Plugin\NotificationChannel\SmsSmsapiStubChannel;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests timed channel escalation for urgent notifications (00-synteza §3.2).
@@ -21,9 +23,9 @@ use Drupal\user\Entity\User;
  * successful immediate send cancels the not-yet-due SMS; a permanent immediate
  * failure leaves the SMS to fire when its delay elapses. normal priority tiers
  * nothing.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class TimedEscalationTest extends KernelTestBase {
 
   /**

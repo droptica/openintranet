@@ -1,7 +1,7 @@
 _meta:
   version: '1.0'
   entity_type: taxonomy_term
-  uuid: forumcat-0000-0000-0000-000000000004
+  uuid: e8f6c0bd-29d6-4cd7-ad3c-959d397726ce
   bundle: forum_category
   default_langcode: en
 default:

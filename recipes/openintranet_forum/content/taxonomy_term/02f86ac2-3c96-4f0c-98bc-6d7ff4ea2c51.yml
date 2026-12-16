@@ -1,7 +1,7 @@
 _meta:
   version: '1.0'
   entity_type: taxonomy_term
-  uuid: forumcat-0000-0000-0000-000000000002
+  uuid: 02f86ac2-3c96-4f0c-98bc-6d7ff4ea2c51
   bundle: forum_category
   default_langcode: en
 default:
@@ -10,14 +10,14 @@ default:
       value: true
   name:
     -
-      value: 'Help & Support'
+      value: 'General Discussion'
   description:
     -
-      value: '<p>Ask the community for help with tools, access, or processes.</p>'
+      value: '<p>Everyday conversations and topics that don''t fit elsewhere.</p>'
       format: full_html
   weight:
     -
-      value: 1
+      value: 0
   parent:
     -
       target_id: 0
@@ -26,12 +26,12 @@ default:
       value: true
   path:
     -
-      alias: /forum/category/help-support
+      alias: /forum/category/general-discussion
       langcode: en
       pathauto: 1
   field_category_icon:
     -
-      value: 'mdi:help-circle'
+      value: 'mdi:forum'
       classes: ''
       decorative: true
       arialabel: ''

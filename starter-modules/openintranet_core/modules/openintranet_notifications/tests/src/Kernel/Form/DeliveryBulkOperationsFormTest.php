@@ -9,15 +9,17 @@ use Drupal\Core\Url;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Form\DeliveryBulkOperationsForm;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\InputBag;
 
 /**
  * Tests the bulk retry/cancel deliveries form (Chunk 4C).
- *
- * @group openintranet_notifications
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\Form\DeliveryBulkOperationsForm
  */
+#[CoversClass(DeliveryBulkOperationsForm::class)]
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class DeliveryBulkOperationsFormTest extends KernelTestBase {
 
   /**
@@ -115,7 +117,7 @@ final class DeliveryBulkOperationsFormTest extends KernelTestBase {
   /**
    * Retry requeues failed deliveries and leaves terminal ones untouched.
    *
-   * @covers ::retrySubmit
+   * @legacy-covers ::retrySubmit
    */
   public function testRetryRequeuesOnlyFailedSelected(): void {
     $failed = $this->createDelivery('failed', 3);
@@ -151,7 +153,7 @@ final class DeliveryBulkOperationsFormTest extends KernelTestBase {
   /**
    * Cancel sets pending/processing selected deliveries to cancelled.
    *
-   * @covers ::cancelSubmit
+   * @legacy-covers ::cancelSubmit
    */
   public function testCancelCancelsPendingAndProcessingSelected(): void {
     $pending = $this->createDelivery('pending');
@@ -181,7 +183,7 @@ final class DeliveryBulkOperationsFormTest extends KernelTestBase {
   /**
    * Unselected deliveries are never touched by either operation.
    *
-   * @covers ::retrySubmit
+   * @legacy-covers ::retrySubmit
    */
   public function testUnselectedFailedIsNotRequeued(): void {
     User::create(['uid' => 1, 'name' => 'admin', 'status' => 1])->save();
@@ -198,7 +200,7 @@ final class DeliveryBulkOperationsFormTest extends KernelTestBase {
   /**
    * A ?status= filter (now reachable via the form widget) pre-filters the rows.
    *
-   * @covers ::buildForm
+   * @legacy-covers ::buildForm
    */
   public function testStatusQueryPreFiltersTableselect(): void {
     $failed = $this->createDelivery('failed');
@@ -219,7 +221,7 @@ final class DeliveryBulkOperationsFormTest extends KernelTestBase {
   /**
    * Apply-filter redirects to this page with a validated ?status= query.
    *
-   * @covers ::applyFilterSubmit
+   * @legacy-covers ::applyFilterSubmit
    */
   public function testApplyFilterRedirectsWithStatus(): void {
     $form_object = DeliveryBulkOperationsForm::create($this->container);
@@ -237,7 +239,7 @@ final class DeliveryBulkOperationsFormTest extends KernelTestBase {
   /**
    * With no rows selected, retry warns and changes nothing.
    *
-   * @covers ::retrySubmit
+   * @legacy-covers ::retrySubmit
    */
   public function testRetryWithNoSelectionChangesNothing(): void {
     $failed = $this->createDelivery('failed');

@@ -11,8 +11,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the ForumCategoryTree DTO walk helpers.
- *
- * @covers \Drupal\openintranet_forum\Service\ForumCategoryTree
  */
 #[CoversClass(ForumCategoryTree::class)]
 final class ForumCategoryTreeTest extends TestCase {

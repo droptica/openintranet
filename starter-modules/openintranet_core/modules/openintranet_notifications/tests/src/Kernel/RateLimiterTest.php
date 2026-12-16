@@ -6,12 +6,14 @@ namespace Drupal\Tests\openintranet_notifications\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Service\RateLimiter;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the per-(user, channel, type) rate limiter service.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class RateLimiterTest extends KernelTestBase {
 
   /**
