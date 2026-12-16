@@ -106,6 +106,10 @@ function openintranet_theme_preprocess_block(array &$variables) {
     $variables['#attached']['library'][] = 'openintranet_theme/search-book';
   }
 
+  if ($variables['base_plugin_id'] === 'dropdown_language') {
+    unset($variables['title_suffix']['contextual_links']);
+  }
+
   // Banner CTA and quick action: give the templates the link URL and title
   // from the field values instead of digging them out of the render array.
   $block_content = $variables['content']['#block_content'] ?? NULL;

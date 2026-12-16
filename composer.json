@@ -178,6 +178,9 @@
             "drupal/custom_book_block": {
                 "Add config schema for the custom book navigation block": "patches/custom_book_block/add-config-schema.patch"
             },
+            "drupal/gin": {
+                "[3591598] PHP 8.5: null langcode in the status field template": "patches/gin/status-langcode-not-null.patch"
+            },
             "drupal/iconify_field": {
                 "Add config schema for the icon field settings and default value": "patches/iconify_field/add-field-settings-schema.patch"
             },
