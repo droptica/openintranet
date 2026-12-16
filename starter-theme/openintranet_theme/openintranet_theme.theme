@@ -235,14 +235,14 @@ function _openintranet_theme_event_card(array &$variables, NodeInterface $node):
     ];
   }
 
-  // The location field also covers the online event text.
+  // The location field also covers the platform of an online event.
   if (!$display->getComponent('field_event_location')) {
     return;
   }
   if ($node->hasField('field_event_online') && $node->get('field_event_online')->value) {
-    $online_text = $node->get('field_event_online_text');
-    if (!$online_text->isEmpty() && $online_text->access('view')) {
-      $variables['event_location'] = $online_text->value;
+    $platform = $node->hasField('field_event_platform') ? $node->get('field_event_platform') : NULL;
+    if ($platform && !$platform->isEmpty() && $platform->access('view')) {
+      $variables['event_location'] = t('Location: @place', ['@place' => $platform->value]);
     }
     return;
   }

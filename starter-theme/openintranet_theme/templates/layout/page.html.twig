@@ -79,15 +79,15 @@
           <nav{{ navbar_top_attributes }}>
             <div class="container row px-0">
               {% if page.top_header_logo %}
-                <div class="col-4 px-0">
+                <div class="col-7 col-lg-4 px-0">
                   {{ page.top_header_logo }}
                 </div>
               {% endif %}
-              <div class="col-4 px-0">
+              <div class="d-none d-lg-block col-lg-4 px-0">
                 {{ page.top_header }}
               </div>
               {% if page.top_header_user_actions %}
-                <div class="col-4 px-0">
+                <div class="col-5 col-lg-4 px-0">
                   {{ page.top_header_user_actions }}
                 </div>
               {% endif %}
