@@ -1,7 +1,7 @@
 _meta:
   version: '1.0'
   entity_type: taxonomy_term
-  uuid: forumcat-0000-0000-0000-000000000001
+  uuid: 94678214-7c5e-4491-97a1-c6ff05348562
   bundle: forum_category
   default_langcode: en
 default:
@@ -10,14 +10,14 @@ default:
       value: true
   name:
     -
-      value: 'General Discussion'
+      value: Off-Topic
   description:
     -
-      value: '<p>Everyday conversations and topics that don''t fit elsewhere.</p>'
+      value: '<p>Casual conversations unrelated to work.</p>'
       format: full_html
   weight:
     -
-      value: 0
+      value: 4
   parent:
     -
       target_id: 0
@@ -26,12 +26,12 @@ default:
       value: true
   path:
     -
-      alias: /forum/category/general-discussion
+      alias: /forum/category/off-topic
       langcode: en
       pathauto: 1
   field_category_icon:
     -
-      value: 'mdi:forum'
+      value: 'mdi:coffee'
       classes: ''
       decorative: true
       arialabel: ''

@@ -35,161 +35,152 @@
         });
       });
 
-      // Handle desktop menu interactions
-      once('desktopMenuHandlers', '.navbar-nav', context).forEach(function(nav) {
-        if (!isMobile()) {
-          // Remove any click handlers from level 1 items to allow default link behavior
-          const level1Items = nav.querySelectorAll('.nav-item.menu-item--expanded > .nav-link');
-          level1Items.forEach(item => {
-            item.addEventListener('click', function(e) {
-              // Let the link work normally
-              //window.location.href = this.href;
-            });
-          });
+      once('multiLevelMenu', '.navbar-nav', context).forEach(function (nav) {
+        const subLevelItems = (scope) => scope.querySelectorAll('.dropdown-item.menu-item--expanded');
 
-          // Only prevent default on level 2+ items with dropdowns
-          const level2Items = nav.querySelectorAll('.dropdown-item.menu-item--expanded');
+        function setSubLevel(item, open) {
+          const subLevel = item.querySelector(':scope > .level-3');
+          if (!subLevel) {
+            return;
+          }
+          item.classList.toggle('show-level3', open);
+          subLevel.style.display = open ? 'block' : 'none';
+          const toggleBtn = item.querySelector(':scope > .menu-item-wrapper > .dropdown-toggle-btn');
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+          if (!open) {
+            subLevelItems(item).forEach(child => setSubLevel(child, false));
+          }
+        }
 
-          level2Items.forEach(item => {
-            const toggleBtn = item.querySelector('.dropdown-toggle-btn');
-            const level3Menu = item.querySelector('.level-3');
-
-            if (toggleBtn && level3Menu) {
-              // Handle toggle button click
-              toggleBtn.addEventListener('click', function(e) {
-                if (!isMobile()) {
-                  e.preventDefault();
-                  e.stopPropagation();
-
-                  // Toggle current level 3 menu
-                  item.classList.toggle('show-level3');
-                }
-              });
-            }
-          });
-
-          // Close level 3 menus only when clicking outside
-          document.addEventListener('click', function(e) {
-            if (!isMobile()) {
-              // Check if click target is within any menu item or mega menu wrapper
-              const isMenuClick = e.target.closest('.navbar-nav') ||
-                e.target.closest('.mega-menu-wrapper') ||
-                e.target.closest('.dropdown-item') ||
-                e.target.closest('.level-3');
-
-              if (!isMenuClick) {
-                nav.querySelectorAll('.show-level3').forEach(item => {
-                  item.classList.remove('show-level3');
-                });
-              }
-            }
+        function resetToActiveTrail(scope) {
+          subLevelItems(scope).forEach(item => {
+            setSubLevel(item, item.classList.contains('active'));
           });
         }
-      });
 
-      // Handle mobile menu interactions
-      once('mobileMenuHandlers', '.navbar-nav', context).forEach(function(nav) {
-        // Hide all level 3 menus initially
-        nav.querySelectorAll('.level-3').forEach(menu => {
-          menu.style.display = 'none';
-        });
-
-        function toggleMobileSubmenu(item, show = null) {
-          const navItem = item.closest('.nav-item, .menu-item--expanded');
+        function toggleMobileSubmenu(navItem, show) {
           const submenu = navItem.querySelector('.dropdown-menu, .mega-menu-wrapper');
-          if (submenu) {
-            show = show === null ? !submenu.classList.contains('show') : show;
-            submenu.classList.toggle('show', show);
-            submenu.style.display = show ? 'block' : 'none';
-            navItem.classList.toggle('show', show);
-
-            // If we're hiding a level 1 item, also hide all its level 3 menus
-            if (!show && item.classList.contains('nav-item')) {
-              const level3Menus = item.querySelectorAll('.level-3');
-              level3Menus.forEach(menu => {
-                menu.style.display = 'none';
-                const parentItem = menu.closest('.menu-item--expanded');
-                if (parentItem) {
-                  parentItem.classList.remove('show-level3');
-                }
-              });
-            }
+          if (!submenu) {
+            return;
+          }
+          submenu.classList.toggle('show', show);
+          submenu.style.display = show ? 'block' : 'none';
+          navItem.classList.toggle('show', show);
+          navItem.querySelector(':scope > a').setAttribute('aria-expanded', show ? 'true' : 'false');
+          if (show) {
+            resetToActiveTrail(navItem);
+          }
+          else {
+            subLevelItems(navItem).forEach(item => setSubLevel(item, false));
           }
         }
 
         function closeAllDropdowns() {
-          if (!isMobile()) return;
-          // Close all dropdowns
-          nav.querySelectorAll('.nav-item, .dropdown-item.menu-item--expanded').forEach(item => {
-            toggleMobileSubmenu(item, false);
+          if (!isMobile()) {
+            return;
+          }
+          nav.querySelectorAll(':scope > .nav-item').forEach(navItem => {
+            toggleMobileSubmenu(navItem, false);
           });
-          // Hide all level 3 menus
-          nav.querySelectorAll('.level-3').forEach(menu => {
-            menu.style.display = 'none';
-            const parentItem = menu.closest('.menu-item--expanded');
-            if (parentItem) {
-              parentItem.classList.remove('show-level3');
+        }
+
+        function clearMobileState() {
+          nav.querySelectorAll(':scope > .nav-item').forEach(navItem => {
+            navItem.classList.remove('show');
+            navItem.querySelector(':scope > a').removeAttribute('aria-expanded');
+            const submenu = navItem.querySelector('.dropdown-menu, .mega-menu-wrapper');
+            if (submenu) {
+              submenu.classList.remove('show');
+              submenu.style.display = '';
             }
           });
         }
 
-        // Handle level 1 clicks on mobile
-        nav.querySelectorAll('.nav-item.menu-item--expanded > a').forEach(link => {
-          link.addEventListener('click', function(e) {
-            if (!isMobile()) return;
-
+        nav.querySelectorAll('.dropdown-item.menu-item--expanded > .menu-item-wrapper > .dropdown-toggle-btn').forEach(btn => {
+          btn.addEventListener('click', function (e) {
             e.preventDefault();
             e.stopPropagation();
 
-            const menuItem = this.parentElement;
-            const isCurrentlyShown = menuItem.classList.contains('show');
+            const item = this.closest('.menu-item--expanded');
+            const open = !item.classList.contains('show-level3');
 
-            // Toggle current dropdown without closing others
-            toggleMobileSubmenu(menuItem, !isCurrentlyShown);
-
-            // Hide all level 3 menus within this dropdown when closing it
-            if (isCurrentlyShown) {
-              menuItem.querySelectorAll('.level-3').forEach(menu => {
-                menu.style.display = 'none';
-                const parentItem = menu.closest('.menu-item--expanded');
-                if (parentItem) {
-                  parentItem.classList.remove('show-level3');
+            if (open) {
+              const panel = item.closest('.mega-menu-wrapper') || nav;
+              subLevelItems(panel).forEach(other => {
+                if (other !== item && !other.contains(item) && other.classList.contains('show-level3')) {
+                  setSubLevel(other, false);
                 }
               });
             }
+            setSubLevel(item, open);
           });
         });
 
-        // Handle level 2 clicks on mobile
-        nav.querySelectorAll('.dropdown-item.menu-item--expanded .dropdown-toggle-btn').forEach(btn => {
-          btn.addEventListener('click', function(e) {
-            if (!isMobile()) return;
-
-            e.preventDefault();
-            e.stopPropagation();
-
-            const menuItem = this.closest('.menu-item--expanded');
-            const level3Menu = menuItem.querySelector('.level-3');
-
-            if (level3Menu) {
-              const isCurrentlyShown = menuItem.classList.contains('show-level3');
-
-              // Toggle current level 3 menu
-              menuItem.classList.toggle('show-level3', !isCurrentlyShown);
-              level3Menu.style.display = isCurrentlyShown ? 'none' : 'block';
+        nav.querySelectorAll(':scope > .nav-item').forEach(navItem => {
+          navItem.addEventListener('mouseenter', function () {
+            const focused = document.activeElement;
+            if (!isMobile() && nav.contains(focused) && !navItem.contains(focused)) {
+              focused.blur();
+            }
+          });
+          navItem.addEventListener('mouseleave', function () {
+            if (isMobile()) {
+              return;
+            }
+            const focused = document.activeElement;
+            if (navItem.contains(focused)) {
+              if (focused.matches(':focus-visible')) {
+                return;
+              }
+              focused.blur();
+            }
+            resetToActiveTrail(navItem);
+          });
+          navItem.addEventListener('focusout', function (e) {
+            if (!isMobile() && !navItem.contains(e.relatedTarget) && !navItem.matches(':hover')) {
+              resetToActiveTrail(navItem);
             }
           });
         });
 
-        // Close dropdowns when clicking outside
-        document.addEventListener('click', function(e) {
-          if (!isMobile()) return;
-          if (!nav.contains(e.target)) {
+        nav.querySelectorAll(':scope > .nav-item.menu-item--expanded > a').forEach(link => {
+          link.addEventListener('click', function (e) {
+            if (!isMobile()) {
+              return;
+            }
+            e.preventDefault();
+            e.stopPropagation();
+
+            const navItem = this.parentElement;
+            toggleMobileSubmenu(navItem, !navItem.classList.contains('show'));
+          });
+        });
+
+        document.addEventListener('click', function (e) {
+          if (nav.contains(e.target)) {
+            return;
+          }
+          if (isMobile()) {
+            closeAllDropdowns();
+          }
+          else {
+            resetToActiveTrail(nav);
+          }
+        });
+
+        window.matchMedia('(min-width: 992px)').addEventListener('change', function (e) {
+          if (e.matches) {
+            clearMobileState();
+            resetToActiveTrail(nav);
+          }
+          else {
             closeAllDropdowns();
           }
         });
 
-        // Initial state
+        resetToActiveTrail(nav);
         closeAllDropdowns();
       });
     }

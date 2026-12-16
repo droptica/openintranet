@@ -1,7 +1,7 @@
 @import "../../mixins/text";
 
 .block-content-quick_action {
-  @include body-400;
+  @include body-sm;
 
   a {
     padding: .5rem .75rem;

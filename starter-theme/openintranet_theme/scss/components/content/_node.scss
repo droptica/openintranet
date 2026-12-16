@@ -111,7 +111,7 @@
             color: $dark-navy-300;
             font-style: normal;
 
-            @include body-500;
+            @include body-md;
 
             .profile {
               padding: 0;
@@ -125,7 +125,7 @@
               padding: 2px 6px;
               border-radius: .5 * $border-radius;
 
-              @include body-300;
+              @include body-xs;
             }
 
             &--public {
@@ -208,7 +208,7 @@
                   color: $body-tertiary-color;
                   padding: 0;
 
-                  @include body-500;
+                  @include body-md;
 
                   &:hover {
                     color: $body-secondary-color;
@@ -233,7 +233,7 @@
                     padding: 4px 12px;
                     border-radius: .5 * $border-radius;
 
-                    @include body-400;
+                    @include body-sm;
                   }
                 }
               }
@@ -295,7 +295,7 @@
                     align-items: center;
                     padding: .5rem 1rem;
 
-                    @include body-500;
+                    @include body-md;
 
                     font-weight: 600;
 
@@ -426,7 +426,7 @@
             }
 
             .votingapi-reaction-count {
-              @include subtitle-300;
+              @include subtitle-sm;
 
               font-weight: 600;
             }

@@ -88,9 +88,11 @@
         <img src="{{ base_path ~ directory }}/images/placeholder_news.png" alt="News placeholder" class="w-100" />
       </a>
     {% endif %}
-    <span class="field--name-created-at">
-      {{ node.getCreatedTime|format_date('news_teaser') }}
-    </span>
+    {% if date|striptags|trim is not same as('') %}
+      <span class="field--name-created-at">
+        {{ date }}
+      </span>
+    {% endif %}
     <header>
       {{ title_prefix }}
       {% if label and not page %}

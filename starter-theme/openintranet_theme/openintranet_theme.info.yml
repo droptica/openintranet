@@ -10,6 +10,9 @@ libraries:
   - openintranet_theme/global-styling
 libraries-override:
   bootstrap_barrio/global-styling: false
+libraries-extend:
+  calendar_view_multiday/multiday:
+    - openintranet_theme/calendar-multiday-resize
 
 regions:
   top_header_logo: 'Top header logo'

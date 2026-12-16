@@ -17,7 +17,7 @@
     border-radius: $border-radius;
     margin: .125em 0 .125em 1rem;
 
-    @include subtitle-300;
+    @include subtitle-sm;
 
     .dropbutton-toggle button {
       background-color: unset;
@@ -30,7 +30,7 @@
       padding: 0;
       color: $body-secondary-color;
 
-      @include subtitle-300;
+      @include subtitle-sm;
     }
 
     .dropbutton-action:hover, a:hover {

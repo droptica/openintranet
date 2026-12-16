@@ -15,6 +15,13 @@ global-styling:
     - core/drupal
     - core/once
 
+calendar-multiday-resize:
+  js:
+    js/calendar-multiday-resize.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
 search-results:
   js:
     js/search-results.js: {}

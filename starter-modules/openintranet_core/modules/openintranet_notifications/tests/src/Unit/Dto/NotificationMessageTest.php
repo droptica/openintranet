@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_notifications\Unit\Dto;
 
 use Drupal\openintranet_notifications\Dto\NotificationMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversDefaultClass \Drupal\openintranet_notifications\Dto\NotificationMessage
- * @group openintranet_notifications
+ * Tests the NotificationMessage DTO.
  */
+#[CoversClass(NotificationMessage::class)]
+#[Group('openintranet_notifications')]
 final class NotificationMessageTest extends TestCase {
 
   /**

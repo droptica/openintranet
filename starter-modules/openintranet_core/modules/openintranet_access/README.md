@@ -60,6 +60,34 @@ When content has restrictions:
 Group membership includes hierarchy:
 - If user is in "Sales Team" (child of "Sales Department"), they can access content restricted to "Sales Department"
 
+### Unpublished content
+
+The node grants are built per translation, because each translation has its
+own published status. An unpublished node or translation can be viewed only by:
+- its author (core "view own unpublished content" permission),
+- users with "bypass node access",
+- users with the "edit any <type> content" permission for that content type
+  (grant realm `oi_access_editor_<type>`).
+
+Being on the access list of a restricted node (group, individual user, owner)
+does not let a user view its unpublished translations. For a restricted,
+unpublished node the editor grant is not given either, so only the author and
+administrators can view it.
+
+The access list only grants viewing. Editing, deleting and reverting a
+restricted node, document or folder still need the matching permission, and
+users outside the list are refused all of them.
+
+After changing this logic on an existing site, rebuild the grants:
+`drush php:eval "node_access_rebuild();"`
+
+### Node grants and page caching
+
+A user's node grants are part of the cache key of every page that shows
+content. The grant in the `oi_access_user` realm is therefore given only to
+accounts that are listed by name on at least one node. Everyone else shares
+cached pages with the users who have the same groups and permissions.
+
 ## Permissions
 
 | Permission | Description |
@@ -167,6 +195,7 @@ The module includes PHPUnit kernel tests covering:
 - **OiAccessCheckerTest**: Access checking, group/user access, inheritance
 - **OiAccessManagerTest**: Set/add/remove access groups and users
 - **OiGroupHierarchyTest**: Children, descendants, ancestors
+- **OiNodeGrantsTest**: Node grants for published, unpublished and restricted translations
 - **OiDocumentListAccessTest**: Nested folder inheritance; restricted documents and folders hidden from lists, search, counts, autocomplete and admin lists; adding into a restricted folder
 
 ### Running Tests

@@ -30,7 +30,7 @@
           .js-form-item {
             label, .fieldset-legend {
               
-              @include body-500;
+              @include body-md;
               color: $brand-600;
               font-size: 1.125rem;
             }
@@ -79,7 +79,7 @@
               margin-top: .25rem;
               padding: .75rem 1rem;
 
-              @include body-400;
+              @include body-sm;
             }
           }
 
@@ -91,7 +91,7 @@
               margin-top: .25rem;
               padding: .75rem 1rem;
 
-              @include body-400;
+              @include body-sm;
             }
           }
 
@@ -118,7 +118,7 @@
               margin-top: .25rem;
               background: $white;
 
-              @include body-400;
+              @include body-sm;
 
               &:placeholder-shown {
                 font-style: italic;

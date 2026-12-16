@@ -1,7 +1,7 @@
 _meta:
   version: '1.0'
   entity_type: taxonomy_term
-  uuid: forumcat-0000-0000-0000-000000000005
+  uuid: 0b4ebf4e-fbe6-4ae7-93a2-096bc8f75cfe
   bundle: forum_category
   default_langcode: en
 default:
@@ -10,14 +10,14 @@ default:
       value: true
   name:
     -
-      value: Off-Topic
+      value: Announcements
   description:
     -
-      value: '<p>Casual conversations unrelated to work.</p>'
+      value: '<p>Official announcements and updates from the company.</p>'
       format: full_html
   weight:
     -
-      value: 4
+      value: 2
   parent:
     -
       target_id: 0
@@ -26,12 +26,12 @@ default:
       value: true
   path:
     -
-      alias: /forum/category/off-topic
+      alias: /forum/category/announcements
       langcode: en
       pathauto: 1
   field_category_icon:
     -
-      value: 'mdi:coffee'
+      value: 'mdi:bullhorn'
       classes: ''
       decorative: true
       arialabel: ''

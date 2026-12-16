@@ -47,8 +47,8 @@ final class ForumBrowserFiltersBlock extends BlockBase implements ContainerFacto
     array $configuration,
     string $plugin_id,
     mixed $plugin_definition,
-    private readonly ForumFilterOptionsBuilderInterface $filterOptionsBuilder,
-    private readonly ForumCategoryTreeServiceInterface $categoryTreeService,
+    protected readonly ForumFilterOptionsBuilderInterface $filterOptionsBuilder,
+    protected readonly ForumCategoryTreeServiceInterface $categoryTreeService,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }

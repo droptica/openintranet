@@ -49,7 +49,11 @@ final class ForumFeedController implements ContainerInjectionInterface {
       '#has_featured' => !Element::isEmpty($featured),
       '#left_rail' => $left_rail,
       '#has_left_rail' => $left_rail !== [],
-      '#center_rail' => views_embed_view('forum_latest_posts', 'block_1') ?? [],
+      '#center_rail' => [
+        '#type' => 'view',
+        '#name' => 'forum_latest_posts',
+        '#display_id' => 'block_1',
+      ],
       '#right_rail' => $sidebar_second,
       '#has_right_rail' => $this->pageContext->regionHasBlocks($sidebar_second),
       '#tabs' => $this->pageContext->buildForumPageTabs('forum_latest_posts'),

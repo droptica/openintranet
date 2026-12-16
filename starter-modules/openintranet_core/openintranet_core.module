@@ -9,12 +9,16 @@ declare(strict_types=1);
 
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\node\NodeInterface;
+use Drupal\openintranet_core\FrontendEditingToggleLazyBuilder;
 
 /**
  * Implements hook_menu_links_discovered_alter().
@@ -175,6 +179,10 @@ function openintranet_core_menu_links_discovered_alter(array &$links): void {
  * Implements hook_views_data_alter().
  */
 function openintranet_core_views_data_alter(array &$data): void {
+  if (isset($data['user__field_hide_in_directory']['field_hide_in_directory_value']['filter'])) {
+    $data['user__field_hide_in_directory']['field_hide_in_directory_value']['filter']['accept null'] = TRUE;
+  }
+
   // Flag 5.x has no user -> flagging Views relationship; the report needs one.
   if (!\Drupal::hasService('flag')) {
     return;
@@ -233,5 +241,87 @@ function openintranet_core_entity_view_alter(array &$build, EntityInterface $ent
       '#create_placeholder' => TRUE,
       '#weight' => $build[$name]['#weight'] ?? 0,
     ];
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view_alter() for node entities.
+ *
+ * Views by users who may edit the node are not counted by the Statistics
+ * module.
+ */
+function openintranet_core_node_view_alter(array &$build, NodeInterface $node, EntityViewDisplayInterface $display): void {
+  if (!isset($build['#attached']['drupalSettings']['statistics'])) {
+    return;
+  }
+  $access = $node->access('update', NULL, TRUE);
+  CacheableMetadata::createFromRenderArray($build)
+    ->addCacheableDependency($access)
+    ->applyTo($build);
+  if (!$access->isAllowed()) {
+    return;
+  }
+  unset($build['#attached']['drupalSettings']['statistics']);
+  $build['#attached']['library'] = array_values(array_diff($build['#attached']['library'] ?? [], ['statistics/drupal.statistics']));
+}
+
+/**
+ * Implements hook_language_fallback_candidates_OPERATION_alter().
+ */
+function openintranet_core_language_fallback_candidates_entity_view_alter(array &$candidates, array $context): void {
+  $node = $context['data'] ?? NULL;
+
+  if (FALSE === $node instanceof NodeInterface) {
+    return;
+  }
+
+  foreach (array_keys($node->getTranslationLanguages()) as $langcode) {
+    if (FALSE === $node->getTranslation($langcode)->isPublished()) {
+      unset($candidates[$langcode]);
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page templates.
+ */
+function openintranet_core_preprocess_page(array &$variables): void {
+  if (isset($variables['page']['content']['frontend_editing_toggle'])) {
+    $variables['page']['content']['frontend_editing_toggle'] = [
+      '#lazy_builder' => [FrontendEditingToggleLazyBuilder::CALLBACK, []],
+      '#create_placeholder' => TRUE,
+    ];
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for html templates.
+ */
+function openintranet_core_preprocess_html(array &$variables): void {
+  // frontend_editing adds this class per user with no cache context, so strip
+  // it and re-add it here.
+  $classes = array_diff((array) ($variables['attributes']['class'] ?? []), [FrontendEditingToggleLazyBuilder::HIDDEN_BODY_CLASS]);
+  $is_toggle_shown = \Drupal::moduleHandler()->moduleExists('frontend_editing')
+    && (bool) \Drupal::config('frontend_editing.settings')->get('ui_toggle')
+    && \Drupal::currentUser()->hasPermission('access frontend editing')
+    && FALSE === \Drupal::service('router.admin_context')->isAdminRoute();
+
+  if ($is_toggle_shown) {
+    $classes[] = FrontendEditingToggleLazyBuilder::HIDDEN_BODY_CLASS;
+    $variables['#attached']['library'][] = FrontendEditingToggleLazyBuilder::LIBRARY;
+  }
+
+  $variables['attributes']['class'] = array_values($classes);
+}
+
+/**
+ * Implements hook_entity_base_field_info_alter().
+ */
+function openintranet_core_entity_base_field_info_alter(array &$fields, EntityTypeInterface $entity_type): void {
+  if (
+    'node' === $entity_type->id()
+    && isset($fields['created'])
+  ) {
+    $fields['created']->setDisplayConfigurable('view', TRUE);
   }
 }

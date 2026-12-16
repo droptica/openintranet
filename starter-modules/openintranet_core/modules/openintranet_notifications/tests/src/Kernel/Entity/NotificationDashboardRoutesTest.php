@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\Tests\openintranet_notifications\Kernel\Entity;
 
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the dashboard collection routes from the entity route providers.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationDashboardRoutesTest extends KernelTestBase {
 
   /**

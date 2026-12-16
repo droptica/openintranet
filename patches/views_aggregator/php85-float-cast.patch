@@ -1,0 +1,29 @@
+--- a/src/Plugin/views/style/Table.php
++++ b/src/Plugin/views/style/Table.php
+@@ -1474,14 +1474,14 @@
+       $cell2 = $this->getFieldValue($row2->num, $field_name);
+     }
+ 
+-    if ((double) $cell1 == (double) $cell2) {
++    if ((float) $cell1 == (float) $cell2) {
+       // If both cells cast to zero, then compare alphabetically.
+       $compare = ($cell1 == $cell2) ? 0 : ($cell1 < $cell2 ? -1 : 1);
+     }
+     else {
+       // Compare numerically, i.e. "20 km" comes after "9.5 km".
+       // The double cast causes a read up to the first non-number related char.
+-      $compare = (double) $cell1 < (double) $cell2 ? -1 : 1;
++      $compare = (float) $cell1 < (float) $cell2 ? -1 : 1;
+     }
+     return ($this->order == 'asc') ? $compare : -$compare;
+   }
+--- a/views_aggregator_functions.inc
++++ b/views_aggregator_functions.inc
+@@ -744,6 +744,6 @@
+     // Leave last dot as decimal separator, get rid of the rest.
+     $stripped = preg_replace('/\./', '', $stripped, $dots_count - 1);
+   }
+-  $value = preg_match('/[-+]?\d*\.?\d+/', $stripped, $matches) ? (double) $matches[0] : FALSE;
++  $value = preg_match('/[-+]?\d*\.?\d+/', $stripped, $matches) ? (float) $matches[0] : FALSE;
+   return $value;
+ }

@@ -5,7 +5,7 @@ _meta:
   bundle: forum_category
   default_langcode: en
   depends:
-    forumcat-0000-0000-0000-000000000005: taxonomy_term
+    94678214-7c5e-4491-97a1-c6ff05348562: taxonomy_term
 default:
   status:
     -
@@ -22,7 +22,7 @@ default:
       value: 0
   parent:
     -
-      entity: forumcat-0000-0000-0000-000000000005
+      entity: 94678214-7c5e-4491-97a1-c6ff05348562
   revision_translation_affected:
     -
       value: true

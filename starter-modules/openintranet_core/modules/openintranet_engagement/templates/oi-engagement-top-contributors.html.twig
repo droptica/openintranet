@@ -66,7 +66,7 @@
               <td>{{ user.name }}</td>
               <td>{{ user.total_score }}</td>
               <td>{{ user.event_count }}</td>
-              <td>{{ user.last_activity ? user.last_activity|date('Y-m-d') : '-' }}</td>
+              <td>{{ user.last_activity ? user.last_activity|format_date('news_teaser') : '-' }}</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -96,7 +96,7 @@
               <td>{{ user.name }}</td>
               <td>{{ user.total_score }}</td>
               <td>{{ user.event_count }}</td>
-              <td>{{ user.last_activity ? user.last_activity|date('Y-m-d') : '-' }}</td>
+              <td>{{ user.last_activity ? user.last_activity|format_date('news_teaser') : '-' }}</td>
             </tr>
           {% endfor %}
         </tbody>

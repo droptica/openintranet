@@ -7,14 +7,25 @@ namespace Drupal\openintranet_access\Service;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Session\AccountInterface;
-use Drupal\openintranet_access\Entity\OiGroupInterface;
 use Drupal\user\EntityOwnerInterface;
 
 /**
  * Service for checking entity access based on OI groups.
  */
 final class OiAccessChecker implements OiAccessCheckerInterface {
+
+  private const string RECORD_TABLE = 'oi_access_record';
+
+  private const string GRANT_TYPE_USER = 'user';
+
+  /**
+   * Results of isListedDirectly(), keyed by entity type ID and user ID.
+   *
+   * @var array<string, array<int, bool>>
+   */
+  private array $listedDirectly = [];
 
   /**
    * Constructs the access checker.
@@ -23,6 +34,7 @@ final class OiAccessChecker implements OiAccessCheckerInterface {
     protected readonly OiGroupManagerInterface $groupManager,
     protected readonly Connection $database,
     protected readonly ConfigFactoryInterface $configFactory,
+    protected readonly EntityTypeManagerInterface $entityTypeManager,
   ) {}
 
   /**
@@ -38,7 +50,10 @@ final class OiAccessChecker implements OiAccessCheckerInterface {
 
     // Owner always has access (if configured).
     if ($config->get('behavior.owner_always_has_access')) {
-      if ($entity instanceof EntityOwnerInterface && $entity->getOwnerId() === (int) $account->id()) {
+      if (
+        $entity instanceof EntityOwnerInterface
+        && (int) $entity->getOwnerId() === (int) $account->id()
+      ) {
         return TRUE;
       }
     }
@@ -115,7 +130,7 @@ final class OiAccessChecker implements OiAccessCheckerInterface {
       return [];
     }
 
-    $storage = \Drupal::entityTypeManager()->getStorage('oi_group');
+    $storage = $this->entityTypeManager->getStorage('oi_group');
     return $storage->loadMultiple($groupIds);
   }
 
@@ -154,6 +169,28 @@ final class OiAccessChecker implements OiAccessCheckerInterface {
     }
 
     return array_unique($userIds);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isListedDirectly(int $uid, string $entity_type_id): bool {
+    $this->listedDirectly[$entity_type_id][$uid] ??= 0 < (int) $this->database->select(self::RECORD_TABLE, 'oar')
+      ->condition('entity_type', $entity_type_id)
+      ->condition('grant_type', self::GRANT_TYPE_USER)
+      ->condition('target_id', $uid)
+      ->countQuery()
+      ->execute()
+      ->fetchField();
+
+    return $this->listedDirectly[$entity_type_id][$uid];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function resetCache(): void {
+    $this->listedDirectly = [];
   }
 
 }

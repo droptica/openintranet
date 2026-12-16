@@ -8,15 +8,17 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Entity\Handler\NotificationListBuilder;
 use Drupal\openintranet_notifications\Entity\Notification;
 use Drupal\openintranet_notifications\Entity\NotificationInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\InputBag;
 
 /**
  * Tests the notification list builder (Chunk 4B).
- *
- * @group openintranet_notifications
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\Entity\Handler\NotificationListBuilder
  */
+#[CoversClass(NotificationListBuilder::class)]
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationListBuilderTest extends KernelTestBase {
 
   /**
@@ -52,7 +54,7 @@ final class NotificationListBuilderTest extends KernelTestBase {
   /**
    * The header exposes every documented column.
    *
-   * @covers ::buildHeader
+   * @legacy-covers ::buildHeader
    */
   public function testHeaderHasExpectedColumns(): void {
     $list_builder = $this->container->get('entity_type.manager')
@@ -67,7 +69,7 @@ final class NotificationListBuilderTest extends KernelTestBase {
   /**
    * Rows carry the entity values, with read rendered Yes/No from read_at.
    *
-   * @covers ::buildRow
+   * @legacy-covers ::buildRow
    */
   public function testRowRendersColumnsAndReadState(): void {
     $unread = Notification::create([
@@ -110,7 +112,7 @@ final class NotificationListBuilderTest extends KernelTestBase {
   /**
    * With no status filter the list returns every notification.
    *
-   * @covers ::getEntityIds
+   * @legacy-covers ::getEntityIds
    */
   public function testNoFilterReturnsAll(): void {
     $this->seedStatuses();
@@ -121,7 +123,7 @@ final class NotificationListBuilderTest extends KernelTestBase {
   /**
    * A valid status filter narrows the list to that status only.
    *
-   * @covers ::getEntityIds
+   * @legacy-covers ::getEntityIds
    */
   public function testStatusFilterReturnsOnlyMatching(): void {
     $this->seedStatuses();
@@ -139,7 +141,7 @@ final class NotificationListBuilderTest extends KernelTestBase {
   /**
    * An unknown status value is ignored and the list is unfiltered.
    *
-   * @covers ::getEntityIds
+   * @legacy-covers ::getEntityIds
    */
   public function testInvalidStatusFilterIgnored(): void {
     $this->seedStatuses();
@@ -150,7 +152,7 @@ final class NotificationListBuilderTest extends KernelTestBase {
   /**
    * The render() output prepends a status filter form above the table.
    *
-   * @covers ::render
+   * @legacy-covers ::render
    */
   public function testRenderPrependsFilterForm(): void {
     $this->setRequestQuery([]);
@@ -165,7 +167,7 @@ final class NotificationListBuilderTest extends KernelTestBase {
    * The status filter vocabulary is single-sourced from the entity's
    * allowed_values, so it cannot drift (regression: 'resolving' was missing).
    *
-   * @covers ::statusFilterOptions
+   * @legacy-covers ::statusFilterOptions
    */
   public function testStatusFilterMatchesEntityAllowedValues(): void {
     $allowed = $this->container->get('entity_field.manager')
@@ -175,7 +177,6 @@ final class NotificationListBuilderTest extends KernelTestBase {
     $list_builder = $this->container->get('entity_type.manager')
       ->getListBuilder('openintranet_notification');
     $method = new \ReflectionMethod($list_builder, 'statusFilterOptions');
-    $method->setAccessible(TRUE);
     $options = $method->invoke($list_builder);
 
     self::assertArrayHasKey('resolving', $options);
@@ -218,7 +219,6 @@ final class NotificationListBuilderTest extends KernelTestBase {
     $list_builder = $this->container->get('entity_type.manager')
       ->getListBuilder('openintranet_notification');
     $method = new \ReflectionMethod($list_builder, 'getEntityIds');
-    $method->setAccessible(TRUE);
     return array_values($method->invoke($list_builder));
   }
 

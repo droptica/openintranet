@@ -6,7 +6,7 @@
   font-size: .875rem;
   margin-top: 56px;
 
-  @include body-500;
+  @include body-md;
 
   .nav-link, .navbar-nav .nav-item > .nav-link {
     color: $footer_color;
@@ -24,7 +24,7 @@
 
   a {
     color: $footer_color;
-    @include body-500;
+    @include body-md;
   }
 
   &__bottom {

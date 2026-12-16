@@ -11,14 +11,16 @@ use Drupal\openintranet_notifications\Entity\NotificationType;
 use Drupal\openintranet_notifications\Entity\UserNotificationSettingsInterface;
 use Drupal\openintranet_notifications\Form\UserNotificationPreferencesForm;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the user notification preference matrix form (§14, Chunk 5A).
- *
- * @group openintranet_notifications
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\Form\UserNotificationPreferencesForm
  */
+#[CoversClass(UserNotificationPreferencesForm::class)]
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class UserNotificationPreferencesFormTest extends KernelTestBase {
 
   /**
@@ -119,7 +121,7 @@ final class UserNotificationPreferencesFormTest extends KernelTestBase {
   /**
    * The form lists only overridable types as rows.
    *
-   * @covers ::buildForm
+   * @legacy-covers ::buildForm
    */
   public function testNonOverridableTypeIsAbsent(): void {
     // Build through the form builder so element defaults (e.g.
@@ -153,7 +155,7 @@ final class UserNotificationPreferencesFormTest extends KernelTestBase {
   /**
    * Toggling a non-forced cell flips the stored preference.
    *
-   * @covers ::submitForm
+   * @legacy-covers ::submitForm
    */
   public function testToggledCellPersists(): void {
     $form_state = $this->submit([
@@ -177,7 +179,7 @@ final class UserNotificationPreferencesFormTest extends KernelTestBase {
   /**
    * A forced channel stays TRUE even when submitted unchecked.
    *
-   * @covers ::submitForm
+   * @legacy-covers ::submitForm
    */
   public function testForcedCellStaysOnWhenUnchecked(): void {
     $this->submit([
@@ -203,7 +205,7 @@ final class UserNotificationPreferencesFormTest extends KernelTestBase {
   /**
    * Quiet-hours fields persist to the settings entity.
    *
-   * @covers ::submitForm
+   * @legacy-covers ::submitForm
    */
   public function testQuietHoursPersist(): void {
     $this->submit([
@@ -228,7 +230,7 @@ final class UserNotificationPreferencesFormTest extends KernelTestBase {
   /**
    * A malformed quiet-hours time is rejected with a form error.
    *
-   * @covers ::validateForm
+   * @legacy-covers ::validateForm
    */
   public function testInvalidQuietHoursTimeIsRejected(): void {
     $form_state = $this->submit([
@@ -257,7 +259,7 @@ final class UserNotificationPreferencesFormTest extends KernelTestBase {
   /**
    * A well-formed quiet-hours time passes validation and persists.
    *
-   * @covers ::validateForm
+   * @legacy-covers ::validateForm
    */
   public function testValidQuietHoursTimePasses(): void {
     $form_state = $this->submit([
@@ -282,7 +284,7 @@ final class UserNotificationPreferencesFormTest extends KernelTestBase {
   /**
    * Both bounds are required when quiet hours are enabled.
    *
-   * @covers ::validateForm
+   * @legacy-covers ::validateForm
    */
   public function testQuietHoursRequireBothTimes(): void {
     $form_state = $this->submit([
@@ -304,7 +306,7 @@ final class UserNotificationPreferencesFormTest extends KernelTestBase {
   /**
    * Equal quiet-hours bounds are rejected as an inactive window.
    *
-   * @covers ::validateForm
+   * @legacy-covers ::validateForm
    */
   public function testQuietHoursRequireDifferentTimes(): void {
     $form_state = $this->submit([
@@ -326,7 +328,7 @@ final class UserNotificationPreferencesFormTest extends KernelTestBase {
   /**
    * Disabling quiet hours clears the complete persisted window.
    *
-   * @covers ::submitForm
+   * @legacy-covers ::submitForm
    */
   public function testDisablingQuietHoursClearsWindow(): void {
     $values = [
@@ -357,7 +359,7 @@ final class UserNotificationPreferencesFormTest extends KernelTestBase {
   /**
    * Preferences for diagnostic channels remain untouched when hidden.
    *
-   * @covers ::submitForm
+   * @legacy-covers ::submitForm
    */
   public function testHiddenChannelPreferenceIsPreserved(): void {
     $settings = $this->container

@@ -7,6 +7,8 @@ namespace Drupal\Tests\openintranet_notifications\Kernel\Type;
 use Drupal\Component\Serialization\Yaml;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Entity\NotificationTypeInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the shipped notification_type config entities.
@@ -16,9 +18,9 @@ use Drupal\openintranet_notifications\Entity\NotificationTypeInterface;
  * "consultation_review_assigned" types ship in recipe config directories; they
  * are not auto-installed, so the test imports the YAML files directly and lets
  * the strict config-schema checker validate them.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationTypeInstallTest extends KernelTestBase {
 
   /**

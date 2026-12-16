@@ -23,7 +23,11 @@ forum.page:
   css:
     theme:
       css/forum-page.css: {}
+  js:
+    js/forum-tabs.js: {}
   dependencies:
+    - core/drupal
+    - core/once
     - openintranet_forum/forum.components
 
 # Breadcrumb navigation component.

@@ -120,7 +120,7 @@
 
   // Clamp to two lines so every row is a uniform height (ellipsis overflow).
   &__text {
-    @include body-400;
+    @include body-sm;
 
     flex: 1;
     min-width: 0;
@@ -165,7 +165,7 @@
   }
 
   &__empty {
-    @include body-400;
+    @include body-sm;
 
     margin: 0;
     padding: 1rem .875rem;

@@ -8,14 +8,16 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\openintranet_notifications\Access\NotificationPreferencesAccess;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests own-only access to the preference form (§14 security, Chunk 5A).
- *
- * @group openintranet_notifications
- *
- * @coversDefaultClass \Drupal\openintranet_notifications\Access\NotificationPreferencesAccess
  */
+#[CoversClass(NotificationPreferencesAccess::class)]
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class NotificationPreferencesAccessTest extends KernelTestBase {
 
   /**
@@ -84,7 +86,7 @@ final class NotificationPreferencesAccessTest extends KernelTestBase {
   /**
    * The owner with the own-preferences permission is allowed.
    *
-   * @covers ::access
+   * @legacy-covers ::access
    */
   public function testOwnerWithPermissionAllowed(): void {
     $owner = $this->makeUser('owner', ['administer own notification preferences']);
@@ -95,7 +97,7 @@ final class NotificationPreferencesAccessTest extends KernelTestBase {
   /**
    * The owner without the permission is forbidden.
    *
-   * @covers ::access
+   * @legacy-covers ::access
    */
   public function testOwnerWithoutPermissionForbidden(): void {
     $owner = $this->makeUser('plain');
@@ -106,7 +108,7 @@ final class NotificationPreferencesAccessTest extends KernelTestBase {
   /**
    * A different non-admin user cannot reach another user's preferences.
    *
-   * @covers ::access
+   * @legacy-covers ::access
    */
   public function testOtherNonAdminForbidden(): void {
     $target = $this->makeUser('target', ['administer own notification preferences']);
@@ -118,7 +120,7 @@ final class NotificationPreferencesAccessTest extends KernelTestBase {
   /**
    * An administrator with "administer users" may open any user's preferences.
    *
-   * @covers ::access
+   * @legacy-covers ::access
    */
   public function testAdminAllowed(): void {
     $target = $this->makeUser('target2');
@@ -130,7 +132,7 @@ final class NotificationPreferencesAccessTest extends KernelTestBase {
   /**
    * Anonymous is forbidden.
    *
-   * @covers ::access
+   * @legacy-covers ::access
    */
   public function testAnonymousForbidden(): void {
     $target = $this->makeUser('target3', ['administer own notification preferences']);

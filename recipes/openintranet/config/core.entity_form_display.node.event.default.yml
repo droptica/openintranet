@@ -9,6 +9,7 @@ dependencies:
     - field.field.node.event.field_event_location
     - field.field.node.event.field_event_online
     - field.field.node.event.field_event_online_text
+    - field.field.node.event.field_event_platform
     - field.field.node.event.field_hide_location
     - field.field.node.event.field_map_location
     - node.type.event
@@ -27,6 +28,7 @@ third_party_settings:
     group_online_event:
       children:
         - field_event_online
+        - field_event_platform
         - field_event_online_text
       label: 'Online event'
       region: content
@@ -144,6 +146,14 @@ content:
       display_label: true
     third_party_settings: {  }
   field_event_online_text:
+    type: string_textfield
+    weight: 8
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_event_platform:
     type: string_textfield
     weight: 7
     region: content

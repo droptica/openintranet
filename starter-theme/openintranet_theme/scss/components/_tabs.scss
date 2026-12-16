@@ -22,7 +22,7 @@ nav.tabs[role="navigation"] {
     flex-wrap: nowrap;
 
     .nav-item .nav-link {
-      @include body-500;
+      @include body-md;
 
       background: none;
       border: none;

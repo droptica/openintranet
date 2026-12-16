@@ -39,7 +39,7 @@ form {
           color: $body-color;
           border-right: 0;
           text-align: center;
-          @include body-500;
+          @include body-md;
 
           border: none;
           padding: 8px 20px 16px 20px;
@@ -86,13 +86,13 @@ form {
     .description, .text-muted, .password-strength__title, .password-confirm-message, small {
       color: $body-tertiary-color;
 
-      @include body-300;
+      @include body-xs;
     }
 
     label, legend {
       color: $body-tertiary-color;
 
-      @include body-400-bold;
+      @include body-sm-bold;
     }
 
     .image-widget {
@@ -171,7 +171,7 @@ form {
     // The active-tab underline is provided by core via `a::before`; we only
     // need to drop the filled background box from the base theme. This block
     // intentionally overrides spacing/background only and inherits the base
-    // `form .horizontal-tab-button` typography (body-500) — keep the two in sync.
+    // `form .horizontal-tab-button` typography (body-md) — keep the two in sync.
     &.selected,
     &:hover {
       background: none;

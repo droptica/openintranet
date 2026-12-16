@@ -9,6 +9,7 @@ use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\node\NodeInterface;
 use Drupal\openintranet_forum\Service\ForumStatisticsInterface;
+use Drupal\votingapi\VoteStorageInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -71,6 +72,9 @@ final class ForumCommentVoteController extends ControllerBase {
 
     $value = $direction === 'up' ? 1 : -1;
     $vote_storage = $this->entityTypeManager()->getStorage('vote');
+    if (FALSE === $vote_storage instanceof VoteStorageInterface) {
+      throw new \LogicException('The vote entity storage must implement VoteStorageInterface.');
+    }
     $uid = (int) $account->id();
     $entity_id = (int) $comment->id();
 

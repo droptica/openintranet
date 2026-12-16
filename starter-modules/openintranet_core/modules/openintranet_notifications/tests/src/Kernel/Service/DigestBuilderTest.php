@@ -11,12 +11,14 @@ use Drupal\openintranet_notifications\Entity\NotificationType;
 use Drupal\openintranet_notifications\Event\NotificationDigestReadyEvent;
 use Drupal\openintranet_notifications\Event\NotificationEvents;
 use Drupal\openintranet_notifications\Service\DigestBuilder;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the DigestBuilder service.
- *
- * @group openintranet_notifications
  */
+#[Group('openintranet_notifications')]
+#[RunTestsInSeparateProcesses]
 final class DigestBuilderTest extends KernelTestBase {
 
   /**

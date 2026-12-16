@@ -73,7 +73,7 @@
       max-width: 100%;
       padding-top: .5rem;
 
-      @include subtitle-400;
+      @include subtitle-md;
       @include media-breakpoint-up(lg) {
         max-width: 50%;
       }

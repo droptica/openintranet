@@ -291,7 +291,7 @@ display:
           click_sort_column: value
           type: timestamp
           settings:
-            date_format: custom
+            date_format: medium
             custom_date_format: ''
             timezone: ''
             tooltip:
@@ -1096,7 +1096,7 @@ display:
           click_sort_column: value
           type: timestamp
           settings:
-            date_format: custom
+            date_format: medium
             custom_date_format: ''
             timezone: ''
             tooltip:

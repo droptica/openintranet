@@ -112,7 +112,7 @@
         "drupal/views_kanban": "^1.0",
         "drupal/views_organization_chart": "^1.0",
         "drupal/views_send": "^2.0.1",
-        "drupal/votingapi": "4.0.x-dev@dev",
+        "drupal/votingapi": "4.0.0-alpha1",
         "drupal/votingapi_reaction": "^1.13",
         "drupal/webform": "^6.3.1",
         "drush/drush": "^13",
@@ -178,11 +178,18 @@
             "drupal/custom_book_block": {
                 "Add config schema for the custom book navigation block": "patches/custom_book_block/add-config-schema.patch"
             },
+            "drupal/iconify_field": {
+                "Add config schema for the icon field settings and default value": "patches/iconify_field/add-field-settings-schema.patch"
+            },
             "drupal/votingapi": {
                 "PHP 8.5: null array offset in VotingApiViewsHooks::viewsQueryAlter()": "patches/votingapi/views-query-alter-null-table.patch"
             },
+            "drupal/views_aggregator": {
+                "PHP 8.5: replace the deprecated (double) casts with (float)": "patches/views_aggregator/php85-float-cast.patch"
+            },
             "drupal/views_organization_chart": {
-                "views_organization_chart - Drupal 11 compatibility fixes": "patches/views_organization_chart/views_organization_chart_drupal11_compatibility.patch"
+                "views_organization_chart - Drupal 11 compatibility fixes": "patches/views_organization_chart/views_organization_chart_drupal11_compatibility.patch",
+                "Render all fields of a row before the rewritten name field, so every node gets its own name": "patches/views_organization_chart/render-row-fields-before-name.patch"
             }
         }
     },

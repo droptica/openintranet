@@ -22,6 +22,9 @@ services:
   openintranet_core.reaction_lazy_builder:
     class: Drupal\openintranet_core\ReactionLazyBuilder
     arguments: ['@entity_type.manager']
+  openintranet_core.frontend_editing_toggle_lazy_builder:
+    class: Drupal\openintranet_core\FrontendEditingToggleLazyBuilder
+    arguments: ['@user.data', '@current_user']
   openintranet_core.recently_read_subscriber:
     class: Drupal\openintranet_core\EventSubscriber\RecentlyReadSubscriber
     arguments: ['@current_route_match', '@entity_type.manager', '@?recently_read']

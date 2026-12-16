@@ -22,6 +22,7 @@ final class OiAccessManager implements OiAccessManagerInterface {
     protected readonly Connection $database,
     protected readonly CacheTagsInvalidatorInterface $cacheTagsInvalidator,
     protected readonly OiAuditLoggerInterface $auditLogger,
+    protected readonly OiAccessCheckerInterface $accessChecker,
   ) {}
 
   /**
@@ -339,6 +340,7 @@ final class OiAccessManager implements OiAccessManagerInterface {
     $tags[] = 'oi_access:' . $entity->getEntityTypeId() . ':' . $entity->id();
 
     $this->cacheTagsInvalidator->invalidateTags($tags);
+    $this->accessChecker->resetCache();
 
     // For nodes, trigger node access rebuild for this node.
     // The node_access_acquire_grants function handles updating the node_access table.

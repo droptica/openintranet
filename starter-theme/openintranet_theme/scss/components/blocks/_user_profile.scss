@@ -68,7 +68,7 @@ body.page-view-employee-directory-view .user--profile {
     justify-content: center;
     color: $gray-500;
 
-    @include subtitle-300;
+    @include subtitle-sm;
   }
 
   &__phone, &__email {
@@ -120,16 +120,16 @@ body.page-view-employee-directory-view .user--profile {
   .field__label {
     color: $body-color;
 
-    @include body-500;
+    @include body-md;
   }
 
   .field__item, .field__item > * {
     color: $body-tertiary-color;
 
-    @include body-500;
+    @include body-md;
 
     a {
-      @include body-500;
+      @include body-md;
     }
   }
 
@@ -151,7 +151,7 @@ body.page-view-employee-directory-view .user--profile {
         padding-right: 0;
 
         @include link-no-hover;
-        @include body-500;
+        @include body-md;
       }
     }
 
@@ -161,7 +161,7 @@ body.page-view-employee-directory-view .user--profile {
       padding-right: 0;
 
       @include link-no-hover;
-      @include body-500;
+      @include body-md;
     }
   }
 }
@@ -191,7 +191,7 @@ body.page-view-employee-directory-view .user--profile {
 .block-views-blockuser-profile-block-about-me, .block-views-blocklatest-user-comments-block-1 {
   color: $body-tertiary-color;
 
-  @include body-500;
+  @include body-md;
 
   h2 {
     @include heading-4;

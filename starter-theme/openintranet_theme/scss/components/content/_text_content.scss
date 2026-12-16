@@ -17,5 +17,15 @@ main {
       color: $body-tertiary-color;
       @include body-italic;
     }
+
+    a:not(.btn) {
+      color: $brand-500;
+      text-decoration: underline;
+
+      &:hover,
+      &:focus {
+        color: $brand-600;
+      }
+    }
   }
 }
