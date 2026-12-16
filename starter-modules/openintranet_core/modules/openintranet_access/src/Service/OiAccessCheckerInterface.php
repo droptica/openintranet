@@ -6,7 +6,6 @@ namespace Drupal\openintranet_access\Service;
 
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Session\AccountInterface;
-use Drupal\openintranet_access\Entity\OiGroupInterface;
 
 /**
  * Interface for the access checker service.
@@ -71,5 +70,23 @@ interface OiAccessCheckerInterface {
    *   Array of unique user IDs.
    */
   public function getAllAllowedUserIds(EntityInterface $entity): array;
+
+  /**
+   * Checks whether a user is listed directly on any access list.
+   *
+   * @param int $uid
+   *   The user ID.
+   * @param string $entity_type_id
+   *   The entity type whose access lists are checked.
+   *
+   * @return bool
+   *   TRUE if any entity of that type lists this user by name.
+   */
+  public function isListedDirectly(int $uid, string $entity_type_id): bool;
+
+  /**
+   * Forgets the results of isListedDirectly() kept for this request.
+   */
+  public function resetCache(): void;
 
 }

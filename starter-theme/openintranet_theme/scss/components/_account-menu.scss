@@ -2,7 +2,7 @@
 @import "../mixins/icons";
 
 #block-openintranet-theme-account-menu {
-  @include subtitle-300;
+  @include subtitle-sm;
 
   .user-avatar {
     width: 48px;
@@ -42,7 +42,7 @@
   margin-top: .5rem;
   padding-top: 1.375rem;
 
-  @include subtitle-300;
+  @include subtitle-sm;
 
   .mobile-account-menu {
     display: flex;

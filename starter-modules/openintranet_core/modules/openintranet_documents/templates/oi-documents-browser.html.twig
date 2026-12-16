@@ -214,7 +214,7 @@
                   {% endif %}
                 </td>
                 <td>
-                  {{ folder.getChangedTime()|date('Y-m-d') }}
+                  {{ folder.getChangedTime()|format_date('news_teaser') }}
                 </td>
                 <td class="oi-folder-actions">
                   <a href="{{ path('entity.oi_folder.edit_modal', {'oi_folder': folder.id()}) }}"
@@ -327,7 +327,7 @@
                   {% endif %}
                 </td>
                 <td>
-                  {{ document.getChangedTime()|date('Y-m-d H:i') }}
+                  {{ document.getChangedTime()|format_date('short') }}
                 </td>
                 <td class="oi-document-actions">
                   <a href="{{ path('openintranet_documents.download', {'oi_document': document.id()}) }}" class="btn btn-sm btn-outline-secondary" title="{{ 'Download'|t }}">

@@ -41,7 +41,7 @@
     <div class="user-stats">
       <div class="stat">
         <span class="stat-label">{{ 'Last Active'|t }}:</span>
-        <span class="stat-value">{{ score.last_activity|date('Y-m-d H:i') }}</span>
+        <span class="stat-value">{{ score.last_activity ? score.last_activity|format_date('short') : '-' }}</span>
       </div>
       <div class="stat">
         <span class="stat-label">{{ 'Events (30d)'|t }}:</span>
@@ -102,7 +102,7 @@
               <td>{{ event.event_type }}</td>
               <td>{{ event.value }}</td>
               <td>{{ event.entity_type ? event.entity_type ~ '#' ~ event.entity_id : '-' }}</td>
-              <td>{{ event.created|date('Y-m-d H:i') }}</td>
+              <td>{{ event.created|format_date('short') }}</td>
             </tr>
           {% endfor %}
         </tbody>

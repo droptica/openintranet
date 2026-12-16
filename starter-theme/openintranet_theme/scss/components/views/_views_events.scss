@@ -79,7 +79,7 @@
         .month {
           margin-bottom: 4px;
 
-          @include body-300;
+          @include body-xs;
         }
 
         .day {
@@ -100,7 +100,7 @@
       .time {
         padding: 0;
 
-        @include body-300;
+        @include body-xs;
       }
 
       .title {
@@ -109,7 +109,7 @@
           padding: 0 !important;
 
           @include link-base;
-          @include body-400;
+          @include body-sm;
 
           &:hover {
             text-decoration: none;
@@ -121,7 +121,7 @@
       .location {
         padding: 0;
 
-        @include body-300;
+        @include body-xs;
       }
     }
 

@@ -14,14 +14,14 @@
   }
 
   &__summary {
-    @include body-400;
+    @include body-sm;
 
     margin: .25rem 0 0;
     color: $dark-navy-600;
   }
 
   &__preferences {
-    @include body-400-bold;
+    @include body-sm-bold;
 
     display: inline-flex;
     flex-shrink: 0;
@@ -54,7 +54,7 @@
   }
 
   &__date {
-    @include body-300-bold;
+    @include body-xs-bold;
 
     margin: 0;
     padding: .625rem 1.75rem;
@@ -123,7 +123,7 @@
   }
 
   &__subject {
-    @include body-500-bold;
+    @include body-md-bold;
 
     display: -webkit-box;
     overflow: hidden;
@@ -133,7 +133,7 @@
   }
 
   &__meta {
-    @include body-300;
+    @include body-xs;
 
     display: flex;
     align-items: center;
@@ -189,7 +189,7 @@
   }
 
   &__empty-text {
-    @include body-400;
+    @include body-sm;
 
     max-width: 360px;
     margin: .375rem 0 0;

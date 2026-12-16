@@ -46,7 +46,7 @@
             {{ (diff / 86400)|round }} {{ 'days ago'|t }}
           {% endif %}
         {% else %}
-          {{ comment_date|date('d/m/Y') }}
+          {{ comment_date|format_date('news_teaser') }}
         {% endif %}
       </span>
       {% if parent %}

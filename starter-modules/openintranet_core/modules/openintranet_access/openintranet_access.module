@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\node\NodeInterface;
@@ -106,8 +107,9 @@ function openintranet_access_node_grants(AccountInterface $account, string $op):
     $grants['oi_access_group'][] = (int) $group->id();
   }
 
-  // Grant for direct UID.
-  $grants['oi_access_user'][] = (int) $account->id();
+  if (\Drupal::service('openintranet_access.checker')->isListedDirectly((int) $account->id(), 'node')) {
+    $grants['oi_access_user'][] = (int) $account->id();
+  }
 
   // Grant for nodes without restrictions.
   $grants['oi_access_public'][] = 0;
@@ -180,6 +182,21 @@ function openintranet_access_node_access_records(NodeInterface $node): array {
   }
 
   return $records;
+}
+
+/**
+ * Implements hook_entity_predelete().
+ */
+function openintranet_access_entity_predelete(EntityInterface $entity): void {
+  if (FALSE === $entity instanceof ContentEntityInterface) {
+    return;
+  }
+
+  \Drupal::database()->delete('oi_access_record')
+    ->condition('entity_type', $entity->getEntityTypeId())
+    ->condition('entity_id', (int) $entity->id())
+    ->execute();
+  \Drupal::service('openintranet_access.checker')->resetCache();
 }
 
 /**

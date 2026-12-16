@@ -47,84 +47,84 @@
   font-weight: 700;
 }
 
-@mixin subtitle-600 {
+@mixin subtitle-xl {
   font-family: $font-family-sans-serif;
   font-size: 40px;
   font-weight: 400;
   line-height: 48px;
 }
 
-@mixin subtitle-500 {
+@mixin subtitle-lg {
   font-family: $font-family-sans-serif;
   font-size: 32px;
   font-weight: 400;
   line-height: 38px;
 }
 
-@mixin subtitle-400 {
+@mixin subtitle-md {
   font-family: $font-family-sans-serif;
   font-size: 20px;
   font-weight: 400;
   line-height: 24px;
 }
 
-@mixin subtitle-300 {
+@mixin subtitle-sm {
   font-family: $font-family-sans-serif;
   font-size: 14px;
   font-weight: 400;
   line-height: 16px;
 }
 
-@mixin body-700 {
+@mixin body-lg {
   font-family: $font-family-sans-serif;
   font-size: 18px;
   font-weight: 400;
   line-height: 22px;
 }
 
-@mixin body-700-bold {
+@mixin body-lg-bold {
   font-family: $font-family-sans-serif;
   font-size: 18px;
   font-weight: 700;
   line-height: 22px;
 }
 
-@mixin body-500 {
+@mixin body-md {
   font-family: $font-family-sans-serif;
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;
 }
 
-@mixin body-500-bold {
+@mixin body-md-bold {
   font-family: $font-family-sans-serif;
   font-size: 16px;
   font-weight: 700;
   line-height: 20px;
 }
 
-@mixin body-400 {
+@mixin body-sm {
   font-family: $font-family-sans-serif;
   font-size: 14px;
   font-weight: 400;
   line-height: 22px;
 }
 
-@mixin body-400-bold {
+@mixin body-sm-bold {
   font-family: $font-family-sans-serif;
   font-size: 14px;
   font-weight: 600;
   line-height: 18px;
 }
 
-@mixin body-300 {
+@mixin body-xs {
   font-family: $font-family-sans-serif;
   font-size: 12px;
   font-weight: 400;
   line-height: 16px;
 }
 
-@mixin body-300-bold {
+@mixin body-xs-bold {
   font-family: $font-family-sans-serif;
   font-size: 12px;
   font-weight: 700;
@@ -192,5 +192,5 @@ h4 {
 }
 
 h5 {
-  @include body-700;
+  @include body-lg;
 }
