@@ -186,6 +186,8 @@ form {
 
   // Picture field → tidy circular avatar next to the upload control.
   .field--name-user-picture {
+    margin: 0;
+
     .image-widget {
       align-items: center;
       gap: 1rem;
