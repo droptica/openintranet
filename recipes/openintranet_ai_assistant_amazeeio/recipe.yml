@@ -1,0 +1,41 @@
+name: 'Open Intranet AI Assistant: amazee.io'
+description: 'Sets up amazee.io for the Open Intranet AI Assistant. With an environment variable the API key is never stored in the database; without one, an amazee.io account is created and its token is kept in config. That account needs purchased credit before the chat answers.'
+type: 'Open Intranet'
+
+recipes:
+  - openintranet_ai_assistant
+
+input:
+  model:
+    data_type: string
+    description: 'amazee.io model ID. A new account offers "chat".'
+    form:
+      '#type': textfield
+      '#title': 'Model'
+    default:
+      source: value
+      value: 'chat'
+  api_key_env:
+    data_type: string
+    description: 'Name of the environment variable that holds your amazee.io API key. Leave empty to create an amazee.io account on the site; it needs purchased credit before it answers.'
+    constraints:
+      Regex:
+        pattern: '/^([A-Za-z_][A-Za-z0-9_]*)?$/'
+        message: 'Use the name of the environment variable, not the key itself.'
+    form:
+      '#type': textfield
+      '#title': 'Environment variable with the API key'
+    default:
+      source: value
+      value: ''
+
+install:
+  - ai_provider_amazeeio
+
+config:
+  actions:
+    ai_assistant_api.ai_assistant.openintranet_assistant:
+      setupOpenIntranetAssistantProvider:
+        provider: amazeeio
+        model: ${model}
+        api_key_env: ${api_key_env}

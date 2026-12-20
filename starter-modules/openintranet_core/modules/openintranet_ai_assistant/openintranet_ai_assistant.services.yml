@@ -1,0 +1,139 @@
+services:
+  Drupal\openintranet_ai_assistant\Chat\AgentRunnerDecorator:
+    decorates: ai_assistant_api.agent_runner
+    arguments:
+      - '@.inner'
+      - '@Drupal\openintranet_ai_assistant\Chat\AgentContinuation'
+      - '@Drupal\openintranet_ai_assistant\Chat\ReplyFinisher'
+      - '@Drupal\openintranet_ai_assistant\Chat\ChatRateLimiterInterface'
+      - '@config.factory'
+      - '@current_user'
+      - '@Drupal\openintranet_ai_assistant\Chat\ClientConnectionInterface'
+      - '@logger.channel.openintranet_ai_assistant'
+
+  Drupal\openintranet_ai_assistant\Chat\AgentContinuation:
+    arguments: ['@ai_assistant_api.tempstore.private', '@config.factory']
+
+  Drupal\openintranet_ai_assistant\Chat\ClientConnectionInterface:
+    class: Drupal\openintranet_ai_assistant\Chat\ClientConnection
+
+  Drupal\openintranet_ai_assistant\Chat\ReplyFinisher:
+    arguments:
+      - !tagged_iterator openintranet_ai_assistant.reply_processor
+
+  Drupal\openintranet_ai_assistant\Chat\ChatRateLimiterInterface:
+    class: Drupal\openintranet_ai_assistant\Chat\ChatRateLimiter
+    arguments: ['@flood', '@current_user', '@config.factory']
+
+  Drupal\openintranet_ai_assistant\Chat\OwnHostLinkProcessor:
+    arguments: ['@request_stack']
+    tags:
+      - { name: openintranet_ai_assistant.reply_processor, priority: 0 }
+
+  Drupal\openintranet_ai_assistant\Chat\LinkUnescapingHostnameFilter:
+    decorates: ai.hostname_filter_service
+    arguments: ['@logger.factory', '@config.factory']
+
+  Drupal\openintranet_ai_assistant\Chat\ChatWidget:
+    arguments: ['@file_url_generator', '@extension.list.module', '@config.factory', '@current_user', '@entity_type.manager']
+
+  Drupal\openintranet_ai_assistant\Chat\AssistantAvailabilityInterface:
+    class: Drupal\openintranet_ai_assistant\Chat\AssistantAvailability
+    arguments:
+      - '@entity_type.manager'
+      - '@config.factory'
+      - '@ai.provider'
+      - '@Drupal\openintranet_ai_assistant\Setup\ProviderKeySettings'
+
+  Drupal\openintranet_ai_assistant\Retrieval\ViewableTextInterface:
+    class: Drupal\openintranet_ai_assistant\Retrieval\ViewableText
+
+  Drupal\openintranet_ai_assistant\Retrieval\MatchExcerptInterface:
+    class: Drupal\openintranet_ai_assistant\Retrieval\MatchExcerpt
+    arguments:
+      - '@Drupal\openintranet_ai_assistant\Retrieval\ViewableTextInterface'
+      - '@Drupal\openintranet_ai_assistant\Retrieval\WordForms'
+
+  Drupal\openintranet_ai_assistant\Retrieval\WordForms:
+    arguments: ['@transliteration']
+
+  Drupal\openintranet_ai_assistant\Retrieval\IndexSearchInterface:
+    class: Drupal\openintranet_ai_assistant\Retrieval\IndexSearch
+    arguments: ['@entity_type.manager', '@logger.channel.openintranet_ai_assistant']
+
+  Drupal\openintranet_ai_assistant\Retrieval\Menu\AccessibleMenuLinksInterface:
+    class: Drupal\openintranet_ai_assistant\Retrieval\Menu\AccessibleMenuLinks
+    arguments: ['@menu.link_tree']
+
+  Drupal\openintranet_ai_assistant\Retrieval\Menu\PageMatcher:
+    arguments: ['@Drupal\openintranet_ai_assistant\Retrieval\WordForms']
+
+  Drupal\openintranet_ai_assistant\Retrieval\ToolOutput: {}
+
+  Drupal\openintranet_ai_assistant\Retrieval\Summary\SummaryBuilderChain:
+    arguments:
+      - !tagged_iterator openintranet_ai_assistant.summary_builder
+
+  Drupal\openintranet_ai_assistant\Retrieval\Node\NodeSummaryBuilder:
+    arguments: ['@Drupal\openintranet_ai_assistant\Retrieval\ViewableTextInterface', '@date.formatter']
+    tags:
+      - { name: openintranet_ai_assistant.summary_builder, priority: 0 }
+
+  Drupal\openintranet_ai_assistant\Retrieval\Node\EventSummaryBuilder:
+    arguments:
+      - '@Drupal\openintranet_ai_assistant\Retrieval\ViewableTextInterface'
+      - '@date.formatter'
+      - '@Drupal\openintranet_ai_assistant\Retrieval\Node\NodeSummaryBuilder'
+    tags:
+      - { name: openintranet_ai_assistant.summary_builder, priority: 10 }
+
+  Drupal\openintranet_ai_assistant\Retrieval\User\EmployeeDirectoryInterface:
+    class: Drupal\openintranet_ai_assistant\Retrieval\User\EmployeeDirectory
+    arguments:
+      - '@Drupal\openintranet_ai_assistant\Retrieval\IndexSearchInterface'
+      - '@Drupal\openintranet_ai_assistant\Retrieval\MatchExcerptInterface'
+      - '@entity_type.manager'
+
+  Drupal\openintranet_ai_assistant\Retrieval\User\UserSummaryBuilder:
+    arguments: ['@Drupal\openintranet_ai_assistant\Retrieval\ViewableTextInterface']
+    tags:
+      - { name: openintranet_ai_assistant.summary_builder, priority: 0 }
+
+  Drupal\openintranet_ai_assistant\Retrieval\Document\DocumentSummaryBuilder:
+    arguments: ['@Drupal\openintranet_ai_assistant\Retrieval\ViewableTextInterface', '@date.formatter']
+    tags:
+      - { name: openintranet_ai_assistant.summary_builder, priority: 0 }
+
+  Drupal\openintranet_ai_assistant\Retrieval\Summary\EntitySummaryBuilder:
+    tags:
+      - { name: openintranet_ai_assistant.summary_builder, priority: -100 }
+
+  Drupal\openintranet_ai_assistant\Setup\ProviderConfiguratorInterface:
+    class: Drupal\openintranet_ai_assistant\Setup\ProviderConfigurator
+    arguments:
+      - '@ai.provider'
+      - '@config.factory'
+      - '@Drupal\openintranet_ai_assistant\Setup\EnvKeyProvisioner'
+      - '@Drupal\openintranet_ai_assistant\Setup\ProviderKeySettings'
+      - !tagged_iterator openintranet_ai_assistant.keyless_setup
+
+  Drupal\openintranet_ai_assistant\Setup\ProviderKeySettings:
+    arguments: ['@config.factory']
+
+  Drupal\openintranet_ai_assistant\Setup\EnvKeyProvisioner:
+    arguments: ['@entity_type.manager']
+
+  Drupal\openintranet_ai_assistant\Setup\AmazeeTrialSetup:
+    arguments:
+      - '@logger.channel.openintranet_ai_assistant'
+      - '@?Drupal\ai_provider_amazeeio\TrialAccess\TrialAccountProvisionerFactoryInterface'
+      - '@?Drupal\ai_provider_amazeeio\TrialAccess\ProgressReporterFactoryInterface'
+    tags:
+      - { name: openintranet_ai_assistant.keyless_setup }
+
+  Drupal\openintranet_ai_assistant\Setup\AssistantRoles:
+    arguments: ['@entity_type.manager']
+
+  logger.channel.openintranet_ai_assistant:
+    parent: logger.channel_base
+    arguments: ['openintranet_ai_assistant']

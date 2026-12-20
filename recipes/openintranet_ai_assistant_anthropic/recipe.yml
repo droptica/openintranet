@@ -1,0 +1,41 @@
+name: 'Open Intranet AI Assistant: Anthropic (Claude)'
+description: 'Sets up Anthropic (Claude) for the Open Intranet AI Assistant. The API key is read from an environment variable and never stored in the database.'
+type: 'Open Intranet'
+
+recipes:
+  - openintranet_ai_assistant
+
+input:
+  model:
+    data_type: string
+    description: 'Anthropic model ID. It must support tool calling.'
+    form:
+      '#type': textfield
+      '#title': 'Model'
+    default:
+      source: value
+      value: 'claude-sonnet-5-5'
+  api_key_env:
+    data_type: string
+    description: 'Name of the environment variable that holds the Anthropic API key.'
+    constraints:
+      Regex:
+        pattern: '/^([A-Za-z_][A-Za-z0-9_]*)?$/'
+        message: 'Use the name of the environment variable, not the key itself.'
+    form:
+      '#type': textfield
+      '#title': 'Environment variable with the API key'
+    default:
+      source: value
+      value: 'ANTHROPIC_API_KEY'
+
+install:
+  - ai_provider_anthropic
+
+config:
+  actions:
+    ai_assistant_api.ai_assistant.openintranet_assistant:
+      setupOpenIntranetAssistantProvider:
+        provider: anthropic
+        model: ${model}
+        api_key_env: ${api_key_env}

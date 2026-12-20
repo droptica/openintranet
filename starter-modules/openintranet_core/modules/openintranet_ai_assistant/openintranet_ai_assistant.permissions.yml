@@ -1,0 +1,6 @@
+administer openintranet assistant:
+  title: 'Administer the Open Intranet assistant'
+  restrict access: true
+use openintranet assistant:
+  title: 'Use the Open Intranet assistant'
+  description: 'Chat with the assistant. It reads only what the user can already open on the site.'

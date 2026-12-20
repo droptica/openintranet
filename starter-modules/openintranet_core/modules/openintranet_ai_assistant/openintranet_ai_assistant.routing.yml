@@ -1,0 +1,7 @@
+openintranet_ai_assistant.settings:
+  path: '/admin/config/ai/openintranet-assistant'
+  defaults:
+    _form: '\Drupal\openintranet_ai_assistant\Form\AssistantSettingsForm'
+    _title: 'Open Intranet assistant'
+  requirements:
+    _permission: 'administer openintranet assistant'

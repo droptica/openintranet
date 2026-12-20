@@ -1,0 +1,32 @@
+name: 'Open Intranet AI Assistant'
+description: 'Adds a chat assistant in the bottom-right corner that answers questions from the pages, news, events, Knowledge Base, people and documents the user may already see. Uses the site''s default AI chat provider; apply one of the "Open Intranet AI Assistant: <provider>" recipes to set one up.'
+type: 'Open Intranet'
+
+input:
+  roles:
+    data_type: string
+    description: 'Comma-separated IDs of the roles that get the chat.'
+    form:
+      '#type': textfield
+      '#title': 'Roles'
+    default:
+      source: value
+      value: authenticated
+
+install:
+  - ai
+  - ai_agents
+  - ai_assistant_api
+  - ai_chatbot
+  - key
+  - tool
+  - tool_ai_connector
+  - openintranet_ai_assistant
+
+config:
+  strict: false
+  import:
+    openintranet_ai_assistant: '*'
+  actions:
+    ai_assistant_api.ai_assistant.openintranet_assistant:
+      setOpenIntranetAssistantRoles: ${roles}

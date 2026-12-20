@@ -1,0 +1,13 @@
+langcode: en
+agents:
+  - openintranet_assistant
+flood_limit: 30
+flood_window: 3600
+max_continue_rounds: 3
+provider_key_settings: {  }
+stream: false
+suggestions:
+  - 'Who works in IT & Technical Support?'
+  - 'Where is the employee handbook?'
+  - 'What is on the events calendar this week?'
+  - 'Show me the latest company news'

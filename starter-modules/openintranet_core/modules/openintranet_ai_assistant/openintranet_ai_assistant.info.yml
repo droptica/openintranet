@@ -1,0 +1,22 @@
+name: 'Open Intranet AI Assistant'
+type: module
+description: 'Chat assistant that answers questions from the intranet content the user may already see.'
+core_version_requirement: ^11.1
+package: 'Open Intranet'
+lifecycle: experimental
+configure: openintranet_ai_assistant.settings
+dependencies:
+  - ai:ai
+  - ai:ai_assistant_api
+  - ai:ai_chatbot
+  - ai_agents:ai_agents
+  - drupal:block
+  - drupal:datetime
+  - drupal:node
+  - drupal:taxonomy
+  - drupal:user
+  - key:key
+  - openintranet_documents:openintranet_documents
+  - search_api:search_api
+  - tool:tool
+  - tool:tool_ai_connector
