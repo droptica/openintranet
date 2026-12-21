@@ -7,6 +7,7 @@ namespace Drupal\openintranet_engagement\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Url;
+use Drupal\Core\Utility\TableSort;
 use Drupal\openintranet_engagement\Service\OiEngagementReporterInterface;
 use Drupal\openintranet_engagement\Service\OiEngagementSegmenterInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -51,9 +52,7 @@ final class UserListController extends ControllerBase implements ContainerInject
    */
   public function listing(Request $request): array {
     $segment = $request->query->get('segment', '');
-    $page = (int) $request->query->get('page', 0);
-    $sortBy = $request->query->get('sort', 'total_score');
-    $sortDir = $request->query->get('dir', 'DESC');
+    $page = max(0, (int) $request->query->get('page', 0));
 
     // Build segment filter options.
     $segments = $this->segmenter->getAllSegments();
@@ -76,11 +75,29 @@ final class UserListController extends ControllerBase implements ContainerInject
       '#attributes' => ['onchange' => 'this.form.submit()'],
     ];
 
+    // Sort fields are columns of the score table, which only a segment's
+    // list is sorted by.
+    $header = [
+      ['data' => $this->t('User')],
+      ['data' => $this->t('Segment')],
+      ['data' => $this->t('R'), 'field' => 'recency_score'],
+      ['data' => $this->t('F'), 'field' => 'frequency_score'],
+      ['data' => $this->t('V'), 'field' => 'value_score'],
+      ['data' => $this->t('Total'), 'field' => 'total_score', 'sort' => 'desc'],
+      ['data' => $this->t('Last Active'), 'field' => 'last_activity'],
+      ['data' => $this->t('Actions')],
+    ];
+
     // Get users based on filter.
     if ($segment) {
-      $result = $this->reporter->getUsersBySegment($segment, $page, 50, $sortBy, $sortDir);
+      $sort = TableSort::getContextFromRequest($header, $request);
+      $result = $this->reporter->getUsersBySegment($segment, $page, 50, $sort['sql'] ?? 'total_score', $sort['sort']);
     }
     else {
+      $header = array_map(
+        static fn (array $cell): array => array_diff_key($cell, ['field' => TRUE, 'sort' => TRUE]),
+        $header,
+      );
       // Get all users - use top users method with high limit.
       $result = [
         'users' => $this->reporter->getTopUsers(1000),
@@ -90,18 +107,6 @@ final class UserListController extends ControllerBase implements ContainerInject
         'pages' => 1,
       ];
     }
-
-    // Build table.
-    $header = [
-      ['data' => $this->t('User'), 'field' => 'name'],
-      ['data' => $this->t('Segment')],
-      ['data' => $this->t('R'), 'field' => 'recency_score'],
-      ['data' => $this->t('F'), 'field' => 'frequency_score'],
-      ['data' => $this->t('V'), 'field' => 'value_score'],
-      ['data' => $this->t('Total'), 'field' => 'total_score'],
-      ['data' => $this->t('Last Active'), 'field' => 'last_activity'],
-      ['data' => $this->t('Actions')],
-    ];
 
     $rows = [];
     foreach ($result['users'] as $user) {
