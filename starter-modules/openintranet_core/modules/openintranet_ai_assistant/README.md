@@ -19,7 +19,7 @@ The system prompt is not a security layer.
 
 - What a tool returns goes to the AI provider you configure: page, news and document text, and colleagues' names, job titles, phone numbers and managers when someone asks about people. Pick a provider whose data terms suit your organisation.
 - Chat threads stay in the AI Assistant API's private tempstore for up to a week.
-- The provider recipes set the site-wide default chat provider and model when none is set, and give the chosen roles the Deep Chat API permission.
+- The provider recipes set the site-wide default chat provider and model when none is set, and give the chosen roles the Deep Chat API permission. A role dropped from the list loses that permission unless another enabled assistant serves it.
 - An amazee.io account created without a key variable keeps its token in config; keep it out of version control.
 
 ## Tools
@@ -39,21 +39,25 @@ The system prompt is not a security layer.
 | Namespace | Holds |
 |---|---|
 | `Assistant` | The IDs every part shares: the assistant/agent ID and the chat permission |
-| `Chat\` | The chat runtime: the agent runner decorator (permission, rate limit), `AgentContinuation` (runs the agent until it has answered), `ReplyFinisher` (reply processors), `ReplyStream` (a streamed reply), `ClientConnectionInterface` (notices Stop), `ChatWidget` (the chat window), the availability check behind the block and the settings page, and `LinkUnescapingHostnameFilter`, which replaces the site-wide AI link filter to repair `\/` in link targets before checking them |
-| `Retrieval\` | Reading the site as the user. Shared: `ViewableTextInterface` (field access), `MatchExcerptInterface` (a search hit counts only in viewable text), `IndexSearchInterface`, `ToolOutput`, `Text`, and `Summary\` (the row builder chain, its interface, base and fallback). Per domain: `Node\`, `User\` (row builders, and `EmployeeDirectoryInterface`: who is listed and how people are found), `Document\` and `Menu\` (`AccessibleMenuLinksInterface`, `PageMatcher`) |
+| `Chat\` | The chat runtime: the agent runner decorator (permission, rate limit), `AgentContinuation` (runs the agent until it has answered), `ReplyFinisher` (reply processors), `ReplyStream` (a streamed reply), `ClientConnectionInterface` (notices Stop), `ChatWidget` (the chat window), `OwnHostLinkProcessor` (turns links to this site into paths), the availability check behind the block and the settings page, and `LinkUnescapingHostnameFilter`, which replaces the site-wide AI link filter to repair `\/` in link targets before checking them |
+| `Retrieval\` | Reading the site as the user. Shared: `ViewableTextInterface` (field access), `MatchExcerptInterface` (a search hit counts only in viewable text), `IndexSearchInterface`, `ToolOutput`, `Text`, `WordForms` (a word and its plural or longer form count as one), and `Summary\` (the row builder chain, its interface, base and fallback). Per domain: `Node\`, `User\` (row builders, and `EmployeeDirectoryInterface`: who is listed and how people are found), `Document\` and `Menu\` (`AccessibleMenuLinksInterface`, `PageMatcher`) |
 | `Setup\` | What the recipes run: `ProviderConfiguratorInterface`, key entities, keyless setups, roles |
+| `Plugin\ConfigAction\` | The recipe actions `setOpenIntranetAssistantRoles` and `setupOpenIntranetAssistantProvider` |
+| `Form\` | The settings page |
+| `Hook\` | Block access, the chat window on the assistant's block, the DeepChat style |
 | `Plugin\tool\Tool\` | `AssistantToolBase`, and the tools in `Node\`, `User\`, `Document\` and `Menu\`, matching `Retrieval\` |
 
-Tools read text and search through `Retrieval\`, and every entity they return goes through `AssistantToolBase::rows()`. Config actions use only `Setup\`. The block hook uses `Chat\AssistantAvailabilityInterface`.
+Tools read text and search through `Retrieval\`, and every entity they return goes through `AssistantToolBase::rows()`. Config actions use only `Setup\`. The block hook uses `Chat\AssistantAvailabilityInterface`. Services are registered under their interface name, `FooInterface` for `Foo`. The two decorators replace contrib services. Tagged services (row builders, reply processors, keyless setups) are registered under their class names.
 
 The assistant (`ai_assistant`, the chat front end) and the agent (`ai_agent`, which runs the tools) are two config entities that share the ID `openintranet_assistant`.
 
 ## Chat window
 
-The assistant's `ai_deepchat_block` keeps the AI Chatbot block and its runtime; `ChatWidget` swaps the window around it. Other DeepChat blocks, and the assistant's block in the toolbar, keep the AI Chatbot window.
+The base recipe places the assistant's `ai_deepchat_block` in the `openintranet_theme` content region; under another theme, place it yourself. The block keeps the AI Chatbot block and its runtime; `ChatWidget` swaps the window around it. Other DeepChat blocks, and the assistant's block in the toolbar, keep the AI Chatbot window.
 
 - Template `ai-deepchat--openintranet-assistant.html.twig` and the `chat` library (`css/chat.css`, `js/chat.js`): launcher, teaser, header with clear and close buttons, disclaimer. Open state and "teaser seen" are kept in `localStorage`.
 - `deepchat_styles/openintranet.yml`: messages, input, send button, lists, folder links (`a[href*='/documents/folder/']`), suggestions and the "Looking it up…" placeholder. Replies are filtered HTML without classes, so the styles target elements and link targets.
+- Colours are custom properties on `:root` in `css/chat.css`, also used by `deepchat_styles/openintranet.yml`: `--oi-chat-primary`, `--oi-chat-primary-dark`, `--oi-chat-on-primary`, `--oi-chat-accent`, `--oi-chat-accent-surface`, `--oi-chat-text`, `--oi-chat-text-muted`, `--oi-chat-border`, `--oi-chat-border-strong`, `--oi-chat-surface`, `--oi-chat-surface-soft`, `--oi-chat-success`. Most follow the matching `--oi-*` property of the Open Intranet theme and fall back to the design's colours under other themes. Size: `--oi-chat-width`, `--oi-chat-height`.
 - In an empty chat, the greeting is followed by the suggested questions from the settings. DeepChat sends a suggestion's text when it is clicked and drops the list with the next message.
 - With `stream` on, the reply shows while it is written and the send button turns into Stop. ai_agents runs the tool rounds inside the stream, so `max_continue_rounds` applies only without streaming. A link shows only once it is complete and processed; text is held back for up to 2 KB. Stop ends the run and keeps the text so far, without a half-written link. PHP notices Stop only on the next write, so Stop while the agent is still calling tools lets the run finish. An error during the stream ends the reply with the "unavailable" message and is logged. With `stream` off, the send button is greyed out while the reply is pending. The setting overrides the block's own Stream options.
 - The agent's prompt asks it to write questions it suggests as `[question](#ask)` links. They look like the suggestion chips, and `chat.js` sends the question when one is clicked. Lists whose items start with another link get bordered rows; other lists get bullets.
@@ -65,7 +69,7 @@ The assistant's `ai_deepchat_block` keeps the AI Chatbot block and its runtime; 
 
 1. A `#[Tool]` plugin in your module that extends `AssistantToolBase`. Use `Assistant::PERMISSION` as its permission, `$this->limit()` for the `limit` input, `$this->rows()` to turn entities into rows, which drops what the user may not view, and `$this->output` to return them. `Node\SearchContent` is a short example.
 2. If the tool returns an entity type no builder describes yet, add a row builder, described below. Without one, rows fall back to id, title and url.
-3. Enable the tool on the agent (**Configuration > AI > Agents**, or the `tools:` list in `ai_agents.ai_agent.openintranet_assistant`) and add a line to the "Which tool" part of the agent's instructions, or the model will not know when to use it.
+3. Enable the tool on the agent (**Configuration > AI > Tools & Automation > AI Agents**, or the `tools:` list in `ai_agents.ai_agent.openintranet_assistant`) and add a line to the "Which tool" part of the agent's instructions, or the model will not know when to use it.
 
 **Other extension points:**
 

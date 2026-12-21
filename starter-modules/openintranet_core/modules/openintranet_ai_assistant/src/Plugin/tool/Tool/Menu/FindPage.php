@@ -8,7 +8,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\openintranet_ai_assistant\Assistant;
 use Drupal\openintranet_ai_assistant\Plugin\tool\Tool\AssistantToolBase;
 use Drupal\openintranet_ai_assistant\Retrieval\Menu\AccessibleMenuLinksInterface;
-use Drupal\openintranet_ai_assistant\Retrieval\Menu\PageMatcher;
+use Drupal\openintranet_ai_assistant\Retrieval\Menu\PageMatcherInterface;
 use Drupal\tool\Attribute\Tool;
 use Drupal\tool\ExecutableResult;
 use Drupal\tool\Tool\ToolOperation;
@@ -19,7 +19,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Finds pages in the site and account menus the user can open.
  */
 #[Tool(
-  id: 'openintranet_ai_assistant:find_page',
+  id: self::ID,
   label: new TranslatableMarkup('Find page'),
   description: new TranslatableMarkup('Finds pages in the main, account and user menus that the user may open. Use it when they ask where something is, for a link, or to open a screen. Pass their words. Returns title, url and where it sits in the menu. Never invent a url.'),
   operation: ToolOperation::Read,
@@ -51,6 +51,11 @@ final class FindPage extends AssistantToolBase {
   private const int MAX_LINKS = 50;
 
   /**
+   * The plugin ID of the tool.
+   */
+  private const string ID = 'openintranet_ai_assistant:find_page';
+
+  /**
    * The accessible menu links.
    */
   protected AccessibleMenuLinksInterface $menuLinks;
@@ -58,7 +63,7 @@ final class FindPage extends AssistantToolBase {
   /**
    * The page matcher.
    */
-  protected PageMatcher $matcher;
+  protected PageMatcherInterface $matcher;
 
   /**
    * {@inheritdoc}
@@ -66,7 +71,7 @@ final class FindPage extends AssistantToolBase {
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
     $instance->menuLinks = $container->get(AccessibleMenuLinksInterface::class);
-    $instance->matcher = $container->get(PageMatcher::class);
+    $instance->matcher = $container->get(PageMatcherInterface::class);
 
     return $instance;
   }
@@ -84,7 +89,7 @@ final class FindPage extends AssistantToolBase {
     }
 
     $links = array_values($links);
-    $query = trim((string) ($values['query'] ?? ''));
+    $query = $this->text($values, 'query');
 
     $links = '' === $query
       ? array_slice($links, 0, self::MAX_LINKS)

@@ -37,6 +37,8 @@ final class AssistantSettingsFormTest extends AssistantKernelTestBase {
 
     $form = $this->container->get('form_builder')->getForm(AssistantSettingsForm::class);
     $this->assertStringContainsString('The chat is hidden', (string) $form['status']['#markup']);
+    $this->assertContains('config:ai_assistant_api.ai_assistant.openintranet_assistant', $form['#cache']['tags']);
+    $this->assertContains('user.permissions', $form['#cache']['contexts']);
 
     $form_state = (new FormState())->setValues([
       'flood_limit' => 50,
@@ -116,6 +118,43 @@ final class AssistantSettingsFormTest extends AssistantKernelTestBase {
     $this->assertSame(30, $stored['flood_limit']);
     $this->assertSame(3600, $stored['flood_window']);
     $this->assertSame(3, $stored['max_continue_rounds']);
+  }
+
+  /**
+   * Tests that the schema rejects limits that would block every message.
+   *
+   * @param string $field
+   *   The setting.
+   * @param int|null $value
+   *   The invalid value.
+   */
+  #[DataProvider('invalidStoredLimits')]
+  public function testInvalidStoredLimit(string $field, ?int $value): void {
+    $data = $this->config('openintranet_ai_assistant.settings')->getRawData();
+    $data[$field] = $value;
+    $violations = $this->container->get('config.typed')
+      ->createFromNameAndData('openintranet_ai_assistant.settings', $data)
+      ->validate();
+
+    $this->assertSame([$field], array_values(array_unique(array_map(
+      static fn($violation): string => $violation->getPropertyPath(),
+      iterator_to_array($violations),
+    ))));
+  }
+
+  /**
+   * Provides stored limits the schema rejects.
+   *
+   * @return array<string, array{string, int|null}>
+   *   The setting and the value.
+   */
+  public static function invalidStoredLimits(): array {
+    return [
+      'no messages' => ['flood_limit', 0],
+      'missing limit' => ['flood_limit', NULL],
+      'window below one minute' => ['flood_window', 59],
+      'more than ten extra steps' => ['max_continue_rounds', 11],
+    ];
   }
 
   /**

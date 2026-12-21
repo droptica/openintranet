@@ -55,7 +55,7 @@ final class FindDocumentsTest extends AssistantKernelTestBase {
     $this->assertStringContainsString('Holiday policy', $result);
     $this->assertStringContainsString('Policies', $result);
     $this->assertStringNotContainsString('Holiday draft', $result);
-    $this->assertStringNotContainsString('Holiday 2001', $result);
+    $this->assertStringContainsString("title: 'Holiday 2001'\n  folder:\n    path: Archive\n", $result);
     $this->assertStringNotContainsString('Holiday board minutes', $result);
 
     $result = $this->runTool('openintranet_ai_assistant:find_documents', ['query' => 'holiday'], $this->listedUser);
@@ -64,8 +64,8 @@ final class FindDocumentsTest extends AssistantKernelTestBase {
     $result = $this->runTool('openintranet_ai_assistant:find_documents', ['query' => 'holiday'], $this->createEmployee());
     $this->assertSame('No document matches "holiday".', $result);
 
-    $result = $this->runFailingTool('openintranet_ai_assistant:find_documents', ['query' => 'ho'], $this->employee);
-    $this->assertSame('Pass a word of 3 or more letters.', $result);
+    $result = $this->runFailingTool('openintranet_ai_assistant:find_documents', ['query' => 'h'], $this->employee);
+    $this->assertSame('Pass a word of 2 or more letters.', $result);
 
     $result = $this->runTool('openintranet_ai_assistant:find_documents', ['query' => 'hol%'], $this->employee);
     $this->assertSame('No document matches "hol%".', $result);
@@ -107,11 +107,11 @@ final class FindDocumentsTest extends AssistantKernelTestBase {
 
     $result = $this->runTool('openintranet_ai_assistant:find_documents', ['query' => 'holiday'], $this->createEmployee(['view oi_document']));
     $this->assertStringContainsString('Holiday calendar export', $result);
-    $this->assertStringNotContainsString('Holiday policy', $result);
+    $this->assertStringContainsString("title: 'Holiday policy'\n  description:", $result, 'Without folder access the document is listed without its folder, as in the library search.');
   }
 
   /**
-   * Tests the folder path and page, cut at the first inactive parent.
+   * Tests the folder path and page; inactive folders count like active ones.
    */
   public function testFolderPath(): void {
     $company = $this->createFolder('Company', TRUE);
@@ -121,6 +121,7 @@ final class FindDocumentsTest extends AssistantKernelTestBase {
     $this->createDocument('Leave form', 'Request days off.', $forms);
     $old = $this->createFolder('Old', FALSE);
     $this->createDocument('Leave archive', 'Past years.', $this->createFolder('Leave', TRUE, $old));
+    $this->createDocument('Leave notes', 'Inactive folder.', $old);
     $this->createDocument('Leave guide', 'No folder.', NULL);
     $url = '/documents/folder/' . $forms->id();
 
@@ -130,13 +131,23 @@ final class FindDocumentsTest extends AssistantKernelTestBase {
 
     $result = $this->runTool('openintranet_ai_assistant:find_documents', ['query' => 'leave'], $this->employee);
     $this->assertStringNotContainsString('Leave form', $result, 'A restricted parent hides its subfolders.');
-    $this->assertStringContainsString("title: 'Leave archive'\n  folder:\n    path: Leave\n", $result);
+    $this->assertStringContainsString("title: 'Leave archive'\n  folder:\n    path: 'Old / Leave'\n", $result);
+    $this->assertStringContainsString("title: 'Leave notes'\n  folder:\n    path: Old\n", $result);
     $this->assertStringContainsString("title: 'Leave guide'\n  description:", $result);
-    $this->assertStringNotContainsString('Old', $result);
   }
 
   /**
    * Creates a folder.
+   *
+   * @param string $name
+   *   The folder name.
+   * @param bool $active
+   *   Whether the folder is active.
+   * @param \Drupal\openintranet_documents\OiFolderInterface|null $parent
+   *   The parent folder, or NULL for a root folder.
+   *
+   * @return \Drupal\openintranet_documents\OiFolderInterface
+   *   The saved folder.
    */
   private function createFolder(string $name, bool $active, ?OiFolderInterface $parent = NULL): OiFolderInterface {
     $folder = OiFolder::create(['name' => $name, 'status' => $active, 'parent' => $parent]);
@@ -147,6 +158,18 @@ final class FindDocumentsTest extends AssistantKernelTestBase {
 
   /**
    * Creates a document.
+   *
+   * @param string $title
+   *   The document title.
+   * @param string $description
+   *   The document description.
+   * @param \Drupal\openintranet_documents\OiFolderInterface|null $folder
+   *   The folder holding the document, or NULL for none.
+   * @param bool $published
+   *   Whether the document is published.
+   *
+   * @return \Drupal\openintranet_documents\Entity\OiDocument
+   *   The saved document.
    */
   private function createDocument(string $title, string $description, ?OiFolderInterface $folder, bool $published = TRUE): OiDocument {
     $document = OiDocument::create([

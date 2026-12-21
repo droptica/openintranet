@@ -23,10 +23,10 @@ final class FindPageTest extends AssistantKernelTestBase {
 
     $this->container->get('router.builder')->rebuild();
     $people = $this->createLink('People', 'internal:/user');
-    $this->createLink('Holiday calendar', 'internal:/', $people);
+    $this->createLink('Holiday calendar', 'internal:/holidays', $people);
     $admin = $this->createLink('People settings', 'internal:/admin/people');
     $this->createLink('Settings for holidays', 'internal:/admin/people/permissions', $admin);
-    $this->createLink('My account', 'internal:/user', NULL, 'account');
+    $this->createLink('My account', 'internal:/my-account', NULL, 'account');
     $this->createLink('Edit profile', 'internal:/user/edit', NULL, 'navigation-user-links');
   }
 
@@ -52,7 +52,7 @@ final class FindPageTest extends AssistantKernelTestBase {
 
     $result = $this->runTool('openintranet_ai_assistant:find_page', [], $employee);
     $this->assertStringContainsString('People', $result);
-    $this->assertStringNotContainsString('My account', $result);
+    $this->assertStringContainsString('My account', $result);
   }
 
   /**
@@ -72,7 +72,7 @@ final class FindPageTest extends AssistantKernelTestBase {
    */
   public function testChildOfInaccessibleParent(): void {
     $parent = $this->createLink('Admin tools', 'internal:/admin/people');
-    $this->createLink('Team calendar', 'internal:/', $parent);
+    $this->createLink('Team calendar', 'internal:/team-calendar', $parent);
 
     $result = $this->runTool('openintranet_ai_assistant:find_page', ['query' => 'team calendar'], $this->createEmployee());
     $this->assertStringContainsString('Holiday calendar', $result);
@@ -84,6 +84,18 @@ final class FindPageTest extends AssistantKernelTestBase {
 
   /**
    * Creates a menu link.
+   *
+   * @param string $title
+   *   The link title.
+   * @param string $uri
+   *   The link URI.
+   * @param \Drupal\menu_link_content\Entity\MenuLinkContent|null $parent
+   *   The parent link, or NULL for a top-level link.
+   * @param string $menu_name
+   *   The menu the link belongs to.
+   *
+   * @return \Drupal\menu_link_content\Entity\MenuLinkContent
+   *   The saved menu link.
    */
   private function createLink(string $title, string $uri, ?MenuLinkContent $parent = NULL, string $menu_name = 'main'): MenuLinkContent {
     $link = MenuLinkContent::create([

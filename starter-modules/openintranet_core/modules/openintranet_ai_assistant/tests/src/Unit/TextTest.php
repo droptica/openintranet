@@ -41,7 +41,9 @@ final class TextTest extends UnitTestCase {
       'long words' => ['parking rules', ['parking', 'rules']],
       'acronym with a word' => ['IT policy', ['IT', 'policy']],
       'acronym alone' => ['HR', ['HR']],
-      'short lower-case words' => ['is a', []],
+      'short lower-case word alone' => ['hr', ['hr']],
+      'short lower-case word with a long one' => ['hr policy', ['policy']],
+      'single letters' => ['a b', []],
       'caseless script' => ['休暇', ['休暇']],
       'short number' => ['10 x', []],
     ];

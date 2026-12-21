@@ -6,11 +6,12 @@ namespace Drupal\openintranet_ai_assistant\Chat;
 
 use Drupal\ai\OperationType\Chat\ChatMessage;
 use Drupal\ai\OperationType\Chat\ChatOutput;
+use Drupal\openintranet_ai_assistant\Assistant;
 
 /**
  * Runs the reply processors over the agent's answer.
  */
-final class ReplyFinisher {
+final class ReplyFinisher implements ReplyFinisherInterface {
 
   /**
    * A markdown link at the end of the text that may still be incomplete.
@@ -33,17 +34,14 @@ final class ReplyFinisher {
   ) {}
 
   /**
-   * Processes the answer, or returns NULL when the model gave none.
-   *
-   * AgentRunner returns the user's question as output when the model call
-   * fails.
+   * {@inheritdoc}
    */
   public function finish(ChatOutput $output): ?ChatOutput {
     $message = $output->getNormalized();
 
     if (
       FALSE === $message instanceof ChatMessage
-      || 'assistant' !== $message->getRole()
+      || Assistant::ASSISTANT_ROLE !== $message->getRole()
       || '' === trim($message->getText())
     ) {
       return NULL;
@@ -55,16 +53,7 @@ final class ReplyFinisher {
   }
 
   /**
-   * Processes streamed text, holding back links until they are complete.
-   *
-   * Text is held back for at most 2 KB; a held link is dropped when the reply
-   * was cut short.
-   *
-   * @param \Generator<int, string, mixed, bool> $texts
-   *   The reply text in chunks; returns TRUE when the reply was cut short.
-   *
-   * @return \Generator<int, string>
-   *   The processed text in segments.
+   * {@inheritdoc}
    */
   public function stream(\Generator $texts): \Generator {
     $pending = '';
@@ -89,6 +78,12 @@ final class ReplyFinisher {
 
   /**
    * Returns how many leading bytes contain no unfinished link.
+   *
+   * @param string $text
+   *   The text received so far.
+   *
+   * @return int
+   *   The length of the leading part that may be released.
    */
   private function releasable(string $text): int {
     if (1 !== preg_match(self::OPEN_LINK, $text, $match, PREG_OFFSET_CAPTURE)) {
@@ -102,6 +97,12 @@ final class ReplyFinisher {
 
   /**
    * Runs the processors over a reply or a part of one.
+   *
+   * @param string $text
+   *   The reply text or a part of it.
+   *
+   * @return string
+   *   The processed text.
    */
   private function process(string $text): string {
     foreach ($this->replyProcessors as $processor) {

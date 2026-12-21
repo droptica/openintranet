@@ -20,7 +20,19 @@ final class ChatRateLimiter implements ChatRateLimiterInterface {
   public const string EVENT = 'openintranet_ai_assistant.chat';
 
   /**
+   * The prefix of the flood identifier of a user.
+   */
+  private const string IDENTIFIER_PREFIX = 'user:';
+
+  /**
    * Constructs the rate limiter.
+   *
+   * @param \Drupal\Core\Flood\FloodInterface $flood
+   *   The flood service.
+   * @param \Drupal\Core\Session\AccountInterface $currentUser
+   *   The current user.
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
+   *   The config factory.
    */
   public function __construct(
     private readonly FloodInterface $flood,
@@ -33,9 +45,9 @@ final class ChatRateLimiter implements ChatRateLimiterInterface {
    */
   public function attempt(): bool {
     $config = $this->configFactory->get(Assistant::SETTINGS);
-    $limit = (int) $config->get('flood_limit');
-    $window = (int) $config->get('flood_window');
-    $identifier = 'user:' . $this->currentUser->id();
+    $limit = (int) $config->get(Assistant::FLOOD_LIMIT);
+    $window = (int) $config->get(Assistant::FLOOD_WINDOW);
+    $identifier = self::IDENTIFIER_PREFIX . $this->currentUser->id();
 
     if (FALSE === $this->flood->isAllowed(self::EVENT, $limit, $window, $identifier)) {
       return FALSE;

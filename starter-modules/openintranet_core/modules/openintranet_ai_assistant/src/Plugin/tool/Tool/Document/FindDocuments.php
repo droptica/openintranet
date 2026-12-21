@@ -9,7 +9,6 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\openintranet_ai_assistant\Assistant;
 use Drupal\openintranet_ai_assistant\Plugin\tool\Tool\AssistantToolBase;
 use Drupal\openintranet_ai_assistant\Retrieval\Text;
-use Drupal\openintranet_documents\OiDocumentInterface;
 use Drupal\openintranet_documents\Service\OiDocumentManagerInterface;
 use Drupal\tool\Attribute\Tool;
 use Drupal\tool\ExecutableResult;
@@ -21,7 +20,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Finds documents the way the document library search does.
  */
 #[Tool(
-  id: 'openintranet_ai_assistant:find_documents',
+  id: self::ID,
   label: new TranslatableMarkup('Find documents'),
   description: new TranslatableMarkup('Finds documents in the library by title, description or file name. Returns title, folder (path and the url of its page), description, file name and url. Pass one or two words: the text must appear as written.'),
   operation: ToolOperation::Read,
@@ -46,14 +45,29 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 final class FindDocuments extends AssistantToolBase {
 
   /**
-   * Library matches fetched per page.
-   */
-  private const int PAGE = 100;
-
-  /**
-   * Most library matches checked before giving up.
+   * Most library matches checked.
    */
   private const int MAX_CANDIDATES = 1000;
+
+  /**
+   * The plugin ID of the tool.
+   */
+  private const string ID = 'openintranet_ai_assistant:find_documents';
+
+  /**
+   * The ID of the database service.
+   */
+  private const string DATABASE_SERVICE = 'database';
+
+  /**
+   * The ID of the document manager service.
+   */
+  private const string DOCUMENT_MANAGER_SERVICE = 'openintranet_documents.document_manager';
+
+  /**
+   * The entry of a document search with its documents.
+   */
+  private const string RESULTS = 'results';
 
   /**
    * The document manager.
@@ -70,8 +84,8 @@ final class FindDocuments extends AssistantToolBase {
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
-    $instance->database = $container->get('database');
-    $instance->documentManager = $container->get('openintranet_documents.document_manager');
+    $instance->database = $container->get(self::DATABASE_SERVICE);
+    $instance->documentManager = $container->get(self::DOCUMENT_MANAGER_SERVICE);
 
     return $instance;
   }
@@ -80,54 +94,18 @@ final class FindDocuments extends AssistantToolBase {
    * {@inheritdoc}
    */
   protected function doExecute(array $values): ExecutableResult {
-    $query = trim((string) $values['query']);
+    $query = $this->text($values, 'query');
 
     if ([] === Text::words($query)) {
-      return ExecutableResult::failure(new TranslatableMarkup('Pass a word of @count or more letters.', ['@count' => Text::MIN_WORD_LENGTH]));
+      return ExecutableResult::failure(new TranslatableMarkup('Pass a word of @count or more letters.', ['@count' => Text::MIN_SHORT_WORD_LENGTH]));
     }
 
-    $rows = $this->rows($this->candidates($query), $this->limit($values), fn(OiDocumentInterface $document): ?array => TRUE === $this->isFolderViewable($document) ? [] : NULL);
+    $matches = $this->documentManager->search($this->database->escapeLike($query), self::MAX_CANDIDATES);
+    $rows = $this->rows($matches[self::RESULTS], $this->limit($values));
 
     return $this->output->rows($rows, new TranslatableMarkup('No document matches "@query".', [
       '@query' => $query,
     ]));
-  }
-
-  /**
-   * Yields the library's matches page by page.
-   *
-   * @return \Generator<\Drupal\openintranet_documents\OiDocumentInterface>
-   *   The matching documents, by title.
-   */
-  private function candidates(string $query): \Generator {
-    $pattern = $this->database->escapeLike($query);
-
-    for ($offset = 0; $offset < self::MAX_CANDIDATES; $offset += self::PAGE) {
-      $page = $this->documentManager->search($pattern, self::PAGE, $offset);
-
-      foreach ($page['results'] as $document) {
-        if ($document instanceof OiDocumentInterface) {
-          yield $document;
-        }
-      }
-
-      if ($page['total'] <= $offset + self::PAGE) {
-        return;
-      }
-    }
-  }
-
-  /**
-   * Whether the document's folder, if any, is active and viewable.
-   */
-  private function isFolderViewable(OiDocumentInterface $document): bool {
-    $folder = $document->getFolder();
-
-    return NULL === $folder
-      || (
-        TRUE === $folder->isActive()
-        && TRUE === $folder->access('view', $this->currentUser)
-      );
   }
 
 }

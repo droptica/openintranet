@@ -3,21 +3,23 @@ services:
     decorates: ai_assistant_api.agent_runner
     arguments:
       - '@.inner'
-      - '@Drupal\openintranet_ai_assistant\Chat\AgentContinuation'
-      - '@Drupal\openintranet_ai_assistant\Chat\ReplyFinisher'
+      - '@Drupal\openintranet_ai_assistant\Chat\AgentContinuationInterface'
+      - '@Drupal\openintranet_ai_assistant\Chat\ReplyFinisherInterface'
       - '@Drupal\openintranet_ai_assistant\Chat\ChatRateLimiterInterface'
       - '@config.factory'
       - '@current_user'
       - '@Drupal\openintranet_ai_assistant\Chat\ClientConnectionInterface'
       - '@logger.channel.openintranet_ai_assistant'
 
-  Drupal\openintranet_ai_assistant\Chat\AgentContinuation:
+  Drupal\openintranet_ai_assistant\Chat\AgentContinuationInterface:
+    class: Drupal\openintranet_ai_assistant\Chat\AgentContinuation
     arguments: ['@ai_assistant_api.tempstore.private', '@config.factory']
 
   Drupal\openintranet_ai_assistant\Chat\ClientConnectionInterface:
     class: Drupal\openintranet_ai_assistant\Chat\ClientConnection
 
-  Drupal\openintranet_ai_assistant\Chat\ReplyFinisher:
+  Drupal\openintranet_ai_assistant\Chat\ReplyFinisherInterface:
+    class: Drupal\openintranet_ai_assistant\Chat\ReplyFinisher
     arguments:
       - !tagged_iterator openintranet_ai_assistant.reply_processor
 
@@ -34,7 +36,8 @@ services:
     decorates: ai.hostname_filter_service
     arguments: ['@logger.factory', '@config.factory']
 
-  Drupal\openintranet_ai_assistant\Chat\ChatWidget:
+  Drupal\openintranet_ai_assistant\Chat\ChatWidgetInterface:
+    class: Drupal\openintranet_ai_assistant\Chat\ChatWidget
     arguments: ['@file_url_generator', '@extension.list.module', '@config.factory', '@current_user', '@entity_type.manager']
 
   Drupal\openintranet_ai_assistant\Chat\AssistantAvailabilityInterface:
@@ -43,7 +46,7 @@ services:
       - '@entity_type.manager'
       - '@config.factory'
       - '@ai.provider'
-      - '@Drupal\openintranet_ai_assistant\Setup\ProviderKeySettings'
+      - '@Drupal\openintranet_ai_assistant\Setup\ProviderKeySettingsInterface'
 
   Drupal\openintranet_ai_assistant\Retrieval\ViewableTextInterface:
     class: Drupal\openintranet_ai_assistant\Retrieval\ViewableText
@@ -52,25 +55,29 @@ services:
     class: Drupal\openintranet_ai_assistant\Retrieval\MatchExcerpt
     arguments:
       - '@Drupal\openintranet_ai_assistant\Retrieval\ViewableTextInterface'
-      - '@Drupal\openintranet_ai_assistant\Retrieval\WordForms'
+      - '@Drupal\openintranet_ai_assistant\Retrieval\WordFormsInterface'
 
-  Drupal\openintranet_ai_assistant\Retrieval\WordForms:
+  Drupal\openintranet_ai_assistant\Retrieval\WordFormsInterface:
+    class: Drupal\openintranet_ai_assistant\Retrieval\WordForms
     arguments: ['@transliteration']
 
   Drupal\openintranet_ai_assistant\Retrieval\IndexSearchInterface:
     class: Drupal\openintranet_ai_assistant\Retrieval\IndexSearch
-    arguments: ['@entity_type.manager', '@logger.channel.openintranet_ai_assistant']
+    arguments: ['@entity_type.manager', '@language_manager', '@logger.channel.openintranet_ai_assistant']
 
   Drupal\openintranet_ai_assistant\Retrieval\Menu\AccessibleMenuLinksInterface:
     class: Drupal\openintranet_ai_assistant\Retrieval\Menu\AccessibleMenuLinks
     arguments: ['@menu.link_tree']
 
-  Drupal\openintranet_ai_assistant\Retrieval\Menu\PageMatcher:
-    arguments: ['@Drupal\openintranet_ai_assistant\Retrieval\WordForms']
+  Drupal\openintranet_ai_assistant\Retrieval\Menu\PageMatcherInterface:
+    class: Drupal\openintranet_ai_assistant\Retrieval\Menu\PageMatcher
+    arguments: ['@Drupal\openintranet_ai_assistant\Retrieval\WordFormsInterface']
 
-  Drupal\openintranet_ai_assistant\Retrieval\ToolOutput: {}
+  Drupal\openintranet_ai_assistant\Retrieval\ToolOutputInterface:
+    class: Drupal\openintranet_ai_assistant\Retrieval\ToolOutput
 
-  Drupal\openintranet_ai_assistant\Retrieval\Summary\SummaryBuilderChain:
+  Drupal\openintranet_ai_assistant\Retrieval\Summary\SummaryBuilderChainInterface:
+    class: Drupal\openintranet_ai_assistant\Retrieval\Summary\SummaryBuilderChain
     arguments:
       - !tagged_iterator openintranet_ai_assistant.summary_builder
 
@@ -113,25 +120,30 @@ services:
     arguments:
       - '@ai.provider'
       - '@config.factory'
-      - '@Drupal\openintranet_ai_assistant\Setup\EnvKeyProvisioner'
-      - '@Drupal\openintranet_ai_assistant\Setup\ProviderKeySettings'
+      - '@Drupal\openintranet_ai_assistant\Setup\EnvKeyProvisionerInterface'
+      - '@Drupal\openintranet_ai_assistant\Setup\ProviderKeySettingsInterface'
+      - '@logger.channel.openintranet_ai_assistant'
       - !tagged_iterator openintranet_ai_assistant.keyless_setup
 
-  Drupal\openintranet_ai_assistant\Setup\ProviderKeySettings:
+  Drupal\openintranet_ai_assistant\Setup\ProviderKeySettingsInterface:
+    class: Drupal\openintranet_ai_assistant\Setup\ProviderKeySettings
     arguments: ['@config.factory']
 
-  Drupal\openintranet_ai_assistant\Setup\EnvKeyProvisioner:
+  Drupal\openintranet_ai_assistant\Setup\EnvKeyProvisionerInterface:
+    class: Drupal\openintranet_ai_assistant\Setup\EnvKeyProvisioner
     arguments: ['@entity_type.manager']
 
   Drupal\openintranet_ai_assistant\Setup\AmazeeTrialSetup:
     arguments:
       - '@logger.channel.openintranet_ai_assistant'
+      - '@config.factory'
       - '@?Drupal\ai_provider_amazeeio\TrialAccess\TrialAccountProvisionerFactoryInterface'
       - '@?Drupal\ai_provider_amazeeio\TrialAccess\ProgressReporterFactoryInterface'
     tags:
       - { name: openintranet_ai_assistant.keyless_setup }
 
-  Drupal\openintranet_ai_assistant\Setup\AssistantRoles:
+  Drupal\openintranet_ai_assistant\Setup\AssistantRolesInterface:
+    class: Drupal\openintranet_ai_assistant\Setup\AssistantRoles
     arguments: ['@entity_type.manager']
 
   logger.channel.openintranet_ai_assistant:

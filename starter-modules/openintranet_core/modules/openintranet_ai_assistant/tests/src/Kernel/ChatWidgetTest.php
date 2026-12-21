@@ -185,6 +185,9 @@ final class ChatWidgetTest extends KernelTestBase {
    *   Block settings overriding the assistant's chat defaults.
    * @param array<string, mixed> $build
    *   Receives the rendered block's render array.
+   *
+   * @return string
+   *   The rendered block HTML.
    */
   private function renderChat(array $settings = [], array &$build = []): string {
     $block = Block::create([
@@ -212,6 +215,9 @@ final class ChatWidgetTest extends KernelTestBase {
 
   /**
    * Returns the attributes of the rendered deep-chat element.
+   *
+   * @param string $html
+   *   The rendered block HTML.
    *
    * @return array<string, string>
    *   Attribute values by lower-case name.

@@ -1,6 +1,6 @@
-name: 'Open Intranet AI Assistant: OpenAI'
+name: '[Open Intranet] AI Assistant: OpenAI'
 description: 'Sets up OpenAI for the Open Intranet AI Assistant. The API key is read from an environment variable and never stored in the database.'
-type: 'Open Intranet'
+type: 'AI'
 
 recipes:
   - openintranet_ai_assistant

@@ -12,6 +12,8 @@ use Drupal\openintranet_ai_assistant\Setup\ProviderConfigurator;
 use Drupal\openintranet_ai_assistant\Setup\ProviderKeySettings;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 /**
  * Tests connecting a provider to its key and model.
@@ -123,6 +125,21 @@ final class ProviderConfiguratorTest extends KernelTestBase {
   }
 
   /**
+   * Tests that an empty variable is logged, a set one is not.
+   */
+  public function testEmptyVariableIsLogged(): void {
+    $logger = $this->createMock(LoggerInterface::class);
+    $logger->expects($this->once())->method('warning')->with($this->stringContains('is empty'));
+    $this->configurator([], $logger)->configure('openai', 'gpt-test', 'OI_TEST_UNSET_KEY');
+
+    putenv('OI_TEST_SET_KEY=sk-test');
+    $logger = $this->createMock(LoggerInterface::class);
+    $logger->expects($this->never())->method('warning');
+    $this->configurator([], $logger)->configure('openai', 'gpt-test', 'OI_TEST_SET_KEY');
+    putenv('OI_TEST_SET_KEY');
+  }
+
+  /**
    * Tests that the model comes from the provider's tool-calling default.
    */
   public function testModelDefault(): void {
@@ -177,6 +194,9 @@ final class ProviderConfiguratorTest extends KernelTestBase {
 
   /**
    * Returns the model the OpenAI provider declares for tool calling.
+   *
+   * @return string
+   *   The model ID.
    */
   private function declaredModel(): string {
     /** @var \Drupal\ai\Plugin\ProviderProxy&\Drupal\ai\AiProviderInterface $provider */
@@ -192,13 +212,19 @@ final class ProviderConfiguratorTest extends KernelTestBase {
    *
    * @param \Drupal\openintranet_ai_assistant\Setup\KeylessSetupInterface[] $keyless
    *   The keyless setups.
+   * @param \Psr\Log\LoggerInterface|null $logger
+   *   The logger, or NULL for one that drops everything.
+   *
+   * @return \Drupal\openintranet_ai_assistant\Setup\ProviderConfigurator
+   *   The configurator.
    */
-  private function configurator(array $keyless = []): ProviderConfigurator {
+  private function configurator(array $keyless = [], ?LoggerInterface $logger = NULL): ProviderConfigurator {
     return new ProviderConfigurator(
       $this->container->get('ai.provider'),
       $this->container->get('config.factory'),
       new EnvKeyProvisioner($this->container->get('entity_type.manager')),
       new ProviderKeySettings($this->container->get('config.factory')),
+      $logger ?? new NullLogger(),
       $keyless,
     );
   }

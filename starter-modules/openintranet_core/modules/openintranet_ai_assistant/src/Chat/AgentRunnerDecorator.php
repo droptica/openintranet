@@ -26,9 +26,9 @@ final class AgentRunnerDecorator {
    *
    * @param \Drupal\ai_assistant_api\Service\AgentRunner $inner
    *   The decorated runner.
-   * @param \Drupal\openintranet_ai_assistant\Chat\AgentContinuation $continuation
+   * @param \Drupal\openintranet_ai_assistant\Chat\AgentContinuationInterface $continuation
    *   Continues unfinished threads.
-   * @param \Drupal\openintranet_ai_assistant\Chat\ReplyFinisher $finisher
+   * @param \Drupal\openintranet_ai_assistant\Chat\ReplyFinisherInterface $finisher
    *   Processes the answer.
    * @param \Drupal\openintranet_ai_assistant\Chat\ChatRateLimiterInterface $rateLimiter
    *   The per-user message limit.
@@ -43,8 +43,8 @@ final class AgentRunnerDecorator {
    */
   public function __construct(
     private readonly AgentRunner $inner,
-    private readonly AgentContinuation $continuation,
-    private readonly ReplyFinisher $finisher,
+    private readonly AgentContinuationInterface $continuation,
+    private readonly ReplyFinisherInterface $finisher,
     private readonly ChatRateLimiterInterface $rateLimiter,
     private readonly ConfigFactoryInterface $configFactory,
     private readonly AccountInterface $currentUser,
@@ -82,7 +82,7 @@ final class AgentRunnerDecorator {
     array $context = [],
     bool $streaming = FALSE,
   ): ChatOutput {
-    $agents = $this->configFactory->get(Assistant::SETTINGS)->get('agents') ?? [];
+    $agents = $this->configFactory->get(Assistant::SETTINGS)->get(Assistant::AGENTS) ?? [];
 
     if (FALSE === in_array($agent_id, $agents, TRUE)) {
       return $this->inner->runAsAgent($agent_id, $chat_history, $defaults, $job_id, $verbose_mode, $context, $streaming);
@@ -121,6 +121,9 @@ final class AgentRunnerDecorator {
    * The ai_agents module runs tool rounds inside the stream, so there is
    * nothing to continue.
    *
+   * @param \Drupal\ai\OperationType\Chat\ChatOutput $output
+   *   The output of a streamed run.
+   *
    * @return \Generator<int, string>
    *   The reply text in segments.
    */
@@ -157,6 +160,9 @@ final class AgentRunnerDecorator {
    * AgentRunner returns the user's question as output when the model call
    * failed.
    *
+   * @param \Drupal\ai\OperationType\Chat\ChatOutput $output
+   *   The output of a run.
+   *
    * @return \Generator<int, string, mixed, bool>
    *   The text chunks; returns TRUE when the browser closed the connection.
    */
@@ -173,7 +179,7 @@ final class AgentRunnerDecorator {
         yield $chunk->getText();
       }
     }
-    elseif ('assistant' === $reply->getRole()) {
+    elseif (Assistant::ASSISTANT_ROLE === $reply->getRole()) {
       yield $reply->getText();
     }
 
@@ -182,6 +188,9 @@ final class AgentRunnerDecorator {
 
   /**
    * The reply when the agent did not finish within the allowed rounds.
+   *
+   * @return string
+   *   The translated message.
    */
   private function unfinished(): string {
     return (string) $this->t('The assistant could not finish within the allowed steps. Please try a shorter or more specific question.');
@@ -189,6 +198,9 @@ final class AgentRunnerDecorator {
 
   /**
    * The reply when the model gave no answer.
+   *
+   * @return string
+   *   The translated message.
    */
   private function unavailable(): string {
     return (string) $this->t('The assistant is unavailable right now. Please try again in a moment.');
@@ -198,11 +210,19 @@ final class AgentRunnerDecorator {
    * Builds an assistant reply that did not come from the model.
    *
    * DeepChat reads a streamed request's response only as a stream.
+   *
+   * @param string $text
+   *   The reply text.
+   * @param bool $streaming
+   *   Whether the reply must be a stream.
+   *
+   * @return \Drupal\ai\OperationType\Chat\ChatOutput
+   *   The output carrying the text.
    */
   private function reply(string $text, bool $streaming = FALSE): ChatOutput {
     $message = TRUE === $streaming
       ? new ReplyStream(new \ArrayIterator([$text]))
-      : new ChatMessage('assistant', $text);
+      : new ChatMessage(Assistant::ASSISTANT_ROLE, $text);
 
     return new ChatOutput($message, [$text], []);
   }

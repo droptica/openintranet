@@ -21,6 +21,11 @@ final class OwnHostLinkProcessorTest extends UnitTestCase {
 
   /**
    * Tests the rewrite.
+   *
+   * @param string $reply
+   *   The assistant reply.
+   * @param string $expected
+   *   The reply with own-host links made relative.
    */
   #[DataProvider('providerProcess')]
   public function testProcess(string $reply, string $expected): void {

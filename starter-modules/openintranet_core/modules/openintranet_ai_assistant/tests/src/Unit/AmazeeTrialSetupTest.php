@@ -9,6 +9,8 @@ use Drupal\ai_provider_amazeeio\TrialAccess\ProgressReporterInterface;
 use Drupal\ai_provider_amazeeio\TrialAccess\TrialAccountProvisionerFactoryInterface;
 use Drupal\ai_provider_amazeeio\TrialAccess\TrialAccountProvisionerInterface;
 use Drupal\ai_provider_amazeeio\TrialAccess\TrialAccountProvisioningResult;
+use Drupal\Core\Config\Config;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\openintranet_ai_assistant\Setup\AmazeeTrialSetup;
 use Drupal\Tests\UnitTestCase;
@@ -29,13 +31,14 @@ final class AmazeeTrialSetupTest extends UnitTestCase {
     $logger = $this->createMock(LoggerChannelInterface::class);
     $setup = new AmazeeTrialSetup(
       $logger,
+      $this->getConfigFactoryStub(),
       $this->createMock(TrialAccountProvisionerFactoryInterface::class),
       $this->createMock(ProgressReporterFactoryInterface::class),
     );
 
     $this->assertTrue($setup->applies('amazeeio'));
     $this->assertFalse($setup->applies('openai'));
-    $this->assertFalse((new AmazeeTrialSetup($logger))->applies('amazeeio'));
+    $this->assertFalse((new AmazeeTrialSetup($logger, $this->getConfigFactoryStub()))->applies('amazeeio'));
   }
 
   /**
@@ -51,11 +54,11 @@ final class AmazeeTrialSetupTest extends UnitTestCase {
     $logger = $this->createMock(LoggerChannelInterface::class);
     $logger->expects($this->once())->method('warning');
 
-    $this->assertFalse((new AmazeeTrialSetup($logger, $provisioners, $reporters))->setUp());
+    $this->assertFalse((new AmazeeTrialSetup($logger, $this->getConfigFactoryStub(), $provisioners, $reporters))->setUp());
   }
 
   /**
-   * Tests that a provisioned trial reports success.
+   * Tests that a provisioned trial points the provider at its key.
    */
   public function testSuccess(): void {
     $provisioner = $this->createMock(TrialAccountProvisionerInterface::class);
@@ -65,7 +68,13 @@ final class AmazeeTrialSetupTest extends UnitTestCase {
     $reporters = $this->createMock(ProgressReporterFactoryInterface::class);
     $reporters->method('forCurrentRuntime')->willReturn($this->createMock(ProgressReporterInterface::class));
 
-    $this->assertTrue((new AmazeeTrialSetup($this->createMock(LoggerChannelInterface::class), $provisioners, $reporters))->setUp());
+    $settings = $this->createMock(Config::class);
+    $settings->expects($this->once())->method('set')->with('api_key', 'amazeeio_ai')->willReturnSelf();
+    $settings->expects($this->once())->method('save');
+    $config_factory = $this->createMock(ConfigFactoryInterface::class);
+    $config_factory->method('getEditable')->with('ai_provider_amazeeio.settings')->willReturn($settings);
+
+    $this->assertTrue((new AmazeeTrialSetup($this->createMock(LoggerChannelInterface::class), $config_factory, $provisioners, $reporters))->setUp());
   }
 
 }

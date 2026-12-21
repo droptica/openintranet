@@ -47,6 +47,7 @@ Open Intranet is a workplace hub that brings together news, knowledge, documents
 - **Adoption Analytics**: Track engagement with RFV scoring, active users, and segment health
 - **AI-Assisted Content**: AI helps create and improve news, articles, and announcements
 - **AI-Powered Search**: Find information fast with RAG-powered vector search
+- **AI Assistant** (optional recipe): A chat that answers questions from intranet content and shows only what the user may open, with OpenAI, Anthropic, amazee.io or another AI provider
 - **Multi-Channel Notifications**: Reach users and external contacts via email and SMS
 - **Responsive Design**: Works across desktop and mobile devices
 
@@ -150,7 +151,7 @@ Absolutely. Open Intranet can integrate with Active Directory, LDAP, and SAML/Op
 Most likely not. Open Intranet has a user-friendly layout, similar to modern web platforms. Employees can get started and navigate the system with minimal guidance.
 
 **How does AI work in Open Intranet?**
-Open Intranet includes AI-assisted content creation (suggesting text for news, articles, and announcements) and AI-powered search using RAG (Retrieval-Augmented Generation) with vector search to help employees find information fast.
+Open Intranet includes AI-assisted content creation (suggesting text for news, articles, and announcements) and AI-powered search using RAG (Retrieval-Augmented Generation) with vector search to help employees find information fast. The optional AI assistant recipe adds a chat that answers employees' questions from intranet content, using the AI provider you choose.
 
 **Can I deploy it on-premises?**
 Yes. Open Intranet runs on standard PHP infrastructure. You can deploy it on your own servers, in a private cloud, or use any hosting provider that supports PHP and MySQL/PostgreSQL.

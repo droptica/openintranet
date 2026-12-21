@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\openintranet_ai_assistant\Setup;
 
+use Drupal\Core\Config\Entity\ConfigEntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\openintranet_ai_assistant\Assistant;
 use Drupal\user\RoleInterface;
@@ -11,35 +12,42 @@ use Drupal\user\RoleInterface;
 /**
  * Gives roles the permissions the chat needs.
  */
-final class AssistantRoles {
+final class AssistantRoles implements AssistantRolesInterface {
 
   /**
    * Permissions a role needs to chat with the assistant.
    */
-  public const array PERMISSIONS = [
+  private const array PERMISSIONS = [
     Assistant::PERMISSION,
-    'access deepchat api',
+    self::DEEPCHAT_PERMISSION,
   ];
 
   /**
+   * The AI Chatbot permission every DeepChat assistant needs.
+   */
+  private const string DEEPCHAT_PERMISSION = 'access deepchat api';
+
+  /**
+   * The entity type ID of roles.
+   */
+  private const string ROLE_ENTITY_TYPE = 'user_role';
+
+  /**
    * Constructs the service.
+   *
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
    */
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
   ) {}
 
   /**
-   * Parses a comma-separated list of role IDs.
-   *
-   * @return string[]
-   *   The role IDs.
-   *
-   * @throws \InvalidArgumentException
-   *   When a role does not exist or is the anonymous role.
+   * {@inheritdoc}
    */
   public function parse(string $roles): array {
     $role_ids = array_values(array_unique(array_filter(array_map('trim', explode(',', $roles)))));
-    $existing = $this->entityTypeManager->getStorage('user_role')->loadMultiple($role_ids);
+    $existing = $this->entityTypeManager->getStorage(self::ROLE_ENTITY_TYPE)->loadMultiple($role_ids);
 
     if ([] === $role_ids) {
       throw new \InvalidArgumentException('Name at least one role.');
@@ -59,13 +67,10 @@ final class AssistantRoles {
   }
 
   /**
-   * Grants the chat permissions to the roles.
-   *
-   * @param string[] $role_ids
-   *   The role IDs.
+   * {@inheritdoc}
    */
   public function grant(array $role_ids): void {
-    foreach ($this->entityTypeManager->getStorage('user_role')->loadMultiple($role_ids) as $role) {
+    foreach ($this->entityTypeManager->getStorage(self::ROLE_ENTITY_TYPE)->loadMultiple($role_ids) as $role) {
       assert($role instanceof RoleInterface);
 
       foreach (self::PERMISSIONS as $permission) {
@@ -77,18 +82,55 @@ final class AssistantRoles {
   }
 
   /**
-   * Takes the chat permission from the roles.
-   *
-   * The Deep Chat API permission stays; other assistants may use it.
-   *
-   * @param string[] $role_ids
-   *   The role IDs.
+   * {@inheritdoc}
    */
   public function revoke(array $role_ids): void {
-    foreach ($this->entityTypeManager->getStorage('user_role')->loadMultiple($role_ids) as $role) {
+    $served = $this->rolesServedByOtherAssistants();
+
+    foreach ($this->entityTypeManager->getStorage(self::ROLE_ENTITY_TYPE)->loadMultiple($role_ids) as $role) {
       assert($role instanceof RoleInterface);
-      $role->revokePermission(Assistant::PERMISSION)->save();
+      $role->revokePermission(Assistant::PERMISSION);
+
+      if (
+        NULL !== $served
+        && FALSE === in_array($role->id(), $served, TRUE)
+      ) {
+        $role->revokePermission(self::DEEPCHAT_PERMISSION);
+      }
+
+      $role->save();
     }
+  }
+
+  /**
+   * Returns the roles the other enabled assistants are limited to.
+   *
+   * @return string[]|null
+   *   The role IDs, or NULL when one of them serves every role.
+   */
+  private function rolesServedByOtherAssistants(): ?array {
+    $served = [];
+
+    foreach ($this->entityTypeManager->getStorage(Assistant::ENTITY_TYPE)->loadMultiple() as $assistant) {
+      assert($assistant instanceof ConfigEntityInterface);
+
+      if (
+        Assistant::ID === $assistant->id()
+        || FALSE === $assistant->status()
+      ) {
+        continue;
+      }
+
+      $roles = array_keys(array_filter($assistant->get(Assistant::ROLES_PROPERTY) ?? []));
+
+      if ([] === $roles) {
+        return NULL;
+      }
+
+      $served = array_merge($served, $roles);
+    }
+
+    return $served;
   }
 
 }

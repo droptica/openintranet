@@ -198,6 +198,9 @@ abstract class AssistantKernelTestBase extends EntityKernelTestBase {
    *
    * @param string[] $permissions
    *   Extra permissions.
+   *
+   * @return \Drupal\user\UserInterface
+   *   The saved account.
    */
   protected function createEmployee(array $permissions = []): UserInterface {
     return $this->createUser([

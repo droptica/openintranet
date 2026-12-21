@@ -105,13 +105,16 @@ final class RecipeApplyTest extends KernelTestBase {
   }
 
   /**
-   * Tests that applying another provider recipe switches the provider.
+   * Tests that another provider recipe switches the provider, not the roles.
    */
   public function testSwitchProvider(): void {
-    $this->apply('openintranet_ai_assistant_openai');
+    $this->apply('openintranet_ai_assistant_openai', [
+      'openintranet_ai_assistant.roles' => 'employee',
+    ]);
     $this->apply('openintranet_ai_assistant_anthropic');
 
     $assistant = AiAssistant::load('openintranet_assistant');
+    $this->assertSame(['employee' => 'employee'], $assistant->get('roles'));
     $this->assertSame('anthropic', $assistant->get('llm_provider'));
     $this->assertSame('claude-sonnet-5-5', $assistant->get('llm_model'));
     $this->assertNotNull(Key::load('openintranet_ai_openai'));

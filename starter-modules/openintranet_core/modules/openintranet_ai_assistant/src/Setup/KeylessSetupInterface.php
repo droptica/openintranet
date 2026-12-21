@@ -13,6 +13,12 @@ interface KeylessSetupInterface {
 
   /**
    * Whether this setup handles the provider.
+   *
+   * @param string $provider_id
+   *   The AI provider plugin ID.
+   *
+   * @return bool
+   *   TRUE when this setup handles the provider.
    */
   public function applies(string $provider_id): bool;
 

@@ -79,6 +79,9 @@ final class TestProvider extends AiProviderClientBase implements ChatInterface {
    *   The model ID.
    * @param array<string> $tags
    *   Extra tags.
+   *
+   * @return \Drupal\ai\OperationType\Chat\ChatOutput
+   *   The canned test reply.
    */
   public function chat(array|string|ChatInput $input, string $model_id, array $tags = []): ChatOutput {
     return new ChatOutput(new ChatMessage('assistant', 'Test reply'), [], []);

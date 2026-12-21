@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\openintranet_ai_assistant\Retrieval\Menu;
 
 use Drupal\openintranet_ai_assistant\Retrieval\Text;
-use Drupal\openintranet_ai_assistant\Retrieval\WordForms;
+use Drupal\openintranet_ai_assistant\Retrieval\WordFormsInterface;
 
 /**
  * Ranks menu links against the user's words.
@@ -13,27 +13,35 @@ use Drupal\openintranet_ai_assistant\Retrieval\WordForms;
  * A word in the title outranks the same word in the URL, which outranks the
  * menu trail.
  */
-final class PageMatcher {
+final class PageMatcher implements PageMatcherInterface {
+
+  /**
+   * The weight of a word found in the title of a link.
+   */
+  private const int TITLE_WEIGHT = 3;
+
+  /**
+   * The weight of a word found in the path of a link.
+   */
+  private const int PATH_WEIGHT = 2;
+
+  /**
+   * The weight of a word found in the menu trail of a link.
+   */
+  private const int TRAIL_WEIGHT = 1;
 
   /**
    * Constructs the matcher.
+   *
+   * @param \Drupal\openintranet_ai_assistant\Retrieval\WordFormsInterface $wordForms
+   *   The word comparer.
    */
   public function __construct(
-    private readonly WordForms $wordForms,
+    private readonly WordFormsInterface $wordForms,
   ) {}
 
   /**
-   * Returns the best matching links, best first.
-   *
-   * @param list<array{title: string, trail: string, url: string}> $links
-   *   The links.
-   * @param string $query
-   *   The user's words.
-   * @param int $limit
-   *   How many links to return.
-   *
-   * @return list<array{title: string, trail: string, url: string}>
-   *   The matches.
+   * {@inheritdoc}
    */
   public function match(array $links, string $query, int $limit): array {
     $words = array_map($this->wordForms->normalize(...), Text::words($query));
@@ -46,9 +54,9 @@ final class PageMatcher {
 
     foreach ($links as $index => $link) {
       $places = [
-        3 => $this->wordForms->tokens($link['title']),
-        2 => $this->wordForms->tokens((string) parse_url($link['url'], PHP_URL_PATH)),
-        1 => $this->wordForms->tokens($link['trail']),
+        self::TITLE_WEIGHT => $this->wordForms->tokens($link['title']),
+        self::PATH_WEIGHT => $this->wordForms->tokens((string) parse_url($link['url'], PHP_URL_PATH)),
+        self::TRAIL_WEIGHT => $this->wordForms->tokens($link['trail']),
       ];
       $matched = 0;
       $score = 0;
@@ -79,6 +87,9 @@ final class PageMatcher {
    *   The word.
    * @param array<int, string[]> $places
    *   Tokens keyed by weight, highest first.
+   *
+   * @return int
+   *   The weight; 0 when the word is in none of the places.
    */
   private function bestPlace(string $word, array $places): int {
     foreach ($places as $weight => $tokens) {

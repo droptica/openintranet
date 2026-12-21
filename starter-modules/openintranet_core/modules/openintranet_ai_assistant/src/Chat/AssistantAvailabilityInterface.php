@@ -13,6 +13,12 @@ interface AssistantAvailabilityInterface {
 
   /**
    * Returns allowed when the assistant has a usable provider and model.
+   *
+   * @param string $assistant_id
+   *   The AI assistant ID.
+   *
+   * @return \Drupal\Core\Access\AccessResultInterface
+   *   Allowed or forbidden, the latter with the reason.
    */
   public function access(string $assistant_id): AccessResultInterface;
 

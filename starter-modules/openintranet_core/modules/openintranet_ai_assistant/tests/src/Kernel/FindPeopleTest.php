@@ -99,6 +99,38 @@ final class FindPeopleTest extends AssistantKernelTestBase {
 
     $result = $this->runTool('openintranet_ai_assistant:find_people', ['department' => 'Legal'], $this->employee);
     $this->assertStringContainsString('There is no department named like "Legal"', $result);
+
+    $result = $this->runTool('openintranet_ai_assistant:find_people', ['department' => str_repeat('x', 300)], $this->employee);
+    $this->assertStringContainsString('"' . str_repeat('x', 200) . '"', $result);
+
+    $it = Term::create(['vid' => 'department', 'name' => 'IT & Technical Support']);
+    $it->save();
+    $quality = Term::create(['vid' => 'department', 'name' => 'Quality Assurance (QA)']);
+    $quality->save();
+    $this->createPerson('ivan', 'Sysadmin', $it);
+    $this->createPerson('quinn', 'Tester', $quality);
+    $this->indexAll();
+
+    $result = $this->runTool('openintranet_ai_assistant:find_people', ['department' => 'IT'], $this->employee);
+    $this->assertStringContainsString('ivan', $result);
+    $this->assertStringNotContainsString('quinn', $result);
+  }
+
+  /**
+   * Tests that a department the user may not view is neither shown nor found.
+   */
+  public function testUnpublishedDepartment(): void {
+    $hidden = Term::create(['vid' => 'department', 'name' => 'Merger team', 'status' => 0]);
+    $hidden->save();
+    $this->createPerson('sam', 'Researcher', $hidden);
+    $this->indexAll();
+
+    $result = $this->runTool('openintranet_ai_assistant:find_people', ['query' => 'researcher'], $this->employee);
+    $this->assertStringContainsString('sam', $result);
+    $this->assertStringNotContainsString('Merger team', $result);
+
+    $result = $this->runTool('openintranet_ai_assistant:find_people', ['department' => 'merger'], $this->employee);
+    $this->assertStringContainsString('There is no department named like "merger"', $result);
   }
 
   /**
@@ -117,7 +149,7 @@ final class FindPeopleTest extends AssistantKernelTestBase {
     $this->assertStringContainsString('There is no office named like "Lisbon"', $result);
 
     $result = $this->runFailingTool('openintranet_ai_assistant:find_people', [], $this->employee);
-    $this->assertStringContainsString('Pass a name or keyword of 3 or more letters', $result);
+    $this->assertStringContainsString('Pass a name or keyword of 2 or more letters', $result);
   }
 
   /**

@@ -13,46 +13,39 @@ use Drupal\openintranet_ai_assistant\Assistant;
  *
  * Saved at setup so rendering a page never calls the provider API.
  */
-final class ProviderKeySettings {
-
-  /**
-   * The setting most providers use.
-   */
-  public const string DEFAULT = 'api_key';
+final class ProviderKeySettings implements ProviderKeySettingsInterface {
 
   /**
    * Constructs the service.
+   *
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
+   *   The config factory.
    */
   public function __construct(
     private readonly ConfigFactoryInterface $configFactory,
   ) {}
 
   /**
-   * Stores the key setting of a provider and returns it.
-   *
-   * @param string $provider_id
-   *   The provider plugin ID.
-   * @param string $key_setting
-   *   The setting name. Empty stores the default.
+   * {@inheritdoc}
    */
   public function remember(string $provider_id, string $key_setting): string {
     $key_setting = '' !== $key_setting ? $key_setting : self::DEFAULT;
     $this->configFactory->getEditable(Assistant::SETTINGS)
-      ->set('provider_key_settings.' . $provider_id, $key_setting)
+      ->set(Assistant::PROVIDER_KEY_SETTINGS . '.' . $provider_id, $key_setting)
       ->save();
 
     return $key_setting;
   }
 
   /**
-   * Returns the key setting of a provider.
+   * {@inheritdoc}
    */
   public function get(string $provider_id): string {
-    return (string) ($this->config()->get('provider_key_settings.' . $provider_id) ?? self::DEFAULT);
+    return (string) ($this->config()->get(Assistant::PROVIDER_KEY_SETTINGS . '.' . $provider_id) ?? self::DEFAULT);
   }
 
   /**
-   * Returns the settings object, for its cacheability.
+   * {@inheritdoc}
    */
   public function config(): ImmutableConfig {
     return $this->configFactory->get(Assistant::SETTINGS);

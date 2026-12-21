@@ -15,6 +15,16 @@ use Drupal\ai\Service\HostnameFilter;
 final class LinkUnescapingHostnameFilter extends HostnameFilter {
 
   /**
+   * The pattern of a link whose target has escaped slashes.
+   */
+  private const string ESCAPED_TARGET_PATTERN = '#\]\(([^)\s]*\\\\/[^)\s]*)\)#';
+
+  /**
+   * A slash as the model may escape it.
+   */
+  private const string ESCAPED_SLASH = '\\/';
+
+  /**
    * {@inheritdoc}
    */
   public function filterText(string $text): string {
@@ -27,11 +37,17 @@ final class LinkUnescapingHostnameFilter extends HostnameFilter {
 
   /**
    * Replaces "\/" with "/" inside markdown link and image targets.
+   *
+   * @param string $text
+   *   The reply text.
+   *
+   * @return string
+   *   The text with unescaped link targets.
    */
   private function unescapeLinkTargets(string $text): string {
     return preg_replace_callback(
-      '#\]\(([^)\s]*\\\\/[^)\s]*)\)#',
-      static fn(array $match): string => '](' . str_replace('\\/', '/', $match[1]) . ')',
+      self::ESCAPED_TARGET_PATTERN,
+      static fn(array $match): string => '](' . str_replace(self::ESCAPED_SLASH, '/', $match[1]) . ')',
       $text,
     ) ?? $text;
   }

@@ -19,7 +19,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Finds colleagues in the employee directory.
  */
 #[Tool(
-  id: 'openintranet_ai_assistant:find_people',
+  id: self::ID,
   label: new TranslatableMarkup('Find people'),
   description: new TranslatableMarkup('Finds colleagues in the employee directory by name, job title or words from their profile, and/or by department or office. Returns name, job title, department, office, manager, phone and profile url.'),
   operation: ToolOperation::Read,
@@ -57,6 +57,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 final class FindPeople extends AssistantToolBase {
 
   /**
+   * The plugin ID of the tool.
+   */
+  private const string ID = 'openintranet_ai_assistant:find_people';
+
+  /**
    * The employee directory.
    */
   protected EmployeeDirectoryInterface $directory;
@@ -75,17 +80,17 @@ final class FindPeople extends AssistantToolBase {
    * {@inheritdoc}
    */
   protected function doExecute(array $values): ExecutableResult {
-    $query = trim((string) ($values['query'] ?? ''));
+    $query = $this->text($values, 'query');
     $filters = [];
 
     foreach (EmployeeDirectoryInterface::FILTERS as $filter) {
-      $name = trim((string) ($values[$filter] ?? ''));
+      $name = $this->text($values, $filter);
 
       if ('' === $name) {
         continue;
       }
 
-      $filters[$filter] = $this->directory->filterTermIds($filter, $name);
+      $filters[$filter] = $this->directory->filterTermIds($filter, $name, $this->currentUser);
 
       if ([] === $filters[$filter]) {
         return ExecutableResult::success(new TranslatableMarkup('There is no @filter named like "@name".', [
@@ -99,11 +104,11 @@ final class FindPeople extends AssistantToolBase {
       [] === Text::words($query)
       && [] === $filters
     ) {
-      return ExecutableResult::failure(new TranslatableMarkup('Pass a name or keyword of @count or more letters, a department or an office.', ['@count' => Text::MIN_WORD_LENGTH]));
+      return ExecutableResult::failure(new TranslatableMarkup('Pass a name or keyword of @count or more letters, a department or an office.', ['@count' => Text::MIN_SHORT_WORD_LENGTH]));
     }
 
     $limit = $this->limit($values);
-    $people = $this->directory->find($query, $filters, $this->currentUser, $limit * 2);
+    $people = $this->directory->find($query, $filters, $this->currentUser, $limit * self::CANDIDATE_FACTOR);
 
     return $this->output->rows($this->rows($people, $limit), new TranslatableMarkup('Nobody in the employee directory matches.'));
   }

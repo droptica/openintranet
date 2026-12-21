@@ -6,6 +6,7 @@ namespace Drupal\openintranet_ai_assistant\Chat;
 
 use Drupal\ai\OperationType\Chat\StreamedChatMessage;
 use Drupal\ai\OperationType\Chat\StreamedChatMessageIterator;
+use Drupal\openintranet_ai_assistant\Assistant;
 
 /**
  * Streams reply text as assistant chunks.
@@ -20,7 +21,7 @@ final class ReplyStream extends StreamedChatMessageIterator {
    */
   public function getIterator(): \Generator {
     foreach ($this->iterator as $text) {
-      yield new StreamedChatMessage('assistant', $text, []);
+      yield new StreamedChatMessage(Assistant::ASSISTANT_ROLE, $text, []);
     }
   }
 

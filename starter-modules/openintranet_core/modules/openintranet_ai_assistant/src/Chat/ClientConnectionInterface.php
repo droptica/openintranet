@@ -18,6 +18,9 @@ interface ClientConnectionInterface {
    * Whether the browser has closed the connection.
    *
    * PHP only notices once a write to the closed connection has failed.
+   *
+   * @return bool
+   *   TRUE when the browser is gone.
    */
   public function aborted(): bool;
 

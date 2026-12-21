@@ -15,17 +15,13 @@ use Drupal\Core\Security\TrustedCallbackInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\openintranet_ai_assistant\Assistant;
+use Drupal\openintranet_ai_assistant\Retrieval\Text;
 use Drupal\user\UserInterface;
 
 /**
  * Renders the assistant's DeepChat block with the module's chat window.
  */
-final class ChatWidget implements TrustedCallbackInterface {
-
-  /**
-   * The theme hook of the chat window.
-   */
-  public const string THEME_HOOK = 'ai_deepchat__openintranet_assistant';
+final class ChatWidget implements ChatWidgetInterface, TrustedCallbackInterface {
 
   /**
    * Words of the user's name that give the initials.
@@ -38,7 +34,118 @@ final class ChatWidget implements TrustedCallbackInterface {
   private const array NAME_FIELDS = ['field_first_name', 'field_last_name'];
 
   /**
+   * The DeepChat setting with the CSS of the chat.
+   */
+  private const string STYLE = 'style';
+
+  /**
+   * The DeepChat setting of the text input.
+   */
+  private const string TEXT_INPUT = 'textInput';
+
+  /**
+   * The text input setting with its placeholder.
+   */
+  private const string PLACEHOLDER = 'placeholder';
+
+  /**
+   * The key of a text in DeepChat settings and messages.
+   */
+  private const string TEXT = 'text';
+
+  /**
+   * The key of the markup of a DeepChat message.
+   */
+  private const string HTML = 'html';
+
+  /**
+   * The DeepChat setting with the avatars.
+   */
+  private const string AVATARS = 'avatars';
+
+  /**
+   * The avatar of the assistant.
+   */
+  private const string AVATAR_AI = 'ai';
+
+  /**
+   * The avatar of the user.
+   */
+  private const string AVATAR_USER = 'user';
+
+  /**
+   * The key of the image of an avatar.
+   */
+  private const string AVATAR_SOURCE = 'src';
+
+  /**
+   * The DeepChat setting of the connection to the server.
+   */
+  private const string CONNECT = 'connect';
+
+  /**
+   * The key that turns streaming on.
+   */
+  private const string STREAM = 'stream';
+
+  /**
+   * The connection setting with the extra properties of every request.
+   */
+  private const string BODY_PROPS = 'additionalBodyProps';
+
+  /**
+   * The plugin setting that makes it stream its output.
+   */
+  private const string STREAM_OUTPUT = 'stream_output';
+
+  /**
+   * The DeepChat setting with the messages shown first.
+   */
+  private const string INTRO_MESSAGE = 'intromessage';
+
+  /**
+   * The block setting with the name shown for a user without one.
+   */
+  private const string DEFAULT_USERNAME = 'default_username';
+
+  /**
+   * The block setting with the greeting.
+   */
+  private const string FIRST_MESSAGE = 'first_message';
+
+  /**
+   * The entity type ID of users.
+   */
+  private const string USER_ENTITY_TYPE = 'user';
+
+  /**
+   * The path of the avatar of the assistant inside the module.
+   */
+  private const string ASSISTANT_AVATAR_PATH = '/images/assistant.svg';
+
+  /**
+   * Matches a letter or a digit.
+   */
+  private const string LETTER_OR_DIGIT_PATTERN = '/[\p{L}\p{N}]/u';
+
+  /**
+   * The start of an SVG image as a data URI.
+   */
+  private const string SVG_DATA_URI_PREFIX = 'data:image/svg+xml;base64,';
+
+  /**
    * Constructs the widget.
+   *
+   * @param \Drupal\Core\File\FileUrlGeneratorInterface $fileUrlGenerator
+   *   The file URL generator.
+   * @param \Drupal\Core\Extension\ModuleExtensionList $moduleList
+   *   The module extension list.
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
+   *   The config factory.
+   * @param \Drupal\Core\Session\AccountProxyInterface $currentUser
+   *   The current user.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
    */
   public function __construct(
     private readonly FileUrlGeneratorInterface $fileUrlGenerator,
@@ -52,11 +159,11 @@ final class ChatWidget implements TrustedCallbackInterface {
    * {@inheritdoc}
    */
   public static function trustedCallbacks(): array {
-    return ['preRender'];
+    return [self::PRE_RENDER];
   }
 
   /**
-   * Switches the built DeepChat block to the chat window.
+   * {@inheritdoc}
    */
   public function preRender(array $build): array {
     if (FALSE === isset($build['content']['#deepchat_settings'])) {
@@ -68,8 +175,8 @@ final class ChatWidget implements TrustedCallbackInterface {
     $build['content']['#deepchat_settings'] = $this->deepChatSettings(
       $build['content']['#deepchat_settings'],
       $build['content']['#settings'] ?? [],
-      $config->get('suggestions') ?? [],
-      TRUE === $config->get('stream'),
+      $config->get(Assistant::SUGGESTIONS) ?? [],
+      TRUE === $config->get(Assistant::STREAM),
     );
     CacheableMetadata::createFromRenderArray($build)->addCacheableDependency($config)->applyTo($build);
 
@@ -93,32 +200,32 @@ final class ChatWidget implements TrustedCallbackInterface {
    */
   private function deepChatSettings(array $deepchat, array $settings, array $suggestions, bool $stream): array {
     // Overrides the width/height that ai_chatbot already sets in `style`.
-    $deepchat['style'] = ($deepchat['style'] ?? '') . ' height: 100%; width: 100%;';
+    $deepchat[self::STYLE] = ($deepchat[self::STYLE] ?? '') . ' height: 100%; width: 100%;';
 
-    $text_input = Json::decode($deepchat['textInput'] ?? '[]') ?? [];
-    $text_input['placeholder']['text'] = (string) new TranslatableMarkup('Ask a question…');
-    $deepchat['textInput'] = Json::encode($text_input);
+    $text_input = Json::decode($deepchat[self::TEXT_INPUT] ?? '[]') ?? [];
+    $text_input[self::PLACEHOLDER][self::TEXT] = (string) new TranslatableMarkup('Ask a question…');
+    $deepchat[self::TEXT_INPUT] = Json::encode($text_input);
 
-    $avatars = Json::decode($deepchat['avatars'] ?? '[]') ?? [];
-    $avatars['ai']['src'] ??= $this->assistantAvatar();
-    $initials = $this->initials($this->userName((string) ($settings['default_username'] ?? '')));
+    $avatars = Json::decode($deepchat[self::AVATARS] ?? '[]') ?? [];
+    $avatars[self::AVATAR_AI][self::AVATAR_SOURCE] ??= $this->assistantAvatar();
+    $initials = $this->initials($this->userName((string) ($settings[self::DEFAULT_USERNAME] ?? '')));
 
     if (
-      FALSE === isset($avatars['user']['src'])
+      FALSE === isset($avatars[self::AVATAR_USER][self::AVATAR_SOURCE])
       && '' !== $initials
     ) {
-      $avatars['user']['src'] = $this->initialsAvatar($initials);
+      $avatars[self::AVATAR_USER][self::AVATAR_SOURCE] = $this->initialsAvatar($initials);
     }
 
-    $deepchat['avatars'] = Json::encode($avatars);
-    $connect = Json::decode($deepchat['connect'] ?? '[]') ?? [];
-    $connect['stream'] = $stream;
+    $deepchat[self::AVATARS] = Json::encode($avatars);
+    $connect = Json::decode($deepchat[self::CONNECT] ?? '[]') ?? [];
+    $connect[self::STREAM] = $stream;
     // DeepChatApi checks this one with === 1.
-    $connect['additionalBodyProps']['stream'] = (int) $stream;
-    $connect['additionalBodyProps']['plugin_configuration']['stream_output'] = $stream;
-    $deepchat['connect'] = Json::encode($connect);
+    $connect[self::BODY_PROPS][self::STREAM] = (int) $stream;
+    $connect[self::BODY_PROPS][self::PLUGIN_CONFIGURATION][self::STREAM_OUTPUT] = $stream;
+    $deepchat[self::CONNECT] = Json::encode($connect);
 
-    $deepchat['intromessage'] = Json::encode($this->introMessages((string) ($settings['first_message'] ?? ''), $suggestions));
+    $deepchat[self::INTRO_MESSAGE] = Json::encode($this->introMessages((string) ($settings[self::FIRST_MESSAGE] ?? ''), $suggestions));
 
     return $deepchat;
   }
@@ -135,7 +242,7 @@ final class ChatWidget implements TrustedCallbackInterface {
    *   The intro messages.
    */
   private function introMessages(string $greeting, array $suggestions): array {
-    $messages = '' === $greeting ? [] : [['text' => $greeting]];
+    $messages = '' === $greeting ? [] : [[self::TEXT => $greeting]];
 
     if ([] === $suggestions) {
       return $messages;
@@ -151,23 +258,32 @@ final class ChatWidget implements TrustedCallbackInterface {
       $html .= '<button class="deep-chat-suggestion-button oi-suggestions__chip">' . Html::escape($question) . '</button>';
     }
 
-    $messages[] = ['html' => $html . '</div>'];
+    $messages[] = [self::HTML => $html . '</div>'];
 
     return $messages;
   }
 
   /**
    * The URL of the module's assistant avatar.
+   *
+   * @return string
+   *   The avatar image URL.
    */
   private function assistantAvatar(): string {
-    return $this->fileUrlGenerator->generateString($this->moduleList->getPath('openintranet_ai_assistant') . '/images/assistant.svg');
+    return $this->fileUrlGenerator->generateString($this->moduleList->getPath(Assistant::MODULE) . self::ASSISTANT_AVATAR_PATH);
   }
 
   /**
    * The current user's first and last name, or the given fallback.
+   *
+   * @param string $fallback
+   *   Name used when the user has no first or last name.
+   *
+   * @return string
+   *   The name, never NULL.
    */
   private function userName(string $fallback): string {
-    $user = $this->entityTypeManager->getStorage('user')->load($this->currentUser->id());
+    $user = $this->entityTypeManager->getStorage(self::USER_ENTITY_TYPE)->load($this->currentUser->id());
     $parts = [];
 
     foreach (self::NAME_FIELDS as $field) {
@@ -183,12 +299,18 @@ final class ChatWidget implements TrustedCallbackInterface {
 
   /**
    * Upper-case first letters of the first words of a name.
+   *
+   * @param string $name
+   *   The full name.
+   *
+   * @return string
+   *   At most two letters; empty when the name has none.
    */
   private function initials(string $name): string {
     $initials = '';
 
-    foreach (preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
-      if (1 === preg_match('/[\p{L}\p{N}]/u', $word, $match)) {
+    foreach (preg_split(Text::WHITESPACE_PATTERN, trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+      if (1 === preg_match(self::LETTER_OR_DIGIT_PATTERN, $word, $match)) {
         $initials .= mb_strtoupper($match[0]);
       }
 
@@ -202,6 +324,12 @@ final class ChatWidget implements TrustedCallbackInterface {
 
   /**
    * An avatar image with the initials, as a data URI.
+   *
+   * @param string $initials
+   *   The letters to draw.
+   *
+   * @return string
+   *   The data URI of the SVG image.
    */
   private function initialsAvatar(string $initials): string {
     $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26">'
@@ -210,7 +338,7 @@ final class ChatWidget implements TrustedCallbackInterface {
       . Html::escape($initials)
       . '</text></svg>';
 
-    return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    return self::SVG_DATA_URI_PREFIX . base64_encode($svg);
   }
 
 }

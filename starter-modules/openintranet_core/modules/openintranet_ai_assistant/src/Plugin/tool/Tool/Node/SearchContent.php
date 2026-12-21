@@ -10,6 +10,7 @@ use Drupal\openintranet_ai_assistant\Assistant;
 use Drupal\openintranet_ai_assistant\Plugin\tool\Tool\AssistantToolBase;
 use Drupal\openintranet_ai_assistant\Retrieval\IndexSearchInterface;
 use Drupal\openintranet_ai_assistant\Retrieval\MatchExcerptInterface;
+use Drupal\openintranet_ai_assistant\Retrieval\Node\NodeSummaryBuilder;
 use Drupal\openintranet_ai_assistant\Retrieval\Text;
 use Drupal\tool\Attribute\Tool;
 use Drupal\tool\ExecutableResult;
@@ -21,7 +22,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Searches site content with the site search index.
  */
 #[Tool(
-  id: 'openintranet_ai_assistant:search_content',
+  id: self::ID,
   label: new TranslatableMarkup('Search content'),
   description: new TranslatableMarkup('Searches intranet pages, news and Knowledge Base articles the user may read. Pass a few keywords, not a sentence. Returns title, content type, date, url and the text around the match. Use load_content to read one result in full.'),
   operation: ToolOperation::Read,
@@ -57,6 +58,11 @@ final class SearchContent extends AssistantToolBase {
   private const string INDEX = 'db_index_content';
 
   /**
+   * The plugin ID of the tool.
+   */
+  private const string ID = 'openintranet_ai_assistant:search_content';
+
+  /**
    * The index search.
    */
   protected IndexSearchInterface $search;
@@ -81,21 +87,21 @@ final class SearchContent extends AssistantToolBase {
    * {@inheritdoc}
    */
   protected function doExecute(array $values): ExecutableResult {
-    $query = trim((string) $values['query']);
+    $query = $this->text($values, 'query');
     $words = Text::words($query);
 
     if ([] === $words) {
-      return ExecutableResult::failure(new TranslatableMarkup('Pass at least one keyword of @count or more letters.', ['@count' => Text::MIN_WORD_LENGTH]));
+      return ExecutableResult::failure(new TranslatableMarkup('Pass at least one keyword of @count or more letters.', ['@count' => Text::MIN_SHORT_WORD_LENGTH]));
     }
 
     $limit = $this->limit($values);
     $conditions = [];
 
     if ('' !== (string) ($values['content_type'] ?? '')) {
-      $conditions[] = ['type', (string) $values['content_type']];
+      $conditions[] = [NodeSummaryBuilder::TYPE_FIELD, (string) $values['content_type']];
     }
 
-    $entities = $this->search->search(self::INDEX, $query, $this->currentUser, $limit * 2, $conditions);
+    $entities = $this->search->search(self::INDEX, $query, $this->currentUser, $limit * self::CANDIDATE_FACTOR, $conditions);
     $rows = $this->rows($entities, $limit, function (ContentEntityInterface $entity) use ($words): ?array {
       $excerpt = $this->matchExcerpt->find($entity, $words, $this->currentUser);
 

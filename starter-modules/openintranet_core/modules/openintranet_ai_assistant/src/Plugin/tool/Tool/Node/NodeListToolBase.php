@@ -10,6 +10,7 @@ use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\node\NodeInterface;
 use Drupal\openintranet_ai_assistant\Plugin\tool\Tool\AssistantToolBase;
+use Drupal\openintranet_ai_assistant\Retrieval\Node\NodeSummaryBuilder;
 use Drupal\tool\ExecutableResult;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -17,6 +18,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Lists published nodes of one content type.
  */
 abstract class NodeListToolBase extends AssistantToolBase {
+
+  /**
+   * The node field with its publication status.
+   */
+  private const string STATUS_FIELD = 'status';
 
   /**
    * The entity type manager.
@@ -33,14 +39,17 @@ abstract class NodeListToolBase extends AssistantToolBase {
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
-    $instance->entityTypeManager = $container->get('entity_type.manager');
-    $instance->entityRepository = $container->get('entity.repository');
+    $instance->entityTypeManager = $container->get(self::ENTITY_TYPE_MANAGER_SERVICE);
+    $instance->entityRepository = $container->get(self::ENTITY_REPOSITORY_SERVICE);
 
     return $instance;
   }
 
   /**
    * The content type to list.
+   *
+   * @return string
+   *   The node type machine name.
    */
   abstract protected function bundle(): string;
 
@@ -59,6 +68,9 @@ abstract class NodeListToolBase extends AssistantToolBase {
    *
    * @param array<string, mixed> $values
    *   The tool input values.
+   *
+   * @return \Drupal\Core\StringTranslation\TranslatableMarkup
+   *   The message.
    */
   abstract protected function emptyMessage(array $values): TranslatableMarkup;
 
@@ -67,6 +79,9 @@ abstract class NodeListToolBase extends AssistantToolBase {
    *
    * @param array<string, mixed> $values
    *   The tool input values.
+   *
+   * @return \Drupal\Core\StringTranslation\TranslatableMarkup|null
+   *   The reason, or NULL when the input is valid.
    */
   protected function validate(array $values): ?TranslatableMarkup {
     return NULL;
@@ -83,12 +98,12 @@ abstract class NodeListToolBase extends AssistantToolBase {
     }
 
     $limit = $this->limit($values);
-    $storage = $this->entityTypeManager->getStorage('node');
+    $storage = $this->entityTypeManager->getStorage(self::NODE_ENTITY_TYPE);
     $query = $storage->getQuery()
       ->accessCheck(TRUE)
-      ->condition('type', $this->bundle())
-      ->condition('status', NodeInterface::PUBLISHED)
-      ->range(0, $limit * 2);
+      ->condition(NodeSummaryBuilder::TYPE_FIELD, $this->bundle())
+      ->condition(self::STATUS_FIELD, NodeInterface::PUBLISHED)
+      ->range(0, $limit * self::CANDIDATE_FACTOR);
     $this->alterQuery($query, $values);
     $nodes = array_map(
       $this->entityRepository->getTranslationFromContext(...),

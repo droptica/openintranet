@@ -9,6 +9,7 @@ use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Field\EntityReferenceFieldItemListInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\openintranet_ai_assistant\Assistant;
 
 /**
  * Reads viewable entity text through field and entity access.
@@ -27,6 +28,11 @@ final class ViewableText implements ViewableTextInterface {
   ];
 
   /**
+   * The prefix of the names of revision metadata fields.
+   */
+  private const string REVISION_FIELD_PREFIX = 'revision_';
+
+  /**
    * {@inheritdoc}
    */
   public function field(ContentEntityInterface $entity, string $field_name, AccountInterface $account): ?FieldItemListInterface {
@@ -38,7 +44,7 @@ final class ViewableText implements ViewableTextInterface {
 
     if (
       TRUE === $items->isEmpty()
-      || FALSE === $items->access('view', $account)
+      || FALSE === $items->access(Assistant::VIEW_OPERATION, $account)
     ) {
       return NULL;
     }
@@ -75,7 +81,7 @@ final class ViewableText implements ViewableTextInterface {
 
     foreach ($entity->getFieldDefinitions() as $field_name => $definition) {
       if (
-        TRUE === str_starts_with($field_name, 'revision_')
+        TRUE === str_starts_with($field_name, self::REVISION_FIELD_PREFIX)
         || FALSE === in_array($definition->getType(), self::TEXT_FIELD_TYPES, TRUE)
       ) {
         continue;
@@ -104,7 +110,7 @@ final class ViewableText implements ViewableTextInterface {
     $labels = [];
 
     foreach ($items->referencedEntities() as $referenced) {
-      if (TRUE === $referenced->access('view', $account)) {
+      if (TRUE === $referenced->access(Assistant::VIEW_OPERATION, $account)) {
         $labels[] = (string) $referenced->label();
       }
     }
@@ -114,11 +120,17 @@ final class ViewableText implements ViewableTextInterface {
 
   /**
    * Turns markup into single-spaced plain text.
+   *
+   * @param string $markup
+   *   The markup, possibly with entities.
+   *
+   * @return string
+   *   The text without tags, with whitespace collapsed.
    */
   private function plain(string $markup): string {
     $text = Html::decodeEntities(strip_tags(str_replace('<', ' <', $markup)));
 
-    return trim((string) preg_replace('/\s+/u', ' ', $text));
+    return trim((string) preg_replace(Text::WHITESPACE_PATTERN, ' ', $text));
   }
 
 }

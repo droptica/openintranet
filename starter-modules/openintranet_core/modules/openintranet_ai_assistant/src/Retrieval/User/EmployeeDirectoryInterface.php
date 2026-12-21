@@ -14,20 +14,45 @@ interface EmployeeDirectoryInterface {
   /**
    * Filters people can be narrowed by.
    */
-  public const array FILTERS = ['department', 'office'];
+  public const array FILTERS = [self::DEPARTMENT_FILTER, self::OFFICE_FILTER];
+
+  /**
+   * The filter by department.
+   */
+  public const string DEPARTMENT_FILTER = 'department';
+
+  /**
+   * The filter by office.
+   */
+  public const string OFFICE_FILTER = 'office';
+
+  /**
+   * The user field with the department.
+   */
+  public const string DEPARTMENT_FIELD = 'field_department';
+
+  /**
+   * The user field with the office.
+   */
+  public const string OFFICE_FIELD = 'field_office';
 
   /**
    * Returns the IDs of a filter's terms whose name contains the text.
+   *
+   * Terms that have the text as a whole word win: "IT" finds "IT & Support",
+   * not "Quality". Without such a term, any term containing it is returned.
    *
    * @param string $filter
    *   One of FILTERS.
    * @param string $name
    *   Part of a term name.
+   * @param \Drupal\Core\Session\AccountInterface $account
+   *   The account that must be able to view the terms.
    *
    * @return int[]
    *   The term IDs; empty when none matches.
    */
-  public function filterTermIds(string $filter, string $name): array;
+  public function filterTermIds(string $filter, string $name, AccountInterface $account): array;
 
   /**
    * Returns people listed in the directory who match, best first.

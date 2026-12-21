@@ -394,12 +394,21 @@ final class AgentRunnerDecoratorTest extends UnitTestCase {
 
   /**
    * Builds a processor that appends a suffix.
+   *
+   * @param string $suffix
+   *   The text the processor appends.
+   *
+   * @return \Drupal\openintranet_ai_assistant\Chat\ReplyProcessorInterface
+   *   The processor.
    */
   private function suffixProcessor(string $suffix): ReplyProcessorInterface {
     return new class($suffix) implements ReplyProcessorInterface {
 
       /**
        * Constructs the processor.
+       *
+       * @param string $suffix
+       *   The text to append.
        */
       public function __construct(private readonly string $suffix) {}
 
@@ -418,6 +427,9 @@ final class AgentRunnerDecoratorTest extends UnitTestCase {
    *
    * @param \Drupal\openintranet_ai_assistant\Chat\ReplyProcessorInterface[]|null $processors
    *   The reply processors; by default one that appends "!".
+   *
+   * @return \Drupal\openintranet_ai_assistant\Chat\AgentRunnerDecorator
+   *   The decorator wired to the mocked services.
    */
   private function decorator(?array $processors = NULL): AgentRunnerDecorator {
     $factory = $this->createMock(PrivateTempStoreFactory::class);
@@ -448,6 +460,14 @@ final class AgentRunnerDecoratorTest extends UnitTestCase {
 
   /**
    * Builds a chat output.
+   *
+   * @param string $role
+   *   The message role.
+   * @param string $text
+   *   The message text.
+   *
+   * @return \Drupal\ai\OperationType\Chat\ChatOutput
+   *   The chat output holding one message.
    */
   private function chatOutput(string $role, string $text): ChatOutput {
     return new ChatOutput(new ChatMessage($role, $text), [], []);
@@ -458,6 +478,9 @@ final class AgentRunnerDecoratorTest extends UnitTestCase {
    *
    * @param string[] $texts
    *   The chunks.
+   *
+   * @return \Drupal\ai\OperationType\Chat\ChatOutput
+   *   The chat output holding the stream.
    */
   private function streamOutput(array $texts): ChatOutput {
     return new ChatOutput(new ReplyStream(new \ArrayIterator($texts)), [], []);
@@ -465,6 +488,9 @@ final class AgentRunnerDecoratorTest extends UnitTestCase {
 
   /**
    * Returns the chunks of a streamed chat output.
+   *
+   * @param \Drupal\ai\OperationType\Chat\ChatOutput $output
+   *   The streamed chat output.
    *
    * @return string[]
    *   The chunk texts.
@@ -483,6 +509,9 @@ final class AgentRunnerDecoratorTest extends UnitTestCase {
 
   /**
    * Builds a processor that makes intranet links relative.
+   *
+   * @return \Drupal\openintranet_ai_assistant\Chat\ReplyProcessorInterface
+   *   The processor.
    */
   private function hostProcessor(): ReplyProcessorInterface {
     return new class() implements ReplyProcessorInterface {
@@ -499,6 +528,12 @@ final class AgentRunnerDecoratorTest extends UnitTestCase {
 
   /**
    * Returns the text of a chat output.
+   *
+   * @param \Drupal\ai\OperationType\Chat\ChatOutput $output
+   *   The chat output holding one message.
+   *
+   * @return string
+   *   The message text.
    */
   private function text(ChatOutput $output): string {
     $message = $output->getNormalized();

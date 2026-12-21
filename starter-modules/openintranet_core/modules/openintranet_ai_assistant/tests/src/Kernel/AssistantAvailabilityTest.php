@@ -95,6 +95,13 @@ final class AssistantAvailabilityTest extends KernelTestBase {
 
     putenv(self::ENV . '=sk-test');
     $this->assertTrue($this->availability()->access('openintranet_assistant')->isAllowed());
+    $this->assertSame(0, $this->cacheMaxAge());
+
+    Key::load('openintranet_ai_openai')
+      ->set('key_provider', 'config')
+      ->set('key_provider_settings', ['key_value' => 'sk-test'])
+      ->save();
+    $this->assertSame(-1, $this->cacheMaxAge());
   }
 
   /**
@@ -228,6 +235,12 @@ final class AssistantAvailabilityTest extends KernelTestBase {
 
   /**
    * Builds an unsaved deepchat block for an assistant.
+   *
+   * @param string $assistant_id
+   *   The assistant config entity ID.
+   *
+   * @return \Drupal\block\Entity\Block
+   *   The unsaved block.
    */
   private function chatBlock(string $assistant_id): Block {
     return Block::create([
@@ -259,6 +272,9 @@ final class AssistantAvailabilityTest extends KernelTestBase {
 
   /**
    * Creates the assistant from the module's shipped config.
+   *
+   * @return \Drupal\ai_assistant_api\Entity\AiAssistant
+   *   The saved assistant.
    */
   private function createAssistant(): AiAssistant {
     $path = $this->container->get('extension.list.module')->getPath('openintranet_ai_assistant');
@@ -284,7 +300,23 @@ final class AssistantAvailabilityTest extends KernelTestBase {
   }
 
   /**
+   * Returns the max-age of the assistant's availability.
+   *
+   * @return int
+   *   The max-age in seconds; -1 is permanent.
+   */
+  private function cacheMaxAge(): int {
+    $result = $this->availability()->access('openintranet_assistant');
+    $this->assertInstanceOf(CacheableDependencyInterface::class, $result);
+
+    return $result->getCacheMaxAge();
+  }
+
+  /**
    * Asserts that the assistant is unavailable for the given reason.
+   *
+   * @param string $reason
+   *   The text the denial reason must contain.
    */
   private function assertReason(string $reason): void {
     $result = $this->availability()->access('openintranet_assistant');
@@ -296,6 +328,9 @@ final class AssistantAvailabilityTest extends KernelTestBase {
 
   /**
    * Returns the availability service.
+   *
+   * @return \Drupal\openintranet_ai_assistant\Chat\AssistantAvailabilityInterface
+   *   The availability service.
    */
   private function availability(): AssistantAvailabilityInterface {
     return $this->container->get(AssistantAvailabilityInterface::class);

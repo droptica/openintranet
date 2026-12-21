@@ -11,12 +11,25 @@ openintranet_ai_assistant.settings:
     flood_limit:
       type: integer
       label: 'Messages one user may send per window'
+      constraints:
+        NotNull: []
+        Range:
+          min: 1
     flood_window:
       type: integer
       label: 'Window in seconds'
+      constraints:
+        NotNull: []
+        Range:
+          min: 60
     max_continue_rounds:
       type: integer
       label: 'Extra agent runs per message when the agent has not finished'
+      constraints:
+        NotNull: []
+        Range:
+          min: 0
+          max: 10
     provider_key_settings:
       type: sequence
       label: 'Provider setting that holds the key ID, per provider plugin ID'

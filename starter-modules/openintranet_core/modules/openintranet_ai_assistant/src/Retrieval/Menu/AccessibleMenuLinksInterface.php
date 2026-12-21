@@ -14,6 +14,9 @@ interface AccessibleMenuLinksInterface {
    *
    * Children of a link the user may not open are left out.
    *
+   * @param string $menu_name
+   *   The menu machine name.
+   *
    * @return list<array{title: string, trail: string, url: string}>
    *   One row per link, in menu order.
    */

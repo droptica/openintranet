@@ -1,6 +1,6 @@
-name: 'Open Intranet AI Assistant: amazee.io'
+name: '[Open Intranet] AI Assistant: amazee.io'
 description: 'Sets up amazee.io for the Open Intranet AI Assistant. With an environment variable the API key is never stored in the database; without one, an amazee.io account is created and its token is kept in config. That account needs purchased credit before the chat answers.'
-type: 'Open Intranet'
+type: 'AI'
 
 recipes:
   - openintranet_ai_assistant

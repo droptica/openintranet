@@ -23,6 +23,18 @@ final class FieldAccessHooks {
 
   /**
    * Implements hook_entity_field_access().
+   *
+   * @param string $operation
+   *   The operation: view, edit or delete.
+   * @param \Drupal\Core\Field\FieldDefinitionInterface $field_definition
+   *   The field definition.
+   * @param \Drupal\Core\Session\AccountInterface $account
+   *   The account asking for access.
+   * @param \Drupal\Core\Field\FieldItemListInterface|null $items
+   *   The field values, or NULL when checking the definition.
+   *
+   * @return \Drupal\Core\Access\AccessResultInterface
+   *   Forbidden for secret fields without the permission, neutral otherwise.
    */
   #[Hook('entity_field_access')]
   public function entityFieldAccess(string $operation, FieldDefinitionInterface $field_definition, AccountInterface $account, ?FieldItemListInterface $items = NULL): AccessResultInterface {

@@ -13,7 +13,7 @@ use Drupal\openintranet_ai_assistant\Assistant;
 /**
  * Runs an agent again until its thread is finished.
  */
-final class AgentContinuation {
+final class AgentContinuation implements AgentContinuationInterface {
 
   /**
    * Tempstore collection where AgentRunner keeps unfinished threads.
@@ -22,6 +22,11 @@ final class AgentContinuation {
 
   /**
    * Constructs the service.
+   *
+   * @param \Drupal\Core\TempStore\PrivateTempStoreFactory $tempStoreFactory
+   *   The private tempstore factory.
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
+   *   The config factory.
    */
   public function __construct(
     private readonly PrivateTempStoreFactory $tempStoreFactory,
@@ -29,28 +34,11 @@ final class AgentContinuation {
   ) {}
 
   /**
-   * Continues the thread for up to the configured number of rounds.
-   *
-   * @param \Drupal\ai_assistant_api\Service\AgentRunner $runner
-   *   The runner that started the thread.
-   * @param string $agent_id
-   *   The agent ID.
-   * @param array<string, mixed> $defaults
-   *   Provider, model and configuration.
-   * @param string $job_id
-   *   The thread ID.
-   * @param array<string, mixed> $context
-   *   The assistant context.
-   * @param \Drupal\ai\OperationType\Chat\ChatOutput $output
-   *   The output of the first run.
-   *
-   * @return \Drupal\ai\OperationType\Chat\ChatOutput|null
-   *   The output once the thread is finished, or NULL when it still is not;
-   *   the unfinished thread is then dropped.
+   * {@inheritdoc}
    */
   public function complete(AgentRunner $runner, string $agent_id, array $defaults, string $job_id, array $context, ChatOutput $output): ?ChatOutput {
     $threads = $this->tempStoreFactory->get(self::THREADS);
-    $max_rounds = (int) $this->configFactory->get(Assistant::SETTINGS)->get('max_continue_rounds');
+    $max_rounds = (int) $this->configFactory->get(Assistant::SETTINGS)->get(Assistant::MAX_CONTINUE_ROUNDS);
 
     try {
       for ($round = 0; $round < $max_rounds && NULL !== $threads->get($job_id); $round++) {

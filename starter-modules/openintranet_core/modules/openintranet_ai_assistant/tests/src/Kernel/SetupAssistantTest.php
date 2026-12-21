@@ -98,7 +98,37 @@ final class SetupAssistantTest extends KernelTestBase {
   }
 
   /**
-   * Tests that roles dropped from the list lose the chat permission.
+   * Tests that an empty roles value keeps the roles, or picks signed-in users.
+   */
+  public function testEmptyRolesKeepTheRoles(): void {
+    $this->apply('setOpenIntranetAssistantRoles', '');
+    $this->assertSame(['authenticated' => 'authenticated'], AiAssistant::load('openintranet_assistant')->get('roles'));
+
+    $this->apply('setOpenIntranetAssistantRoles', 'employee');
+    $this->apply('setOpenIntranetAssistantRoles', ' ');
+    $this->assertSame(['employee' => 'employee'], AiAssistant::load('openintranet_assistant')->get('roles'));
+    $this->assertFalse(Role::load('authenticated')->hasPermission('use openintranet assistant'));
+  }
+
+  /**
+   * Tests that roles left unchecked on the assistant form are not served.
+   */
+  public function testUncheckedRolesAreNotServed(): void {
+    Role::load('anonymous')->grantPermission('use openintranet assistant')->save();
+    AiAssistant::load('openintranet_assistant')
+      ->set('roles', ['anonymous' => 0, 'authenticated' => 0, 'employee' => 'employee'])
+      ->save();
+
+    $this->apply('setOpenIntranetAssistantRoles', '');
+    $this->assertSame(['employee' => 'employee'], AiAssistant::load('openintranet_assistant')->get('roles'));
+    $this->assertFalse(Role::load('anonymous')->hasPermission('access deepchat api'));
+
+    $this->apply('setOpenIntranetAssistantRoles', 'employee');
+    $this->assertTrue(Role::load('anonymous')->hasPermission('use openintranet assistant'));
+  }
+
+  /**
+   * Tests that dropped roles lose the chat unless another assistant has them.
    */
   public function testNarrowingRolesRevokesTheChat(): void {
     $this->apply('setOpenIntranetAssistantRoles', 'employee, authenticated');
@@ -106,6 +136,15 @@ final class SetupAssistantTest extends KernelTestBase {
 
     $this->assertTrue(Role::load('employee')->hasPermission('use openintranet assistant'));
     $this->assertFalse(Role::load('authenticated')->hasPermission('use openintranet assistant'));
+    $this->assertFalse(Role::load('authenticated')->hasPermission('access deepchat api'));
+    $this->assertTrue(Role::load('employee')->hasPermission('access deepchat api'));
+
+    AiAssistant::load('openintranet_assistant')->createDuplicate()
+      ->set('id', 'other')
+      ->set('roles', ['authenticated' => 'authenticated'])
+      ->save();
+    $this->apply('setOpenIntranetAssistantRoles', 'employee, authenticated');
+    $this->apply('setOpenIntranetAssistantRoles', 'employee');
     $this->assertTrue(Role::load('authenticated')->hasPermission('access deepchat api'));
   }
 
@@ -228,6 +267,11 @@ final class SetupAssistantTest extends KernelTestBase {
 
   /**
    * Applies an action to the assistant.
+   *
+   * @param string $action
+   *   The config action plugin ID.
+   * @param mixed $value
+   *   The value passed to the action.
    */
   private function apply(string $action, mixed $value): void {
     $this->container->get('plugin.manager.config_action')->applyAction($action, self::ASSISTANT, $value);

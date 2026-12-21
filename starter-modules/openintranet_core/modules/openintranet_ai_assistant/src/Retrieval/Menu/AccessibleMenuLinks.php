@@ -26,7 +26,20 @@ final class AccessibleMenuLinks implements AccessibleMenuLinksInterface {
   ];
 
   /**
+   * The tree manipulator that drops the links the user may not open.
+   */
+  private const string CHECK_ACCESS = 'menu.default_tree_manipulators:checkAccess';
+
+  /**
+   * The tree manipulator that sorts the links.
+   */
+  private const string GENERATE_INDEX_AND_SORT = 'menu.default_tree_manipulators:generateIndexAndSort';
+
+  /**
    * Constructs the service.
+   *
+   * @param \Drupal\Core\Menu\MenuLinkTreeInterface $menuTree
+   *   The menu link tree.
    */
   public function __construct(
     private readonly MenuLinkTreeInterface $menuTree,
@@ -38,8 +51,8 @@ final class AccessibleMenuLinks implements AccessibleMenuLinksInterface {
   public function links(string $menu_name): array {
     $tree = $this->menuTree->load($menu_name, (new MenuTreeParameters())->onlyEnabledLinks());
     $tree = $this->menuTree->transform($tree, [
-      ['callable' => 'menu.default_tree_manipulators:checkAccess'],
-      ['callable' => 'menu.default_tree_manipulators:generateIndexAndSort'],
+      ['callable' => self::CHECK_ACCESS],
+      ['callable' => self::GENERATE_INDEX_AND_SORT],
     ]);
 
     return $this->flatten($tree, []);
@@ -88,6 +101,12 @@ final class AccessibleMenuLinks implements AccessibleMenuLinksInterface {
 
   /**
    * Returns the link URL, or NULL for a heading.
+   *
+   * @param \Drupal\Core\Url $url
+   *   The menu link's URL object.
+   *
+   * @return string|null
+   *   The site-relative URL; NULL for a heading, token route or bad URL.
    */
   private function url(Url $url): ?string {
     if (

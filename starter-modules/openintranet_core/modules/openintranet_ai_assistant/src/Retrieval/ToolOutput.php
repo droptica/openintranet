@@ -11,36 +11,38 @@ use Symfony\Component\Yaml\Yaml;
 /**
  * Turns tool rows into the text result the model reads.
  */
-final class ToolOutput {
+final class ToolOutput implements ToolOutputInterface {
 
   /**
-   * Returns the rows as YAML under a heading, or a "nothing found" line.
-   *
-   * @param array<int, array<string, mixed>> $rows
-   *   The rows.
-   * @param \Drupal\Core\StringTranslation\TranslatableMarkup $empty
-   *   The message when there are no rows.
+   * The depth from which the YAML is written inline.
+   */
+  private const int YAML_INLINE_LEVEL = 4;
+
+  /**
+   * The spaces of one level of indentation in the YAML.
+   */
+  private const int YAML_INDENT = 2;
+
+  /**
+   * {@inheritdoc}
    */
   public function rows(array $rows, TranslatableMarkup $empty): ExecutableResult {
     if ([] === $rows) {
       return ExecutableResult::success($empty);
     }
 
-    return ExecutableResult::success(new TranslatableMarkup("Found @count. Link every item you mention with its url.\n@rows", [
+    return ExecutableResult::success(new TranslatableMarkup("Found @count.\n@rows", [
       '@count' => count($rows),
-      '@rows' => Yaml::dump(array_values($rows), 4, 2),
+      '@rows' => Yaml::dump(array_values($rows), self::YAML_INLINE_LEVEL, self::YAML_INDENT),
     ]));
   }
 
   /**
-   * Returns one item as YAML.
-   *
-   * @param array<string, mixed> $item
-   *   The item.
+   * {@inheritdoc}
    */
   public function item(array $item): ExecutableResult {
     return ExecutableResult::success(new TranslatableMarkup("@item", [
-      '@item' => Yaml::dump($item, 4, 2),
+      '@item' => Yaml::dump($item, self::YAML_INLINE_LEVEL, self::YAML_INDENT),
     ]));
   }
 

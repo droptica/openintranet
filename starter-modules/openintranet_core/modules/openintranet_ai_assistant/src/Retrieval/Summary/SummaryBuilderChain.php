@@ -10,7 +10,7 @@ use Drupal\Core\Session\AccountInterface;
 /**
  * Picks the summary builder for an entity.
  */
-final class SummaryBuilderChain {
+final class SummaryBuilderChain implements SummaryBuilderChainInterface {
 
   /**
    * Constructs the chain.
@@ -23,10 +23,7 @@ final class SummaryBuilderChain {
   ) {}
 
   /**
-   * Builds the row for an entity.
-   *
-   * @return array<string, scalar|list<string>>
-   *   The row, without empty values.
+   * {@inheritdoc}
    */
   public function build(ContentEntityInterface $entity, AccountInterface $account): array {
     foreach ($this->builders as $builder) {

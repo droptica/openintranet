@@ -23,7 +23,32 @@ final class NodeSummaryBuilder extends SummaryBuilderBase {
   private const int SUMMARY_LENGTH = 300;
 
   /**
+   * The node field with its content type.
+   */
+  public const string TYPE_FIELD = 'type';
+
+  /**
+   * The node field with the time it was created.
+   */
+  public const string CREATED_FIELD = 'created';
+
+  /**
+   * The node field with its introduction.
+   */
+  private const string INTRO_FIELD = 'field_intro';
+
+  /**
+   * The node field with its body.
+   */
+  private const string BODY_FIELD = 'body';
+
+  /**
    * Constructs the builder.
+   *
+   * @param \Drupal\openintranet_ai_assistant\Retrieval\ViewableTextInterface $viewableText
+   *   The viewable text reader.
+   * @param \Drupal\Core\Datetime\DateFormatterInterface $dateFormatter
+   *   The date formatter.
    */
   public function __construct(
     private readonly ViewableTextInterface $viewableText,
@@ -42,30 +67,17 @@ final class NodeSummaryBuilder extends SummaryBuilderBase {
    */
   public function build(ContentEntityInterface $entity, AccountInterface $account): array {
     assert($entity instanceof NodeInterface);
-    $summary = $this->viewableText->text($entity, 'field_intro', $account)
-      ?? $this->viewableText->text($entity, 'body', $account);
+    $summary = $this->viewableText->text($entity, self::INTRO_FIELD, $account)
+      ?? $this->viewableText->text($entity, self::BODY_FIELD, $account);
 
     return [
       'id' => (int) $entity->id(),
       'title' => (string) $entity->label(),
-      'type' => (string) $entity->get('type')->entity?->label(),
+      'type' => (string) $entity->get(self::TYPE_FIELD)->entity?->label(),
       'url' => $this->url($entity),
-      'published' => $this->date($entity, 'created', $account),
+      'published' => $this->day($this->viewableText->field($entity, self::CREATED_FIELD, $account), $this->dateFormatter),
       'summary' => NULL === $summary ? NULL : Text::truncate($summary, self::SUMMARY_LENGTH),
     ];
-  }
-
-  /**
-   * Formats a timestamp field the account may view as a date.
-   */
-  private function date(ContentEntityInterface $entity, string $field_name, AccountInterface $account): ?string {
-    $items = $this->viewableText->field($entity, $field_name, $account);
-
-    if (NULL === $items) {
-      return NULL;
-    }
-
-    return $this->dateFormatter->format((int) $items->value, 'custom', 'Y-m-d');
   }
 
 }

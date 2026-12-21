@@ -1,6 +1,6 @@
-name: 'Open Intranet AI Assistant: Anthropic (Claude)'
+name: '[Open Intranet] AI Assistant: Anthropic (Claude)'
 description: 'Sets up Anthropic (Claude) for the Open Intranet AI Assistant. The API key is read from an environment variable and never stored in the database.'
-type: 'Open Intranet'
+type: 'AI'
 
 recipes:
   - openintranet_ai_assistant

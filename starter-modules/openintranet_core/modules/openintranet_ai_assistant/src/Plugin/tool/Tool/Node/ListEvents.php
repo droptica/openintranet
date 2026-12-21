@@ -10,6 +10,7 @@ use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
 use Drupal\openintranet_ai_assistant\Assistant;
+use Drupal\openintranet_ai_assistant\Retrieval\Node\EventSummaryBuilder;
 use Drupal\tool\Attribute\Tool;
 use Drupal\tool\Tool\ToolOperation;
 use Drupal\tool\TypedData\InputDefinition;
@@ -19,7 +20,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Lists events in a date range.
  */
 #[Tool(
-  id: 'openintranet_ai_assistant:list_events',
+  id: self::ID,
   label: new TranslatableMarkup('List events'),
   description: new TranslatableMarkup('Lists intranet events that end on or after a date, soonest first, with start, end, location and url. Without dates it lists upcoming events.'),
   operation: ToolOperation::Read,
@@ -51,6 +52,56 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 final class ListEvents extends NodeListToolBase {
 
   /**
+   * The plugin ID of the tool.
+   */
+  private const string ID = 'openintranet_ai_assistant:list_events';
+
+  /**
+   * The ID of the time service.
+   */
+  private const string TIME_SERVICE = 'datetime.time';
+
+  /**
+   * The column with the start of an event.
+   */
+  private const string START_COLUMN = EventSummaryBuilder::DATE_FIELD . '.value';
+
+  /**
+   * The column with the end of an event.
+   */
+  private const string END_COLUMN = EventSummaryBuilder::DATE_FIELD . '.end_value';
+
+  /**
+   * The query operator for a value that is not smaller.
+   */
+  private const string AT_LEAST = '>=';
+
+  /**
+   * The query operator for a value that is not larger.
+   */
+  private const string AT_MOST = '<=';
+
+  /**
+   * The hour of the last second of a day.
+   */
+  private const int LAST_HOUR = 23;
+
+  /**
+   * The minute of the last second of a day.
+   */
+  private const int LAST_MINUTE = 59;
+
+  /**
+   * The second of the last second of a day.
+   */
+  private const int LAST_SECOND = 59;
+
+  /**
+   * Matches a day as the model passes it.
+   */
+  private const string DAY_PATTERN = '/^\d{4}-\d{2}-\d{2}$/';
+
+  /**
    * The time service.
    */
   protected TimeInterface $time;
@@ -60,7 +111,7 @@ final class ListEvents extends NodeListToolBase {
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
-    $instance->time = $container->get('datetime.time');
+    $instance->time = $container->get(self::TIME_SERVICE);
 
     return $instance;
   }
@@ -69,7 +120,7 @@ final class ListEvents extends NodeListToolBase {
    * {@inheritdoc}
    */
   protected function bundle(): string {
-    return 'event';
+    return EventSummaryBuilder::BUNDLE;
   }
 
   /**
@@ -79,15 +130,15 @@ final class ListEvents extends NodeListToolBase {
     $from = $this->day((string) ($values['from'] ?? ''))
       ?? DrupalDateTime::createFromTimestamp($this->time->getRequestTime());
     $from->setTime(0, 0);
-    $query->condition('field_event_date.end_value', $this->storageValue($from), '>=');
+    $query->condition(self::END_COLUMN, $this->storageValue($from), self::AT_LEAST);
     $to = $this->day((string) ($values['to'] ?? ''));
 
     if (NULL !== $to) {
-      $to->setTime(23, 59, 59);
-      $query->condition('field_event_date.value', $this->storageValue($to), '<=');
+      $to->setTime(self::LAST_HOUR, self::LAST_MINUTE, self::LAST_SECOND);
+      $query->condition(self::START_COLUMN, $this->storageValue($to), self::AT_MOST);
     }
 
-    $query->sort('field_event_date.value');
+    $query->sort(self::START_COLUMN);
   }
 
   /**
@@ -120,24 +171,36 @@ final class ListEvents extends NodeListToolBase {
 
   /**
    * Parses a real YYYY-MM-DD day in the user's time zone.
+   *
+   * @param string $value
+   *   The date as typed.
+   *
+   * @return \Drupal\Core\Datetime\DrupalDateTime|null
+   *   The start of the day, or NULL when the value is not a real date.
    */
   private function day(string $value): ?DrupalDateTime {
-    if (1 !== preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+    if (1 !== preg_match(self::DAY_PATTERN, $value)) {
       return NULL;
     }
 
     try {
-      $day = DrupalDateTime::createFromFormat('Y-m-d', $value);
+      $day = DrupalDateTime::createFromFormat(EventSummaryBuilder::DATE_FORMAT, $value);
     }
     catch (\Exception) {
       return NULL;
     }
 
-    return $value === $day->format('Y-m-d') ? $day : NULL;
+    return $value === $day->format(EventSummaryBuilder::DATE_FORMAT) ? $day : NULL;
   }
 
   /**
    * Formats a date the way daterange fields store it, in UTC.
+   *
+   * @param \Drupal\Core\Datetime\DrupalDateTime $date
+   *   The date to format.
+   *
+   * @return string
+   *   The UTC date-time string.
    */
   private function storageValue(DrupalDateTime $date): string {
     $utc = clone $date;

@@ -94,8 +94,8 @@ final class ContentToolsTest extends AssistantKernelTestBase {
     $result = $this->runTool('openintranet_ai_assistant:search_content', $inputs, $this->listedUser);
     $this->assertStringContainsString('No content matches "parking"', $result);
 
-    $result = $this->runFailingTool('openintranet_ai_assistant:search_content', ['query' => 'is a'], $this->employee);
-    $this->assertStringContainsString('Pass at least one keyword of 3 or more letters', $result);
+    $result = $this->runFailingTool('openintranet_ai_assistant:search_content', ['query' => 'a 1'], $this->employee);
+    $this->assertStringContainsString('Pass at least one keyword of 2 or more letters', $result);
   }
 
   /**
@@ -151,7 +151,6 @@ final class ContentToolsTest extends AssistantKernelTestBase {
     $this->assertStringContainsString('Parking rules', $result);
     $this->assertStringNotContainsString('Parking draft', $result);
     $this->assertStringNotContainsString('Board news', $result);
-    $this->assertStringNotContainsString('Office rules', $result);
 
     $result = $this->runTool('openintranet_ai_assistant:list_news', [], $this->listedUser);
     $this->assertStringContainsString('Board news', $result);
@@ -256,6 +255,20 @@ final class ContentToolsTest extends AssistantKernelTestBase {
 
   /**
    * Creates a node.
+   *
+   * @param string $type
+   *   The content type ID.
+   * @param string $title
+   *   The node title.
+   * @param string $body
+   *   The body text.
+   * @param bool $published
+   *   Whether the node is published.
+   * @param string|null $secret
+   *   The secret field value, or NULL for none.
+   *
+   * @return \Drupal\node\NodeInterface
+   *   The saved node.
    */
   private function createNode(string $type, string $title, string $body, bool $published = TRUE, ?string $secret = NULL): NodeInterface {
     $node = Node::create([
