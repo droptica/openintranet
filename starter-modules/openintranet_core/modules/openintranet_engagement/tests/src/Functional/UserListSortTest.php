@@ -78,6 +78,38 @@ final class UserListSortTest extends BrowserTestBase {
   }
 
   /**
+   * Tests choosing a segment from the list of all users.
+   */
+  public function testSegmentFilter(): void {
+    $this->drupalGet('admin/openintranet/engagement/users');
+    $this->clickLink('New');
+    $this->assertNamesInOrder('high_scorer', 'low_scorer');
+    $this->assertSession()->linkByHrefExists('order=');
+  }
+
+  /**
+   * Tests paging through a segment with more users than fit on a page.
+   */
+  public function testSegmentPager(): void {
+    $database = $this->container->get('database');
+    for ($i = 0; $i < 50; $i++) {
+      $database->insert('oi_engagement_score')
+        ->fields([
+          'user_id' => $this->drupalCreateUser()->id(),
+          'total_score' => 20,
+          'segment' => 'new',
+        ])
+        ->execute();
+    }
+
+    $this->drupalGet('admin/openintranet/engagement/users', ['query' => ['segment' => 'new']]);
+    $this->assertSession()->pageTextNotContains('high_scorer');
+    $this->clickLink('Next');
+    $this->assertNamesInOrder('high_scorer', 'low_scorer');
+    $this->assertSession()->linkByHrefExists('order=');
+  }
+
+  /**
    * Asserts the page is a 200 that lists the first name before the second.
    */
   private function assertNamesInOrder(string $first, string $second): void {

@@ -384,11 +384,18 @@
 /* Filters */
 .engagement-filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
-  margin-bottom: 1rem;
+  margin: 0 0 1rem;
   padding: 1rem;
+  list-style: none;
   background: var(--oi-eng-surface-soft);
   border-radius: 4px;
+}
+
+.engagement-filters [aria-current="page"] {
+  font-weight: 600;
+  text-decoration: none;
 }
 
 /* Report Header */

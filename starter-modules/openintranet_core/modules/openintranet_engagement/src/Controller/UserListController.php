@@ -6,6 +6,7 @@ namespace Drupal\openintranet_engagement\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\Pager\PagerManagerInterface;
 use Drupal\Core\Url;
 use Drupal\Core\Utility\TableSort;
 use Drupal\openintranet_engagement\Service\OiEngagementReporterInterface;
@@ -25,10 +26,13 @@ final class UserListController extends ControllerBase implements ContainerInject
    *   The reporter service.
    * @param \Drupal\openintranet_engagement\Service\OiEngagementSegmenterInterface $segmenter
    *   The segmenter service.
+   * @param \Drupal\Core\Pager\PagerManagerInterface $pagerManager
+   *   The pager manager.
    */
   public function __construct(
     private readonly OiEngagementReporterInterface $reporter,
     private readonly OiEngagementSegmenterInterface $segmenter,
+    private readonly PagerManagerInterface $pagerManager,
   ) {}
 
   /**
@@ -38,6 +42,7 @@ final class UserListController extends ControllerBase implements ContainerInject
     return new static(
       $container->get('openintranet_engagement.reporter'),
       $container->get('openintranet_engagement.segmenter'),
+      $container->get('pager.manager'),
     );
   }
 
@@ -54,26 +59,18 @@ final class UserListController extends ControllerBase implements ContainerInject
     $segment = $request->query->get('segment', '');
     $page = max(0, (int) $request->query->get('page', 0));
 
-    // Build segment filter options.
-    $segments = $this->segmenter->getAllSegments();
-    $segmentOptions = ['' => $this->t('All Segments')];
-    foreach ($segments as $key => $def) {
-      $segmentOptions[$key] = $def['icon'] . ' ' . $def['label'];
+    $segmentTitles = ['' => $this->t('All Segments')];
+    foreach ($this->segmenter->getAllSegments() as $key => $def) {
+      $segmentTitles[$key] = $def['icon'] . ' ' . $def['label'];
     }
-
-    // Build filter form.
-    $form['filters'] = [
-      '#type' => 'container',
-      '#attributes' => ['class' => ['engagement-filters']],
-    ];
-
-    $form['filters']['segment'] = [
-      '#type' => 'select',
-      '#title' => $this->t('Segment'),
-      '#options' => $segmentOptions,
-      '#default_value' => $segment,
-      '#attributes' => ['onchange' => 'this.form.submit()'],
-    ];
+    $segmentLinks = [];
+    foreach ($segmentTitles as $key => $title) {
+      $segmentLinks[$key] = [
+        'title' => $title,
+        'url' => Url::fromRoute('openintranet_engagement.users', [], ['query' => $key === '' ? [] : ['segment' => $key]]),
+        'attributes' => $key === $segment ? ['aria-current' => 'page'] : [],
+      ];
+    }
 
     // Sort fields are columns of the score table, which only a segment's
     // list is sorted by.
@@ -92,6 +89,7 @@ final class UserListController extends ControllerBase implements ContainerInject
     if ($segment) {
       $sort = TableSort::getContextFromRequest($header, $request);
       $result = $this->reporter->getUsersBySegment($segment, $page, 50, $sort['sql'] ?? 'total_score', $sort['sort']);
+      $this->pagerManager->createPager($result['total'], $result['per_page']);
     }
     else {
       $header = array_map(
@@ -134,6 +132,13 @@ final class UserListController extends ControllerBase implements ContainerInject
     }
 
     $build = [];
+
+    $build['segments'] = [
+      '#theme' => 'links',
+      '#links' => $segmentLinks,
+      '#attributes' => ['class' => ['engagement-filters']],
+      '#attached' => ['library' => ['openintranet_engagement/dashboard']],
+    ];
 
     $build['table'] = [
       '#type' => 'table',
