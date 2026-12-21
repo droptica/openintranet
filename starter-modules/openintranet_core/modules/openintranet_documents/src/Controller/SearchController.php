@@ -23,6 +23,13 @@ final class SearchController extends ControllerBase implements ContainerInjectio
   private const ITEMS_PER_PAGE = 20;
 
   /**
+   * The empty page must vary by query too, or it is cached for every query.
+   *
+   * Results are filtered by per-user access, hence the user context.
+   */
+  private const CACHE_CONTEXTS = ['url.query_args:q', 'url.query_args:page', 'user'];
+
+  /**
    * Constructs the controller.
    */
   public function __construct(
@@ -64,6 +71,9 @@ final class SearchController extends ControllerBase implements ContainerInjectio
         '#pager' => [],
         '#attached' => [
           'library' => ['openintranet_documents/documents'],
+        ],
+        '#cache' => [
+          'contexts' => self::CACHE_CONTEXTS,
         ],
       ];
     }
@@ -123,7 +133,7 @@ final class SearchController extends ControllerBase implements ContainerInjectio
         'library' => ['openintranet_documents/documents'],
       ],
       '#cache' => [
-        'contexts' => ['url.query_args:q', 'url.query_args:page', 'user'],
+        'contexts' => self::CACHE_CONTEXTS,
       ],
     ];
   }
