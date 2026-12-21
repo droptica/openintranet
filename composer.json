@@ -69,7 +69,7 @@
         "drupal/focal_point": "^2.1",
         "drupal/frontend_editing": "^1.8.15",
         "drupal/fullcalendar_view": "^5.2",
-        "drupal/gin": "^5.0",
+        "drupal/gin": "^5.0.17",
         "drupal/gin_toolbar": "^3.0",
         "drupal/gtm": "^1.10",
         "drupal/iconify_field": "^1.1",
@@ -180,9 +180,6 @@
             },
             "drupal/custom_book_block": {
                 "Add config schema for the custom book navigation block": "patches/custom_book_block/add-config-schema.patch"
-            },
-            "drupal/gin": {
-                "[3591598] PHP 8.5: null langcode in the status field template": "patches/gin/status-langcode-not-null.patch"
             },
             "drupal/iconify_field": {
                 "Add config schema for the icon field settings and default value": "patches/iconify_field/add-field-settings-schema.patch"
