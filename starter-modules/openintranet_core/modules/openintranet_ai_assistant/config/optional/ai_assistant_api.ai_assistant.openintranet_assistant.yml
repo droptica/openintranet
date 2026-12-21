@@ -1,0 +1,28 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - ai_agents
+    - openintranet_ai_assistant
+  enforced:
+    module:
+      - openintranet_ai_assistant
+id: openintranet_assistant
+label: 'Open Intranet Assistant'
+description: 'Chat for employees, answered from the intranet content they may see.'
+system_prompt: ''
+pre_action_prompt: ''
+instructions: ''
+allow_history: private_tempstore
+chat_memory_settings:
+  expiry: 604800
+  max_messages: 15
+error_message: 'Sorry, something went wrong. Please try again.'
+specific_error_messages: {  }
+llm_provider: __default__
+llm_model: ''
+llm_configuration: {  }
+actions_enabled: {  }
+roles: {  }
+use_function_calling: false
+ai_agent: openintranet_assistant

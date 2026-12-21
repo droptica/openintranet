@@ -1,0 +1,48 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - ai_assistant_api.ai_assistant.openintranet_assistant
+  module:
+    - ai_chatbot
+    - openintranet_ai_assistant
+  theme:
+    - openintranet_theme
+id: openintranet_theme_ai_assistant
+theme: openintranet_theme
+region: content
+weight: 100
+provider: null
+plugin: ai_deepchat_block
+settings:
+  id: ai_deepchat_block
+  label: 'Intranet assistant'
+  label_display: '0'
+  provider: ai_chatbot
+  bot_name: 'Intranet assistant'
+  bot_image: ''
+  use_username: true
+  default_username: ''
+  use_avatar: true
+  default_avatar: '[current-user:user_picture:user_l:url]'
+  first_message: 'Hi! Ask me about pages, news, events, colleagues or documents on the intranet.'
+  loading_message: 'Looking it up…'
+  agent_delegation_message: ''
+  stream: false
+  toggle_state: close
+  width: 420px
+  height: 560px
+  placement: bottom-right
+  show_copy_icon: true
+  collapse_minimal: false
+  style_file: 'module:openintranet_ai_assistant:openintranet.yml'
+  disable_csrf: false
+  chat_processor_plugin: ai_assistant_api_processor
+  plugin_configuration:
+    assistant_id: openintranet_assistant
+    stream_output: false
+    verbose_mode: false
+    show_structured_results: false
+  expansion_method: expand
+  load_strategy: interaction
+visibility: {  }

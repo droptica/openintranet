@@ -1,0 +1,170 @@
+name: 'Open Intranet'
+parameters:
+  style: "border: none; border-radius: 0; font-family: inherit; font-size: 14px; color: var(--oi-chat-text); background-color: var(--oi-chat-surface);"
+  messageStyles:
+    default:
+      shared:
+        bubble:
+          maxWidth: "80%"
+          marginTop: "0"
+          padding: "8px 14px"
+          lineHeight: "1.5"
+          fontSize: "14px"
+          color: "var(--oi-chat-text)"
+      ai:
+        bubble:
+          maxWidth: "calc(100% - 36px)"
+          padding: "2px 0 0"
+          backgroundColor: "transparent"
+      user:
+        bubble:
+          borderRadius: "18px 18px 4px 18px"
+          backgroundColor: "var(--oi-chat-accent-surface)"
+  avatars:
+    default:
+      styles:
+        avatar:
+          width: "26px"
+          height: "26px"
+          borderRadius: "50%"
+          paddingTop: "0"
+        container:
+          marginTop: "0"
+  textInput:
+    styles:
+      container:
+        width: "calc(100% - 32px)"
+        marginTop: "8px"
+        marginBottom: "8px"
+        border: "1px solid transparent"
+        borderRadius: "16px"
+        boxShadow: "none"
+        backgroundColor: "var(--oi-chat-surface-soft)"
+      text:
+        padding: "18px 60px 18px 16px"
+        color: "var(--oi-chat-text)"
+  submitButtonStyles:
+    position: inside-right
+    submit:
+      container:
+        default:
+          width: "44px"
+          height: "44px"
+          padding: "0"
+          top: "auto"
+          bottom: "13.5px"
+          marginBottom: "0"
+          display: "flex"
+          alignItems: "center"
+          justifyContent: "center"
+          borderRadius: "50%"
+          opacity: "1"
+          backgroundColor: "var(--oi-chat-primary)"
+        hover:
+          backgroundColor: "var(--oi-chat-primary-dark)"
+      svg:
+        content: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" style="stroke: var(--oi-chat-on-primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+        styles:
+          default:
+            width: "18px"
+            height: "18px"
+    disabled:
+      container:
+        default:
+          width: "44px"
+          height: "44px"
+          padding: "0"
+          top: "auto"
+          bottom: "13.5px"
+          marginBottom: "0"
+          display: "flex"
+          alignItems: "center"
+          justifyContent: "center"
+          borderRadius: "50%"
+          opacity: "0.4"
+          backgroundColor: "var(--oi-chat-primary)"
+      svg:
+        content: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" style="stroke: var(--oi-chat-on-primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+        styles:
+          default:
+            width: "18px"
+            height: "18px"
+            filter: "none"
+    loading:
+      container:
+        default:
+          width: "44px"
+          height: "44px"
+          padding: "0"
+          top: "auto"
+          bottom: "13.5px"
+          marginBottom: "0"
+          display: "flex"
+          alignItems: "center"
+          justifyContent: "center"
+          borderRadius: "50%"
+          opacity: "0.4"
+          backgroundColor: "var(--oi-chat-primary)"
+      svg:
+        content: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" style="stroke: var(--oi-chat-on-primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+        styles:
+          default:
+            width: "18px"
+            height: "18px"
+    stop:
+      container:
+        default:
+          width: "44px"
+          height: "44px"
+          padding: "0"
+          top: "auto"
+          bottom: "13.5px"
+          marginBottom: "0"
+          display: "flex"
+          alignItems: "center"
+          justifyContent: "center"
+          borderRadius: "50%"
+          opacity: "1"
+          backgroundColor: "var(--oi-chat-text)"
+      svg:
+        content: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="fill: var(--oi-chat-on-primary)"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'
+        styles:
+          default:
+            width: "14px"
+            height: "14px"
+            filter: "none"
+  auxiliaryStyle:
+    ":host(:not(.oi-chat-has-messages)) .deep-chat-intro { display: block !important; }
+    a { color: var(--oi-chat-primary); font-weight: 600; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .message-bubble p { margin: 0 0 8px; }
+    .message-bubble p:last-child { margin-bottom: 0; }
+    .message-bubble > ul, .message-bubble > ol { margin: 8px 0; padding-left: 20px; }
+    .message-bubble > ul > li + li, .message-bubble > ol > li + li { margin-top: 4px; }
+    .message-bubble > :is(ul, ol):has(> li > a:first-child:not([href$='#ask'])) { padding: 0; overflow: hidden; border: 1px solid var(--oi-chat-border); border-radius: 12px; }
+    .message-bubble > :first-child { margin-top: 0; }
+    .message-bubble > ul:has(> li > a:first-child:not([href$='#ask'])) { list-style: none; }
+    .message-bubble > ol:has(> li > a:first-child:not([href$='#ask'])) { list-style-position: inside; }
+    .message-bubble > :is(ul, ol):has(> li > a:first-child:not([href$='#ask'])) > li { padding: 8px 12px; }
+    .message-bubble > :is(ul, ol):has(> li > a:first-child:not([href$='#ask'])) > li + li { margin-top: 0; border-top: 1px solid var(--oi-chat-border); }
+    .message-bubble li:has(> a:first-child + em:last-child) { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .message-bubble li > a:first-child:has(+ em:last-child) { flex: none; }
+    .message-bubble li > a:first-child + em:last-child { text-align: right; font-style: normal; font-size: 13px; color: var(--oi-chat-text-muted); }
+    .outer-message-container { margin: 8px 0; }
+    .inner-message-container { width: calc(100% - 32px); }
+    .deep-chat-outer-container-role-user .inner-message-container { align-items: flex-end; }
+    .right-item-position { margin-left: 8px; }
+    .avatar-container { display: flex; }
+    a[href*='/documents/folder/'] { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; color: var(--oi-chat-text-muted); font-size: 12px; font-weight: 400; border: 1px solid var(--oi-chat-border-strong); border-radius: 999px; }
+    a[href*='/documents/folder/']::before { content: ''; width: 12px; height: 12px; background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234B5466' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E\") center / contain no-repeat; }
+    .oi-suggestions { display: flex; flex-direction: column; gap: 8px; }
+    .oi-suggestions__label { margin: 0; color: var(--oi-chat-text-muted); font-size: 12px; font-weight: 600; }
+    .oi-suggestions__chip, .message-bubble a[href$='#ask'] { display: block; box-sizing: border-box; width: 100%; padding: 10px 14px; cursor: pointer; text-align: left; color: var(--oi-chat-primary); border: 1px solid var(--oi-chat-border-strong); border-radius: 12px; background: var(--oi-chat-surface); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.4; text-decoration: none; }
+    .oi-suggestions__chip:hover, .oi-suggestions__chip:focus-visible, .message-bubble a[href$='#ask']:hover, .message-bubble a[href$='#ask']:focus-visible { border-color: var(--oi-chat-primary); background: var(--oi-chat-accent-surface); text-decoration: none; }
+    .message-bubble li:has(a[href$='#ask']) { margin: 8px 0 0 -20px; list-style: none; }
+    .deep-chat-temporary-message > span { display: block; font-weight: 600; color: transparent; background: linear-gradient(90deg, var(--oi-chat-text-muted) 30%, var(--oi-chat-text) 50%, var(--oi-chat-text-muted) 70%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; animation: oi-shimmer 2s linear infinite; }
+    .deep-chat-temporary-message > span::after, .deep-chat-temporary-message:has(> span)::after { content: ''; display: block; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--oi-chat-border) 25%, var(--oi-chat-surface-soft) 50%, var(--oi-chat-border) 75%) 0 0 / 200% 100%; animation: oi-shimmer 1.6s linear infinite; }
+    .deep-chat-temporary-message > span::after { width: 90%; margin-top: 10px; }
+    .deep-chat-temporary-message:has(> span)::after { width: 65%; margin-top: 8px; }
+    @keyframes oi-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .deep-chat-temporary-message > span { color: var(--oi-chat-text-muted); background: none; animation: none; } .deep-chat-temporary-message > span::after, .deep-chat-temporary-message:has(> span)::after { animation: none; } }"

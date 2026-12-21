@@ -1,0 +1,42 @@
+{#
+/**
+ * @file
+ * The assistant's chat window: launcher button and chat panel.
+ *
+ * ai_chatbot's deepchat-init.js finds the chat window by these class names and
+ * data-chat-id.
+ *
+ * Available variables:
+ * - settings: The block's runtime settings.
+ * - deepchat_settings: DeepChat attributes.
+ * - current_theme: Class naming the active theme.
+ */
+#}
+{{ attach_library('openintranet_ai_assistant/chat') }}
+{% set sparkle = 'M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z' %}
+<div class="{{ current_theme }} ai-deepchat chat-container chat-collapsed oi-chat {{ settings.placement }}" data-chat-id="bot1" style="--oi-chat-width: {{ settings.width }}; --oi-chat-height: {{ settings.height }};">
+  <span class="oi-chat__teaser" aria-hidden="true">{{ 'Ask me anything about the intranet'|t }}</span>
+  <button type="button" class="ai-deepchat--header oi-chat__launcher" aria-expanded="false" aria-controls="oi-chat-panel" aria-label="{{ 'Open chat assistant'|t }}" title="{{ 'Open chat assistant'|t }}">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="{{ sparkle }}"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+  </button>
+  <div id="oi-chat-panel" class="chat-element oi-chat__panel" role="dialog" aria-labelledby="oi-chat-title">
+    <div class="oi-chat__header">
+      <span class="oi-chat__avatar" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="{{ sparkle }}"/></svg>
+      </span>
+      <div class="oi-chat__heading">
+        <div id="oi-chat-title" class="oi-chat__title">{{ settings.bot_name }}</div>
+        <div class="oi-chat__subtitle">{{ 'Searches intranet content'|t }}</div>
+      </div>
+      <button type="button" class="oi-chat__action oi-chat__clear" aria-label="{{ 'Clear conversation'|t }}" title="{{ 'Clear conversation'|t }}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg>
+      </button>
+      <button type="button" class="oi-chat__action oi-chat__close" aria-label="{{ 'Close chat'|t }}" title="{{ 'Close chat'|t }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <deep-chat {% for key, value in deepchat_settings %}{{ key }}='{{ value }}'
+    {% endfor %}></deep-chat>
+    <p class="oi-chat__disclaimer">{{ 'AI can make mistakes. Check important information.'|t }}</p>
+  </div>
+</div>

@@ -1,0 +1,5 @@
+openintranet_ai_assistant.settings:
+  title: 'Open Intranet assistant'
+  description: 'Chat limits, status and links to the provider, model and key.'
+  parent: ai.admin_config_tools
+  route_name: openintranet_ai_assistant.settings

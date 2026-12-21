@@ -1,0 +1,7 @@
+name: 'Open Intranet AI Assistant test'
+type: module
+description: 'Test helpers for the assistant: a field only some users may view, and an AI provider that follows none of the common conventions.'
+package: Testing
+core_version_requirement: ^11
+dependencies:
+  - ai:ai

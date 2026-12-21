@@ -1,0 +1,51 @@
+openintranet_ai_assistant.settings:
+  type: config_object
+  label: 'Open Intranet AI Assistant settings'
+  mapping:
+    agents:
+      type: sequence
+      label: 'Agents the chat limits and reply processing apply to'
+      sequence:
+        type: string
+        label: 'Agent ID'
+    flood_limit:
+      type: integer
+      label: 'Messages one user may send per window'
+      constraints:
+        NotNull: []
+        Range:
+          min: 1
+    flood_window:
+      type: integer
+      label: 'Window in seconds'
+      constraints:
+        NotNull: []
+        Range:
+          min: 60
+    max_continue_rounds:
+      type: integer
+      label: 'Extra agent runs per message when the agent has not finished'
+      constraints:
+        NotNull: []
+        Range:
+          min: 0
+          max: 10
+    provider_key_settings:
+      type: sequence
+      label: 'Provider setting that holds the key ID, per provider plugin ID'
+      sequence:
+        type: string
+        label: 'Setting name'
+    stream:
+      type: boolean
+      label: 'Stream replies as they are written'
+    suggestions:
+      type: sequence
+      label: 'Questions offered in an empty chat'
+      constraints:
+        Count:
+          max: 4
+          maxMessage: 'Enter at most %limit questions.'
+      sequence:
+        type: label
+        label: 'Question'
